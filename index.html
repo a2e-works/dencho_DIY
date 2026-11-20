@@ -1059,7 +1059,7 @@
         <button type="button" class="dz-btn ghost demo-off" id="btnSetDir" disabled>📂 フォルダを設定(正式版で利用可)</button>
       </div>
       <p class="savedir-note" id="savedirNote">
-        体験版では保存機能を無効化しています。フォルダの自動保存・ファイルの保存は正式版(リリース記念 ¥4,980／通常 ¥6,980)でご利用いただけます。
+        体験版では保存機能を無効化しています。フォルダの自動保存・ファイルの保存は正式版(リリース記念 ¥1,980／通常 ¥2,980)でご利用いただけます。
       </p>
     </div>
   </section>
@@ -1262,7 +1262,7 @@
           制度改正への対応も継続してアップデート予定です。
         </p>
         <div class="price-badge">
-          <span class="unit" style="color:#B45309;font-weight:700;">リリース記念(期間限定)</span><span class="yen">¥4,980</span><span class="unit">通常 ¥6,980／買い切り(アップデートは都度980円)</span>
+          <span class="unit" style="color:#B45309;font-weight:700;">リリース記念(期間限定)</span><span class="yen">¥1,980</span><span class="unit">通常 ¥2,980／買い切り(アップデートは都度980円)</span>
         </div>
       </div>
 
@@ -1735,7 +1735,7 @@ a{color:#2D31A0;font-weight:500;}
   </div>
 
   <div class="cta" id="cta" style="display:none;">
-    <b>ここまでがお試しです。</b>正式版(リリース記念 ¥4,980／通常 ¥6,980 買い切り)では、
+    <b>ここまでがお試しです。</b>正式版(リリース記念 ¥1,980／通常 ¥2,980 買い切り)では、
     <ul>
       <li>過去のフォルダを丸ごと整理し、ファイル名から検索できる状態にできます</li>
       <li>整理した書類が、<b>新しい名前で実際のフォルダに自動保存</b>され、このダッシュボードも自動更新されます<br><span style="color:#B45309;font-size:12.5px;">※デモ版では、ファイルの保存・書き出しはできません(画面上のプレビューのみ)。</span></li>
@@ -6106,7 +6106,7 @@ function showBulkCta(){
   box.className = 'cta-box';
   const tot = window.__bulkTotal, shown = (typeof getUsedCount === 'function') ? Math.min(MAX_FREE, tot || 0) : 0;
   const mine = (tot && tot > MAX_FREE) ? `<b>あなたのフォルダは${tot}件ありました。</b>体験版で処理したのは${MAX_FREE}件です。正式版なら、残りの${tot - MAX_FREE}件も含めて一括で処理できます(目安 約${Math.max(1, Math.round(tot * 3 / 60))}分)。<br>` : '';
-  box.innerHTML = mine + '<b>🔒 ここまでがデモ版です。</b>実際の書き出しは行っていません。正式版(リリース記念 ¥4,980／通常 ¥6,980 買い切り)では、' +
+  box.innerHTML = mine + '<b>🔒 ここまでがデモ版です。</b>実際の書き出しは行っていません。正式版(リリース記念 ¥1,980／通常 ¥2,980 買い切り)では、' +
     '整理した結果をそのままフォルダに書き出し、検索できる「電帳ダッシュボード」をフォルダの先頭に自動作成・更新します。' +
     '整理した書類は新しい名前で実際のフォルダに保存され、ダッシュボードも自動で更新されます(デモ版では保存できません)。';
   $id('bulkSummary').insertAdjacentElement('afterend', box);
@@ -6516,7 +6516,7 @@ btnSave.addEventListener('click', async ()=>{
     const msg = document.createElement('div'); msg.style.cssText = 'flex:1 1 360px;min-width:0;';
     msg.innerHTML = '<div style="font-size:17px;font-weight:800;color:#065F46;margin-bottom:4px;">🔓 正式版なら、整理した結果が、そのままフォルダに残ります</div>' +
       '<div style="font-size:13.5px;line-height:1.8;color:#134E4A;">✔ 年月フォルダへ書き出し(件数の制限なし)　✔ 検索できる「電帳ダッシュボード」を自動作成・更新　✔ 台帳・作業ログ・Excel出力</div>' +
-      '<div style="font-size:13px;margin-top:4px;color:#065F46;"><b>リリース記念 ¥4,980</b>(通常 ¥6,980)・買い切り・ダウンロード版</div>';
+      '<div style="font-size:13px;margin-top:4px;color:#065F46;"><b>リリース記念 ¥1,980</b>(通常 ¥2,980)・買い切り・ダウンロード版</div>';
     box.appendChild(msg);
     const act = document.createElement('div'); act.style.cssText = 'flex:0 0 auto;';
     if (BUY_URL) {
