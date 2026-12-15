@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-m</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-n</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2372,14 +2372,15 @@ window.__initReport = function(){
 /* ---------- 読めなかった書式の報告(任意・送信しない:文面を作ってコピーするだけ) ---------- */
 (function(){
   const btn = document.getElementById('btnReport'); if(!btn) return;
-  const PERSONAL = /(様|殿|御中|さん)\s*$|〒|\d{3}\s?[-ー]\s?\d{4}|[都道府県].{1,8}[市区町村郡]|TEL|電話|FAX|ファクス|@|https?:|www\.|T\s?\d{13}|口座|普通|当座|\*{3,}|＊{3,}|番号|氏名|名義/i;
-  const HEADING = /(金額|請求|利用|明細|合計|支払|お支払|店|入出金|残高|取引|税|日付|年月|締め|引落|種別|摘要|内容|預り|お預|引き?出)/;
+  const PERSONAL = /(様|殿|御中|さん)\s*$|依頼人|振込人|送金人|契約者|口座名|お?名前|カナ|〒|\d{3}\s?[-ー]\s?\d{4}|[都道府県].{1,8}[市区町村郡]|TEL|電話|FAX|ファクス|@|https?:|www\.|T\s?\d{13}|口座|普通|当座|\*{3,}|＊{3,}|番号|氏名|名義/i;
+  const HEADING = /(領収|納品|レシート|ご利用代金|金額|請求|利用|明細|合計|支払|お支払|店|入出金|残高|取引|税|日付|年月|締め|引落|種別|摘要|内容|預り|お預|引き?出)/;
   const maskDigits = s => s.replace(/[0-9０-９]/g, '#');
   btn.addEventListener('click', ()=>{
     let raw = String(currentText || '').normalize('NFKC'); try{ raw = String(normText(raw)); }catch(e){}
     if(!raw.trim()){ alert('先に、書類を読み込んでください。'); return; }
     const lines = raw.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 140);
-    const items = lines.map(l => { const pers = PERSONAL.test(l); return { t: maskDigits(l), pers, head: !pers && HEADING.test(l), on: !pers }; });
+    const NUMLINE = /^[#,\-+¥￥円\/:.()（）~\s件年月日]+$/;
+    const items = lines.map(l => { const pers = PERSONAL.test(l); const t = maskDigits(l); const head = !pers && HEADING.test(l); const num = !pers && NUMLINE.test(t); return { t, pers, head, free: !pers && !head && !num, on: !pers && (head || num) }; });
     const g = id => { const e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
     const typeSel = document.getElementById('fDocType');
     const docType = typeSel ? (typeSel.options[typeSel.selectedIndex] || {}).text || typeSel.value : '';
@@ -2390,7 +2391,7 @@ window.__initReport = function(){
     box.style.cssText = 'background:#fff;color:#0F172A;border-radius:14px;width:min(860px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:13.5px;line-height:1.7;';
     box.innerHTML = '<div style="padding:18px 22px 8px;"><b style="font-size:16px;">読めなかった書式の報告文を作る(任意)</b>'
       + '<p style="margin:6px 0 0;">下の文章を、コピーして、noteのコメントやココナラのメッセージに貼り付けると、書式の対応を依頼できます。<b>この画面では、何も送信されません。</b>コピーするかどうかは、あなたが決められます。</p>'
-      + '<p style="margin:6px 0 0;">数字は「#」に置き換えてあります。個人情報らしい行(様・住所・電話・口座など)は、最初から外してあります。他にも、含めたくない行があれば、チェックを外してください。<span style="background:#DCFCE7;padding:0 4px;border-radius:4px;">見出し</span>の行は、書式の判別に役立つので、できるだけ残してください。</p></div>'
+      + '<p style="margin:6px 0 0;">数字は「#」に置き換えてあります。最初から含めているのは、見出しと、数字の並びだけです。名前・会社名・内容などの文字(個人情報らしい行を含む)は、最初は外してあります。書式の判別に必要だと思う行だけ、チェックを入れてください。<span style="background:#DCFCE7;padding:0 4px;border-radius:4px;">見出し</span>の行は、書式の判別に役立つので、できるだけ残してください。</p></div>'
       + '<div id="rpList" style="overflow:auto;padding:4px 22px;flex:1;border-top:1px solid #EEF2F0;border-bottom:1px solid #EEF2F0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;"></div>'
       + '<div style="padding:10px 22px 16px;"><div id="rpCnt" class="small" style="margin-bottom:6px;"></div><div id="rpWarn" style="color:#B45309;margin-bottom:6px;"></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="rpCopy" class="ghost" style="padding:6px 16px;">📋 報告文をコピー</button><button type="button" id="rpClose" class="ghost" style="padding:6px 16px;">閉じる</button></div></div>';
@@ -2405,7 +2406,7 @@ window.__initReport = function(){
     items.forEach(it => {
       const row = document.createElement('label');
       row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;';
-      row.innerHTML = '<input type="checkbox" ' + (it.on ? 'checked' : '') + ' style="margin-top:4px;"><span style="flex:1;word-break:break-all;">' + esc(it.t) + (it.head ? ' <span style="background:#DCFCE7;padding:0 4px;border-radius:4px;font-family:inherit;">見出し</span>' : '') + (it.pers ? ' <span style="color:#B45309;">(個人情報らしい行)</span>' : '') + '</span>';
+      row.innerHTML = '<input type="checkbox" ' + (it.on ? 'checked' : '') + ' style="margin-top:4px;"><span style="flex:1;word-break:break-all;">' + esc(it.t) + (it.head ? ' <span style="background:#DCFCE7;padding:0 4px;border-radius:4px;font-family:inherit;">見出し</span>' : '') + (it.pers ? ' <span style="color:#B45309;">(個人情報らしい行)</span>' : '') + (it.free ? ' <span style="color:#64748B;">(自由記入らしい行:最初は外してあります)</span>' : '') + '</span>';
       row.querySelector('input').addEventListener('change', e => { it.on = e.target.checked; upd(); });
       list.appendChild(row);
     });
@@ -4382,7 +4383,7 @@ function updatePreview(){
   const sv = {
     date: sanitize(dateSource),
     vendor: sanitize(fVendor.value),
-    amount: `${sanitize(fAmount.value)}円`,
+    amount: String(fAmount.value || '').replace(/[^0-9]/g, '') ? `${sanitize(fAmount.value)}円` : '',   // 金額が空欄のときは、金額の部分を省く
     docType: sanitize(fDocType.value),
     editor: sanitize(currentEditor())
   };
@@ -6596,6 +6597,16 @@ function showSingleNext(){
 }
 btnSave.addEventListener('click', async ()=>{
   if(!currentFile) return;
+  { const amtNow = String(fAmount.value || '').replace(/[^0-9]/g, '');
+    if(!amtNow || !(parseInt(amtNow, 10) > 0)){
+      if(fDocType.value === '銀行取引明細'){
+        if(!window.confirm('金額が空欄です。\n\n銀行の入出金明細は、取引が複数並ぶ書類のため、金額なしで登録できます。\nただし、ダッシュボードで「金額」では検索できません(日付・取引先では検索できます)。\n\nこのまま登録しますか。')) return;
+      } else {
+        notify('warn', (fDocType.value.indexOf('カード') >= 0) ? 'カード明細は、「ご請求金額」(引落額)を入力してください。' : '金額を入力してください。');
+        try{ fAmount.focus(); }catch(e){}
+        return;
+      }
+    } }
   if(!dupAck){
     const dups = findLedgerDuplicates({date: fDate.value, vendor: fVendor.value.trim(), amount: String(fAmount.value).replace(/[^0-9]/g, ''), docType: fDocType.value}, currentFile.name, currentHash, []);
     if(dups.length){
