@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-v</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-y</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2436,13 +2436,44 @@ setTimeout(()=>{ try{ window.__initReport(); }catch(e){ console.error(e); } }, 0
 setTimeout(()=>{ try{
 /* ---------- 対応書式の一覧(確認済み/想定)と、確認ボタン ---------- */
 (function(){
+  // カードの表示は「ブランド(大項目)」ごとに、カード名をまとめる
+  const BRAND_RULES = [
+    ['JCB', /(JCB|ジェーシービー|リクルート|セブン|ファミマ|ファミリーマート)/i],
+    ['VISA / Mastercard系', /(VISA|ビザ|Master)/i],
+    ['三井住友カード', /(三井住友|OLIVE|オリーブ|SMBC)/i],
+    ['楽天カード', /楽天/],
+    ['PayPayカード', /(PayPay|Yahoo)/i],
+    ['セゾン・UC', /(セゾン|UC)/],
+    ['TS CUBIC(トヨタ)', /(TS\s?CUBIC|トヨタ)/i],
+    ['イオン', /イオン/],
+    ['MUFG・dカード・au PAY ほか', /(MUFG|dカード|au\s?PAY|エポス|ビュー|ライフ|Amazon)/i],
+  ];
+  const brandOf = n => { const r = BRAND_RULES.find(x => x[1].test(n)); return r ? r[0] : 'その他'; };
+  const groupCards = names => {
+    const g = new Map();
+    names.forEach(n => { const b = brandOf(n); if(!g.has(b)) g.set(b, []); g.get(b).push(n); });
+    return [...g.entries()].map(([b, ns]) => (ns.length === 1 && ns[0] === b) ? '<b>' + b + '</b>' : '<b>' + b + '</b>: ' + ns.map(x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join(' / ')).join('<br>');
+  };
+  const CARDS_OK = ['リクルートカード(JCB)', '楽天カード', 'PayPayカード(旧Yahoo!JAPANカード)', 'セゾンカード', '三井住友カード', 'TS CUBICカード'];
   const CONFIRMED = [
     ['レシート・領収書(紙を撮影・スキャン)', 'ダイソー / ビックカメラ / ケーズデンキ(ネット購入) / 日本郵便 など'],
-    ['カード利用明細(PDF)', '楽天カード / PayPayカード(旧Yahoo!JAPANカード) / セゾンカード  ※金額は、読み取れない場合があります(手入力)'],
+    ['カード利用明細(PDF)', groupCards(CARDS_OK) + '<br>※金額は、読み取れない場合があります(手入力)'],
     ['銀行の入出金明細(PDF)', 'ゆうちょ銀行(ゆうちょダイレクトの印刷PDF) / 楽天銀行  ※金額は、自動では入れません。銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。'],
   ];
-  const ASSUMED_CARDS = ['三井住友カード','JCBカード','イオンカード','MUFGカード','dカード','au PAYカード','エポスカード','ビューカード','オリコカード','ライフカード','ジャックスカード','Amazonカード','TS CUBICカード'];
+  const ASSUMED_CARDS = ['イオンカード','MUFGカード','dカード','au PAYカード','エポスカード','ビューカード','オリコカード','ライフカード','ジャックスカード','Amazonカード'];
   const ASSUMED_BANKS = ['三井住友銀行','PayPay銀行','ドコモSMTBネット銀行','三菱UFJ銀行'];
+  // この端末の台帳に登録済みのカード・銀行(この端末だけの表示。「確認済み」とは別)
+  const mineHtml = () => {
+    try{
+      const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const L = getLedger(), cards = new Set(), banks = new Set();
+      L.forEach(r => { if(!r || !r.vendor) return; if(r.docType === 'カード利用明細') cards.add(r.vendor); else if(r.docType === '銀行取引明細') banks.add(r.vendor); });
+      if(!cards.size && !banks.size) return '';
+      return '<h4 style="margin:14px 0 2px;color:#334155;">🗂 あなたが登録したカード・銀行(この端末の台帳より)</h4>'
+        + '<p style="margin:0;color:#475569;">' + (cards.size ? 'カード明細:<br>' + groupCards([...cards]) : '') + (cards.size && banks.size ? '<br>' : '') + (banks.size ? '銀行の明細: ' + [...banks].map(esc).join(' / ') : '')
+        + '<br><span class="small" style="color:#64748B;">※この欄は、あなたがこのブラウザで登録した名前を、そのまま表示しています(外には送信されません)。「読み取りの確認済み」とは別で、手で直した場合も含みます。</span></p>';
+    }catch(e){ return ''; }
+  };
   const open = () => {
     let acked = ''; try{ acked = localStorage.getItem('denshou_formats_ack') || ''; }catch(e){}
     const ov = document.createElement('div');
@@ -2455,7 +2486,8 @@ setTimeout(()=>{ try{
       + '<div style="overflow:auto;padding:4px 22px 8px;flex:1;border-top:1px solid #EEF2F0;border-bottom:1px solid #EEF2F0;">'
       + '<h4 style="margin:10px 0 2px;color:#047857;">✅ 実物の書類で、読み取りを確認したもの</h4><ul style="margin:0;padding-left:1.3em;">' + CONFIRMED.map(li).join('') + '</ul>'
       + '<h4 style="margin:14px 0 2px;color:#B45309;">▲ 対応を想定していますが、実物の書類では、まだ確認していないもの</h4>'
-      + '<p style="margin:0;color:#475569;">カード明細: ' + ASSUMED_CARDS.join(' / ') + '<br>銀行の明細: ' + ASSUMED_BANKS.join(' / ') + '<br>そのほか、請求書・領収書・納品書(PDF・画像)など。書式によって、読み取れない項目があります。</p>'
+      + '<p style="margin:0;color:#475569;">カード明細:<br>' + groupCards(ASSUMED_CARDS) + '<br>銀行の明細: ' + ASSUMED_BANKS.join(' / ') + '<br>そのほか、請求書・領収書・納品書(PDF・画像)など。書式によって、読み取れない項目があります。</p>'
+      + mineHtml()
       + '<h4 style="margin:14px 0 2px;">読み取れなかったとき</h4><p style="margin:0;color:#475569;">画面で、日付・取引先・金額を、手で入力できます(直した内容は、次回から当てはまります)。書式の対応を依頼したいときは、確認画面の「📝 読めない書式を報告する」から、報告文を作れます(この画面や報告ボタンからは、何も送信されません)。</p>'
       + '<p style="margin:14px 0 0;color:#475569;">明細書(カード・銀行)は、取引が複数並ぶため、金額を自動では入れない場合があります。</p></div>'
       + '<div style="padding:12px 22px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" id="fmOk" style="padding:7px 18px;">' + (acked ? '✔ 確認しました(確認済み)' : '内容を確認しました') + '</button><button type="button" id="fmClose" class="ghost" style="padding:7px 18px;">閉じる</button></div>';
@@ -5246,6 +5278,8 @@ function extractCandidates(text, fileName){
   if(isCardStmt){
     const cs = c.normalize('NFKC').replace(/\s+/g, '');
     // (1) 見出し「ご利用総額/請求総額」の後ろで、同じ金額が2つ続く行(表の合計行)
+    const rp = /(?:今回の?お支払い?金額総?合計|お支払い?金額総?合計)(?:\d+口)?[^\d]{0,4}(\d{1,3}(?:,\d{3})+|\d{3,7})円?/.exec(cs);
+    if(rp) amounts.push({ value: String(parseInt(rp[1].replace(/,/g, ''), 10)), before: '請求金額', score: 15, label: '「お支払金額合計」の欄の金額' });
     const rs = /(?:ご利用総額|請求総額)[^\d]{0,6}?[\s\S]{0,120}?(\d{1,3}(?:,\d{3})+)円?\1円?/.exec(cs);
     if(rs) amounts.push({ value: String(parseInt(rs[1].replace(/,/g, ''), 10)), before: '請求総額', score: 15, label: '「請求総額」の欄の金額' });
     // (2) 前に手入力して学習した「金額の直前の文字」の位置
@@ -5290,6 +5324,10 @@ function extractCandidates(text, fileName){
     const cn = cardKey || kindInfo.issuer;
     addV(cardVendorLabel(cn), 'カード名(発行会社)', 21);
     addV(cn, 'カード名のみ', 20);
+  }
+  if(isCardStmt){   // 書類に「カード名称」「ご利用カード」などの欄があれば、その名前を取引先にする(JCB・VISAなど、ブランド名しかない書類でも、実際のカード名が分かる)
+    const cnm = /(?:カード名称|カード名|ご利用カード)[:：]?([^\s:：|｜]{2,20})/.exec(t.normalize('NFKC').replace(/[ \t　]+/g, ''));
+    if(cnm && !/^(金融機関|支店|口座|科目|今回|ご利用|お支払|番号|名義|会員|種別)/.test(cnm[1]) && !/^\d/.test(cnm[1])) addV(cnm[1], 'カード名称(書類の記載)', 25);
   }
   if(kindInfo.kind === '銀行取引明細' && kindInfo.issuer) addV(kindInfo.issuer, '銀行名', 22);
   else if(kindInfo.issuer) addV(kindInfo.issuer, 'カード名(カード明細の取引先)', isCardStmt ? 19 : 8);
