@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ag</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ah</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2005,6 +2005,12 @@ function render(){
       const b = document.createElement('button'); b.className = 'ghost editbtn'; b.textContent = '✎修正';
       b.onclick = () => editRow(r);
       tde.appendChild(b);
+    } else if (r.id) {
+      // 台帳の記録は、メイン画面(電帳DIY)の台帳で直す(訂正の履歴が残り、正式版ではファイル名・年月フォルダも合わせて直す)
+      const b = document.createElement('button'); b.className = 'ghost editbtn'; b.textContent = '✏ 直す';
+      b.title = 'メイン画面(電帳DIY)の台帳で、この行を直します';
+      b.onclick = () => goMain({denshou: 'editEntry', id: r.id}, '?edit=' + encodeURIComponent(r.id) + '#p05', '台帳で、この行を直せる状態にしました。');
+      tde.appendChild(b);
     }
     tr.appendChild(tde);
     tb.appendChild(tr);
@@ -2168,10 +2174,11 @@ const drop = $('drop');
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => addFiles(Array.from(e.dataTransfer.files)));
-$('btnToMain').onclick = () => {
+// メイン画面(電帳DIY)へ依頼を送る。開いていなければ、新しいタブで開く(suffix:開くときに付ける ?…#… )
+function goMain(msg, suffix, doneText){
   var tip = $('mainTip'); if(tip) tip.style.display = 'block';
   var sent = false, opened = false;
-  try{ if(window.opener && !window.opener.closed){ window.opener.postMessage({denshou: 'goAdd'}, '*'); try{ window.opener.focus(); }catch(e){} sent = true; } }catch(e){}
+  try{ if(window.opener && !window.opener.closed){ window.opener.postMessage(msg, '*'); try{ window.opener.focus(); }catch(e){} sent = true; } }catch(e){}
   // 名前付きウィンドウを呼び出すと、ブラウザがそのタブを前面に出す(focus()だけでは、タブが切り替わらないことがある)
   try{
     var mw = window.open('', 'denshou_demo_main');
@@ -2180,19 +2187,20 @@ $('btnToMain').onclick = () => {
       try{ blank = (mw.location.href === 'about:blank'); }catch(e){ blank = false; }   // 読めない=別の出どころのページ=既存のメイン画面
       if(blank){
         if(sent){ try{ mw.close(); }catch(e){} }   // 既存のメイン画面は見つからず、空白のタブができた:閉じる
-        else if(CONFIG.appUrl){ try{ mw.location.href = CONFIG.appUrl + '#p03'; sent = true; opened = true; }catch(e){} }
+        else if(CONFIG.appUrl){ try{ mw.location.href = CONFIG.appUrl + suffix; sent = true; opened = true; }catch(e){} }
         if(!sent){ try{ mw.close(); }catch(e){} }
       } else {
-        try{ mw.postMessage({denshou: 'goAdd'}, '*'); mw.focus(); }catch(e){}
+        try{ mw.postMessage(msg, '*'); mw.focus(); }catch(e){}
         sent = true;
       }
     }
   }catch(e){}
   if(!sent){
-    if(CONFIG.appUrl){ window.open(CONFIG.appUrl + '#p03', '_blank'); if(tip) tip.textContent = '電帳DIY(メイン画面)を新しいタブで開きました。'; }
+    if(CONFIG.appUrl){ window.open(CONFIG.appUrl + suffix, '_blank'); if(tip) tip.textContent = '電帳DIY(メイン画面)を新しいタブで開きました。' + (doneText || ''); }
     else if(tip) tip.textContent = 'ブラウザ上部のタブから「電帳DIY」の画面に切り替えるか、フォルダの「電帳DIY.html」を開いてください。';
-  } else if(opened && tip){ tip.textContent = '電帳DIY(メイン画面)を新しいタブで開きました。「03 証憑を読み込む」から追加できます。'; }
-};
+  } else if(tip){ tip.textContent = (opened ? '電帳DIY(メイン画面)を新しいタブで開きました。' : '電帳DIY(メイン画面)に切り替えました。') + (doneText || ''); }
+}
+$('btnToMain').onclick = () => goMain({denshou: 'goAdd'}, '#p03', '「03 証憑を読み込む」から追加できます。');
 $('btnCam').onclick = () => $('inCam').click();
 $('btnPick').onclick = () => $('inPick').click();
 $('inCam').onchange = e => { const f = Array.from(e.target.files); e.target.value = ''; addFiles(f); };
@@ -4793,7 +4801,46 @@ const LEDGER_EDIT_FIELDS = [
   ['account','勘定科目'], ['invoiceNo','インボイス番号'], ['dueDate','支払予定日']
 ];
 
-function updateLedgerEntry(id, newValues){
+// 台帳の内容から、命名ルールどおりの新しいファイル名と、年月フォルダを決める
+const NAME_FIELDS = ['date', 'vendor', 'amount', 'docType'];
+function nameForEntry(r){
+  const old = String(r.newFilename || r.originalFilename || '');
+  const dot = old.lastIndexOf('.'); const ext = dot > 0 ? old.slice(dot + 1) : 'pdf';
+  const amt = String(r.amount || '').replace(/[^0-9]/g, '');
+  const sv = { date: sanitize(r.date), vendor: sanitize(r.vendor), amount: amt ? `${amt}円` : '', docType: sanitize(r.docType), editor: sanitize(r.editor || currentEditor()) };
+  return composeName(namingState(r.docType), sv, ext);
+}
+function folderForEntry(before, r){
+  // 年月フォルダ(例:2026-03)に入っているものだけ、日付の月に合わせて移す。それ以外(フォルダ直下・元の構成のまま)は、場所を変えない
+  if(/^\d{4}-\d{2}$/.test(before.folder || '') && /^\d{4}-\d{2}/.test(r.date || '')) return r.date.slice(0, 7);
+  return before.folder || '';
+}
+// 保存先フォルダの中のファイルを、新しい名前・フォルダへ移す(コピーしてから元を消す)。結果を返す
+async function moveSavedFile(before, newFolder, newName){
+  if(!savedDirHandle) return {ok:false, msg:'保存先フォルダが未設定のため'};
+  try{
+    let p = await savedDirHandle.queryPermission({mode:'readwrite'});
+    if(p !== 'granted') p = await savedDirHandle.requestPermission({mode:'readwrite'});
+    if(p !== 'granted') return {ok:false, msg:'保存先フォルダへの書き込みが許可されなかったため'};
+    const oldSegs = (before.folder || '').split('/').filter(Boolean);
+    let od = savedDirHandle; for(const sg of oldSegs) od = await od.getDirectoryHandle(sg);
+    const ofh = await od.getFileHandle(before.newFilename);
+    const file = await ofh.getFile();
+    const newSegs = (newFolder || '').split('/').filter(Boolean);
+    const nd = await getNestedDir(savedDirHandle, newSegs);
+    const finalName = await uniqueFileName(nd, newName);
+    const nfh = await nd.getFileHandle(finalName, {create:true});
+    const w = await nfh.createWritable_disabled_in_demo();
+    await w.write(file); await w.close();
+    let removed = true; try{ await od.removeEntry(before.newFilename); }catch(e){ removed = false; }
+    const st = await statPath(savedDirHandle, newSegs, finalName);
+    return {ok:true, name:finalName, folder:newSegs.join('/'), removed, st};
+  }catch(e){
+    if(e && e.name === 'NotFoundError') return {ok:false, msg:'保存先フォルダに元のファイルが見つからなかったため(移動・名前の変更・削除された可能性があります)'};
+    console.error(e); return {ok:false, msg:'ファイルの名前を変えられなかったため(' + (e && e.message || e) + ')'};
+  }
+}
+async function updateLedgerEntry(id, newValues){
   const ledger = getLedger();
   const idx = ledger.findIndex(r => r.id === id);
   if(idx === -1) return;
@@ -4805,12 +4852,38 @@ function updateLedgerEntry(id, newValues){
     if(nv !== ov) changes[key] = { from: ov, to: nv };
   });
   if(Object.keys(changes).length === 0) return; // 変更なしなら履歴に残さない
+  const updated = { ...before, ...newValues };
+  // 日付・取引先・金額・書類種類が変わったら、ファイル名と年月フォルダも合わせる
+  let fileMsg = '';
+  if(!before.isIndex && NAME_FIELDS.some(k => changes[k]) && before.newFilename){
+    const newName = nameForEntry(updated), newFolder = folderForEntry(before, updated);
+    const oldPath = (before.folder ? before.folder + '/' : '') + before.newFilename;
+    if(newName !== before.newFilename || newFolder !== (before.folder || '')){
+      if(!SAVE_ENABLED){
+        updated.newFilename = newName; updated.folder = newFolder;
+        changes.newFilename = { from: oldPath, to: (newFolder ? newFolder + '/' : '') + newName };
+      } else {
+        const res = await moveSavedFile(before, newFolder, newName);
+        if(res.ok){
+          updated.newFilename = res.name; updated.folder = res.folder;
+          if(res.st){ updated.fsize = res.st.size; updated.fmtime = res.st.mtime; }
+          changes.newFilename = { from: oldPath, to: (res.folder ? res.folder + '/' : '') + res.name };
+          fileMsg = '保存したファイルの名前も「' + changes.newFilename.to + '」に直しました。' + (res.removed ? '' : '(元のファイルを消せなかったため、古い名前のファイルも残っています。不要なら手で削除してください)');
+        } else {
+          fileMsg = '台帳の内容は直しましたが、' + res.msg + '、ファイルの名前は変えていません。';
+        }
+      }
+    }
+  }
   const history = Array.isArray(before.history) ? before.history.slice() : [];
   history.push({ ts: formatDateTime(new Date()), action:'編集', changes, by: currentEditor() });
-  const updated = { ...before, ...newValues, history };
-  ledger[idx] = updated;
-  setLedger(ledger);
+  updated.history = history;
+  const fresh = getLedger(); const j = fresh.findIndex(r => r.id === id);
+  if(j === -1) return;
+  fresh[j] = updated;
+  setLedger(fresh);
   renderLedgerTable();
+  notify(fileMsg && /変えていません|残っています/.test(fileMsg) ? 'warn' : 'ok', '台帳を直しました(訂正の履歴に残しました)。' + fileMsg);
 }
 
 function deleteLedgerEntry(id){
@@ -4848,7 +4921,7 @@ const ledgerEmpty = document.getElementById('ledgerEmpty');
 const ledgerCount = document.getElementById('ledgerCount');
 function describeChanges(changes){
   return Object.entries(changes).map(([k,v])=>{
-    const label = (LEDGER_EDIT_FIELDS.find(([key])=>key===k) || [,k])[1];
+    const label = k === 'newFilename' ? 'ファイル名(保存先)' : (LEDGER_EDIT_FIELDS.find(([key])=>key===k) || [,k])[1];
     return `・${label}:「${v.from || '(空欄)'}」→「${v.to || '(空欄)'}」`;
   }).join('\n');
 }
@@ -4865,6 +4938,7 @@ function renderLedgerTable(){
   const shownRows = window.__ledgerLimit ? allRows.slice(0, window.__ledgerLimit) : allRows;
   shownRows.forEach(r=>{
     const tr = document.createElement('tr');
+    tr.dataset.id = r.id || '';
     [r.processedAt, r.originalFilename, r.newFilename, r.date, r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, r.dueDate]
       .forEach(v=>{
         const td = document.createElement('td');
@@ -4956,7 +5030,8 @@ function startLedgerRowEdit(tr, entry){
   saveBtn.addEventListener('click', ()=>{
     const newValues = {};
     Object.entries(inputs).forEach(([key, input])=>{ newValues[key] = input.value; });
-    updateLedgerEntry(entry.id, newValues);
+    saveBtn.disabled = true; saveBtn.textContent = '保存中…';
+    updateLedgerEntry(entry.id, newValues).catch(err => { console.error(err); saveBtn.disabled = false; saveBtn.textContent = '✓保存'; });
   });
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
@@ -4969,6 +5044,34 @@ function startLedgerRowEdit(tr, entry){
 }
 pruneExpiredLedgerEntries();
 renderLedgerTable();
+
+// 電帳ダッシュボードの「✏ 直す」から:台帳(05)を開き、その行を編集できる状態にする
+function openLedgerEdit(id){
+  if(!id) return;
+  const entry = getLedger().find(r => r.id === id);
+  if(!entry){ notify('warn', '直そうとした記録が、この台帳に見つかりませんでした(別のパソコン・ブラウザで登録したか、削除された可能性があります)。'); return; }
+  try{ if(location.hash !== '#p05') location.hash = 'p05'; }catch(e){}
+  window.__ledgerLimit = 0; renderLedgerTable();
+  setTimeout(() => {
+    const tr = Array.from(ledgerTbody.querySelectorAll('tr')).find(t => t.dataset.id === id);
+    if(!tr) return;
+    startLedgerRowEdit(tr, entry);
+    try{ tr.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+    tr.style.transition = 'box-shadow .3s'; tr.style.boxShadow = '0 0 0 3px #F59E0B';
+    setTimeout(() => { tr.style.boxShadow = ''; }, 3000);
+    const f = tr.querySelector('input'); if(f) try{ f.focus(); }catch(e){}
+    notify('info', SAVE_ENABLED
+      ? '電帳ダッシュボードの「直す」から開きました。直して「✓保存」を押すと、台帳と訂正の履歴に残り、保存したファイルの名前と年月フォルダも合わせて直します。'
+      : '電帳ダッシュボードの「直す」から開きました。直して「✓保存」を押すと、台帳と訂正の履歴に残ります(デモ版のため、ファイルの名前の変更は行いません)。');
+  }, 300);
+}
+try{
+  const qid = new URLSearchParams(location.search).get('edit');
+  if(qid){
+    setTimeout(() => openLedgerEdit(qid), 900);
+    try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}   // 読み込み直したときに、もう一度開かないように
+  }
+}catch(e){}
 
 // 公開時(自動削除有効時)は注意書きの文言をそちらに合わせて差し替える
 if(LEDGER_AUTO_EXPIRE_ENABLED){
@@ -6558,6 +6661,7 @@ window.addEventListener('message', async e => {   // ダッシュボード(プ�
       return reply({ok:false, msg: (err && err.name === 'NotFoundError') ? 'ファイルが見つかりません:' + (q.segs || []).join('/') + '(移動・名前の変更・削除された可能性があります。「05 台帳」の「出力フォルダ管理」で、照合してください)' : 'ファイルを開けませんでした(' + ((err && err.name) || '') + ')'});
     }
   }
+  if(q && q.denshou === 'editEntry'){ try{ window.focus(); }catch(err){} openLedgerEdit(q.id); return; }
   if(!e.data || e.data.denshou !== 'goAdd') return;
   try{ window.focus(); }catch(err){}
   try{ notify('info', '電帳ダッシュボードから戻りました。ここ(03 証憑を読み込む)から、画像・PDFの追加や、カメラ撮影ができます。'); }catch(err){}
@@ -6631,7 +6735,7 @@ function buildDashboardHtml(){
   const data = getLedger().map(r=>({
     date:r.date, vendor:r.vendor, amount:r.amount, docType:r.docType, account:r.account||'',
     invoiceNo:r.invoiceNo||'', newFilename:r.newFilename, originalFilename:r.originalFilename, folder:r.folder||'',
-    paymentMethod:r.paymentMethod||'', companyName:r.companyName||'', dueDate:r.dueDate||'', docDate:r.docDate||''
+    paymentMethod:r.paymentMethod||'', companyName:r.companyName||'', dueDate:r.dueDate||'', docDate:r.docDate||'', id:r.id||''
   }));
   const naming = getNamingSettings();
   const config = {
