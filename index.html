@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-p</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-r</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -3165,7 +3165,30 @@ function findLearnedEntry(rawText){
   return null;
 }
 
+function learnStmtAnchor(){
+  try{
+    if(fDocType.value !== 'カード利用明細') return;
+    const amt = parseInt(String(fAmount.value || '').replace(/[^0-9]/g, ''), 10);
+    if(!(amt >= 100)) return;
+    const cs = normText(currentText || '').normalize('NFKC');
+    const comma = amt.toLocaleString('en-US');
+    let from = 0, idx, anchor = '';
+    while((idx = cs.indexOf(comma, from)) >= 0){
+      const lineStart = cs.lastIndexOf('\n', idx) + 1;
+      const pre = cs.slice(Math.max(lineStart, idx - 16), idx).replace(/\s+/g, '').replace(/^.*[0-9,\/:]/, '');   // 同じ行で、数字の手前までの文字
+      const pre2 = pre.replace(/[¥￥]$/, '');
+      if(pre2.length >= 3 && !/(様|殿|口座|番号|氏名|名義|本人|家族|\d)/.test(pre2) && !/(ご?請求(金額|額)|ご利用(金額|合計))$/.test(pre2)){ anchor = pre2; break; }
+      from = idx + comma.length;
+    }
+    if(!anchor) return;
+    const list = JSON.parse(localStorage.getItem('denshou_stmt_anchor') || '[]');
+    if(list.includes(anchor)) return;
+    list.unshift(anchor);
+    localStorage.setItem('denshou_stmt_anchor', JSON.stringify(list.slice(0, 20)));
+  }catch(e){}
+}
 function learnFromSave(){
+  learnStmtAnchor();
   const raw = (lastRawVendor || '').trim();
   const editedVendor = fVendor.value.trim();
   if(!raw || !editedVendor) return;
@@ -4181,7 +4204,16 @@ function parseText(text, fileName){
 
   lastRawVendor = vendor;
   const learned = findLearnedEntry(text) || findLearnedEntry(t);
-  const learnedEntry = learned ? learned.entry : null;
+  let learnedEntry = learned ? learned.entry : null;
+  if(!learnedEntry && vendor && /店$/.test(vendor)){
+    // ロゴの読み違い(例:FRERES)で学習キーが合わないとき:「馬橋駅西口店」のような店名部分が、学習済みの正式名(ウェルシア馬橋駅西口店)の末尾と一致すれば、それを使う
+    try{
+      const lm = getLearnMap(), seen = {};
+      for(const k in lm){ const e = lm[k]; if(e && e.vendor && e.vendor.length > vendor.length + 1 && e.vendor.endsWith(vendor)) seen[e.vendor] = e; }
+      const names = Object.keys(seen);
+      if(names.length === 1) learnedEntry = seen[names[0]];
+    }catch(e){}
+  }
   if(learnedEntry) vendor = learnedEntry.vendor;
 
   const invoiceMatch = t.match(/T\s?\d{3}\s?\d{4}\s?\d{4}\s?\d{2}|T\d{13}/);
@@ -5179,7 +5211,7 @@ function extractCandidates(text, fileName){
     if(/[0-9]/.test(prev)) continue;
     addAmt(parseInt(m[2].replace(/,/g, ''), 10), before(m.index), c.slice(m.index + m[0].length, m.index + m[0].length + 5), hasYen ? 1 : 0);
   }
-  const reLab = /(合計|税込|ご?請求(?:金額|額)|お支払い?(?:金額|額)|ご利用(?:金額|合計)|領収金額|お買上げ?(?:金額|合計)?)(?:\(税込\))?[:：]?[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})(?!\d)/g;
+  const reLab = /(合計|税込|ご?請求(?:金額|額|総額)|お支払い?(?:金額|額)|ご利用(?:金額|合計|総額)|領収金額|お買上げ?(?:金額|合計)?)(?:\(税込\))?[:：]?[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})(?!\d)/g;
   while((m = reLab.exec(c))){
     addAmt(parseInt(m[2].replace(/,/g, ''), 10), before(m.index) + m[0].slice(0, m[0].length - m[2].length), '', 1, '');
   }
@@ -5194,9 +5226,27 @@ function extractCandidates(text, fileName){
     while((mn = rn.exec(tt))){ const v = parseInt(mn[1].replace(/,/g, ''), 10); if(v < 10 || (v >= 1900 && v <= 2100 && !mn[1].includes(','))) continue; cnt.set(v, (cnt.get(v) || 0) + 1); }
     [...cnt.entries()].filter(([v, n]) => n >= 3).sort((a, b) => b[1] - a[1] || b[0] - a[0]).slice(0, 3).forEach(([v, n]) => amounts.push({ value: String(v), before: '', score: 2 + n, label: `書類内に${n}回出てくる金額` }));
   }
+  if(isCardStmt){
+    const cs = c.normalize('NFKC').replace(/\s+/g, '');
+    // (1) 見出し「ご利用総額/請求総額」の後ろで、同じ金額が2つ続く行(表の合計行)
+    const rs = /(?:ご利用総額|請求総額)[^\d]{0,6}?[\s\S]{0,120}?(\d{1,3}(?:,\d{3})+)円?\1円?/.exec(cs);
+    if(rs) amounts.push({ value: String(parseInt(rs[1].replace(/,/g, ''), 10)), before: '請求総額', score: 15, label: '「請求総額」の欄の金額' });
+    // (2) 前に手入力して学習した「金額の直前の文字」の位置
+    try{
+      const anc = JSON.parse(localStorage.getItem('denshou_stmt_anchor') || '[]');
+      anc.forEach(an => {
+        let from = 0, idx;
+        while((idx = cs.indexOf(an, from)) >= 0){
+          const mm = /^[¥￥]?(\d{1,3}(?:,\d{3})+|\d{3,7})円?/.exec(cs.slice(idx + an.length, idx + an.length + 14));
+          if(mm){ amounts.push({ value: String(parseInt(mm[1].replace(/,/g, ''), 10)), before: '学習した位置', score: 18, label: '前回、手入力した金額と同じ位置の金額' }); break; }
+          from = idx + an.length;
+        }
+      });
+    }catch(e){}
+  }
   // 明細書(カード・銀行)は、取引が多数並ぶ書類。行の金額を合計と取り違えやすいので、推測せず空欄にする
   if(kindInfo.kind === 'カード利用明細'){
-    const keep = amounts.filter(x => /(請求金額|請求額|お支払い?(金額|額)|ご利用(金額|合計)|今回のお支払)/.test(x.before || ''));
+    const keep = amounts.filter(x => /(請求金額|請求額|請求総額|お支払い?(金額|額)|ご利用(金額|合計|総額)|今回のお支払|学習した位置)/.test(x.before || ''));
     amounts.length = 0; keep.forEach(x => amounts.push(x));
   } else if(kindInfo.kind === '銀行取引明細' && new Set(amounts.map(x => x.value)).size >= 3){
     amounts.length = 0;
