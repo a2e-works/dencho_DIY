@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-u</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-v</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -7204,6 +7204,14 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       b.appendChild(sn); b.appendChild(tx); b.addEventListener('click', () => show(it.key)); it.btn = b; side.appendChild(b);
     });
   });
+
+  // 左ペインの「設定」の下に、対応書式の一覧を開くボタンを置く(項目ではなく、確認画面を開く)
+  { const b = document.createElement('button'); b.type = 'button';
+    const sn = document.createElement('span'); sn.className = 'n'; sn.textContent = '📋';
+    const tx = document.createElement('span'); tx.textContent = '対応書式の一覧';
+    b.appendChild(sn); b.appendChild(tx);
+    b.addEventListener('click', () => { const t = document.querySelector('[data-open-formats]'); if(t) t.click(); });
+    side.appendChild(b); }
 
   let cur = null;
   function show(key, o){
