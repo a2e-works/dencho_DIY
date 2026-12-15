@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ab</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ac</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2444,6 +2444,7 @@ setTimeout(()=>{ try{
   ];
   const BRAND_ORDER = ['JCB', 'Mastercard', 'VISA', 'その他・ブランド不明'];
   const brandOf = n => { const r = BRAND_RULES.find(x => x[1].test(String(n).normalize('NFKC'))); return r ? r[0] : 'その他・ブランド不明'; };
+  window.__brandOf = brandOf;
   const groupCards = names => {
     const g = new Map();
     names = [...new Set(names.map(n => /^(yahoo|YJ|ヤフー)/i.test(String(n).normalize('NFKC').trim()) ? 'PayPayカード' : n))];   // Yahoo!系は、PayPayカードに統合
@@ -3515,6 +3516,135 @@ function refreshCardSelectOptions(){
 }
 refreshCardSelectOptions();
 
+/* ---------- 支払いカードの選択(検索つき): カードが多くても、全部は並べない ---------- */
+const CARD_DICT = [["楽天カード",["VISA","Mastercard","JCB","Amex"],"楽天カード",["Rakuten Card","楽天カード"]],["三井住友カード",["VISA","Mastercard"],"三井住友カード",["SMBC","三井住友カード"]],["三井住友カード ゴールド",["VISA","Mastercard"],"三井住友カード",["三井住友ゴールド"]],["三菱UFJカード",["VISA","Mastercard","Amex"],"三菱UFJニコス",["MUFGカード","三菱UFJカード"]],["JCBカード",["JCB"],"JCB",["JCBカード"]],["JCBゴールド",["JCB"],"JCB",["JCBゴールド"]],["JCBプラチナ",["JCB"],"JCB",["JCBプラチナ"]],["イオンカード",["VISA","Mastercard","JCB"],"イオンフィナンシャルサービス",["AEON CARD","イオンカード"]],["dカード",["VISA","Mastercard"],"NTTドコモ",["DCMX","dカード","dカード(DCMX)"]],["PayPayカード",["VISA","JCB"],"PayPayカード",["PayPayカード","YJカード","Yahoo!JAPANカード","ヤフーカード"]],["エポスカード",["VISA"],"エポスカード",["EPOS","エポスカード"]],["セゾンカード",["VISA","Mastercard","JCB","Amex"],"クレディセゾン",["SAISON CARD","SAISON CARD Digital","SAISON Digital","セゾンカード","セゾンデジタル"]],["オリコカード",["VISA","Mastercard","JCB"],"オリエントコーポレーション",["Orico Card","オリコカード"]],["au PAY カード",["VISA","Mastercard"],"KDDIフィナンシャルサービス",["au PAY カード","auPAYカード"]],["リクルートカード",["VISA","Mastercard","JCB"],"リクルート",["リクルートカード"]],["ビューカード",["VISA","JCB","Mastercard"],"ビューカード",["View Card","ビューカード"]],["ANAカード",["VISA","Mastercard"],"三井住友カード",["ANAカード"]],["ANA JCBカード",["JCB"],"JCB",["ANA JCBカード"]],["ANAアメリカン・エキスプレス・カード",["Amex"],"アメリカン・エキスプレス",["ANAアメックス"]],["JAL・JCBカード",["JCB"],"JCB",["JALカード","JAL・JCB"]],["JALカード",["VISA","Mastercard"],"三菱UFJニコス",["JALカード"]],["アメリカン・エキスプレス・カード",["Amex"],"アメリカン・エキスプレス",["AMEX","アメックス"]],["アメリカン・エキスプレス・ゴールド・カード",["Amex"],"アメリカン・エキスプレス",["アメックスゴールド"]],["ダイナースクラブカード",["Diners"],"三井住友トラストクラブ",["Diners","ダイナース"]],["TOYOTA TS CUBIC CARD",["VISA","Mastercard","JCB"],"トヨタファイナンス",["ENEOSカードP(JCB)","TS CUBIC","トヨタカード"]],["ENEOSカード",["VISA","JCB","Mastercard"],"トヨタファイナンス",["ENEOSカード","ENEOSカード(P)","TS CUBIC","エネオスカード","ＥＮＥＯＳカード（P）"]],["出光カード",["VISA","Mastercard"],"出光クレジット",["apollostation card","apollostationカード","idemitsuETC","出光ETC","出光カード"]],["コスモ・ザ・カード",["VISA","Mastercard"],"コスモ石油",["コスモオーパス","コスモオーパスETC","コスモカード","コスモ・ザ・カード"]],["ライフカード",["VISA","Mastercard","JCB"],"ライフカード",["Life CARD","ライフカード"]],["ポケットカード",["VISA","Mastercard","JCB"],"ポケットカード",["P-one","P-oneカード","ポケットカード"]],["UCカード",["VISA","Mastercard"],"ユーシーカード",["UCカード"]],["DCカード",["VISA","Mastercard"],"三菱UFJニコス",["DCカード"]],["ニコスカード",["VISA","Mastercard"],"三菱UFJニコス",["NICOS","ニコスカード"]],["ジャックスカード",["VISA","Mastercard","JCB"],"ジャックス",["JACCS","ジャックスカード"]],["楽天ピンクカード",["JCB"],"楽天カード",["楽天pink","楽天ピンク"]],["楽天ゴールドカード",["JCB"],"楽天カード",["楽天GOLD","楽天ゴールド"]],["楽天プレミアムカード",["JCB"],"楽天カード",["楽天プレミアム"]],["楽天カード(シルバー)",["VISA"],"楽天カード",["楽天シルバー"]],["ファミマTカード",["JCB"],"ポケットカード",["ファミマT","ファミリーマートTカード"]],["セブンカード・プラス",["JCB"],"セブン・カードサービス",["セブンカードプラス","セブンカード・プラス・J"]],["イオンカード(セレクト)",["JCB"],"イオンフィナンシャルサービス",["イオンカードセレクト","イオンセレクト"]],["メルカード",["JCB"],"メルペイ",["merucard","メルカード"]],["ENEOSカード(P)",["JCB"],"トヨタファイナンス",["ENEOSカードP","TS CUBIC","ＥＮＥＯＳカード（P）"]],["Metro UCカード",["VISA"],"ユーシーカード",["Metro UC","メトロUC"]],["ビックカメラSuicaカード",["VISA"],"ビューカード",["ビックカメラ Suica","ビックカメラSuica"]],["LINE Payカード",["VISA"],"要確認",["LINE PAY","LINEペイ"]],["三井住友カード(NL)",["VISA"],"三井住友カード",["SMBC NL","三井住友NL"]],["JMBローソンPontaプラス",["VISA"],"三菱UFJニコス",["JMBローソンPonta","JMBローソンPontaカード"]],["Olive(三井住友)",["VISA"],"三井住友カード",["Olive","SMBC Olive","オリーブ"]],["三井住友ETCカード",["VISA"],"三井住友カード",["三井住友ETC"]],["エポスゴールドカード",["VISA"],"エポスカード",["エポスGOLD","エポスゴールド"]],["Vポイントpay(モバイル)",["VISA"],"三井住友カード",["Vポイントpay","Vﾎﾟｲﾝﾄ pay"]],["Amazon Mastercard",["Mastercard"],"三井住友カード",["Amazonカード","amazon","アマゾン"]],["au PAY ゴールドカード",["Mastercard"],"KDDIフィナンシャルサービス",["au PAY GOLD","au payゴールド"]],["アプラスT-CARD PLUS",["Mastercard"],"アプラス",["T-CARD PLUS","アプラスTカード"]],["T-CARD Prime",["Mastercard"],"アプラス",["T-CARD Prime","Tカードプライム"]]];   // [カード名, [ブランド], 発行会社, [別名]]  ← credit_cards_dictionary_v3.csv より
+const cardComboEl = document.createElement('div');
+cardComboEl.className = 'card-combo'; cardComboEl.style.cssText = 'display:none;position:relative;flex:1;min-width:0;';
+fCardSelect.insertAdjacentElement('afterend', cardComboEl);
+fCardSelect.style.display = 'none';
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '.cc-btn{color:#0F172A!important;background:#fff!important;width:100%;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;}'
+    + '.cc-panel{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:#fff;border:1px solid #CBD5E1;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px;max-height:60vh;overflow:auto;}'
+    + '.cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}'
+    + '.cc-chip{border:1px solid #CBD5E1!important;background:#fff!important;color:#0F172A!important;border-radius:999px;padding:3px 12px;font-size:12.5px;cursor:pointer;box-shadow:none;width:auto;}'
+    + '.cc-chip.on{background:#00875A!important;color:#fff!important;border-color:#00875A!important;}'
+    + '.cc-h{font-size:11.5px;color:#64748B;margin:8px 2px 2px;font-weight:700;}'
+    + '.cc-item{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0!important;background:transparent!important;color:#0F172A!important;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:14px;box-shadow:none;}'
+    + '.cc-item:hover{background:#ECFDF5!important;}'
+    + '.cc-tag{font-size:11px;color:#475569;background:#F1F5F9;border-radius:6px;padding:1px 7px;white-space:nowrap;}'
+    + '.cc-new{color:#047857;font-size:11px;}';
+  document.head.appendChild(css);
+})();
+let ccBrand = 'すべて', ccQuery = '';
+const ccNrm = x => String(x || '').normalize('NFKC').toLowerCase().replace(/[\s\-_・()（）]/g, '').replace(/カード/g, '');
+const ccFull = x => String(x || '').normalize('NFKC').toLowerCase().replace(/[\s\-_・()（）]/g, '');
+const ccHit = (hay, qq) => !qq || ccNrm(hay).includes(ccNrm(qq)) || ccFull(hay).includes(ccFull(qq));
+const ccBrandOf = n => { try{ return (window.__brandOf || (() => 'その他・ブランド不明'))(n); }catch(e){ return 'その他・ブランド不明'; } };
+const ccBrandShort = b => b === 'その他・ブランド不明' ? 'その他' : b;
+function ccRecent(){ try{ const a = JSON.parse(localStorage.getItem('denshou_card_recent') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function ccPushRecent(n){ try{ const a = [n].concat(ccRecent().filter(x => x !== n)).slice(0, 8); localStorage.setItem('denshou_card_recent', JSON.stringify(a)); }catch(e){} }
+function ccPick(name){
+  ccPushRecent(name);
+  fCardSelect.value = name;
+  fCardSelect.dispatchEvent(new Event('change'));
+  ccClose();
+}
+function ccClose(){ const p = cardComboEl.querySelector('.cc-panel'); if(p) p.remove(); document.removeEventListener('mousedown', ccOutside, true); }
+function ccOutside(e){ if(!cardComboEl.contains(e.target)) ccClose(); }
+function ccRegisterFromDict(name){
+  const reg = getCardRegistry();
+  if(!reg[name]){
+    const pr = CARD_PRESETS.find(p => { const a = ccNrm(p.name), b = ccNrm(name); return a && b && (a === b || (a.length >= 3 && b.includes(a)) || (b.length >= 3 && a.includes(b))); });
+    reg[name] = pr && pr.closingDay != null ? { closingDay: pr.closingDay, paymentDay: pr.paymentDay, monthOffset: pr.monthOffset } : { closingDay: null, paymentDay: null, monthOffset: 1 };
+    setCardRegistry(reg);
+    try{ renderCardList(); }catch(e){}
+    refreshCardSelectOptions();
+    const set = reg[name].closingDay != null;
+    notify('info', `カード「${name}」を登録しました。` + (set ? '' : '締め日・支払日は未設定です。「設定」の「⑥ 支払いカード」で設定してください。'), {toast:false});
+  }
+  ccPick(name);
+}
+function ccRender(){
+  let p = cardComboEl.querySelector('.cc-panel');
+  if(!p){
+    p = document.createElement('div'); p.className = 'cc-panel'; cardComboEl.appendChild(p);
+    document.addEventListener('mousedown', ccOutside, true);
+  }
+  const reg = getCardRegistry(), regNames = Object.keys(reg);
+  const q = ccNrm(ccQuery);
+  const prevInput = p.querySelector('input'); const hadFocus = prevInput && document.activeElement === prevInput;
+  p.innerHTML = '';
+  const inp = document.createElement('input'); inp.type = 'search'; inp.className = 'field-input'; inp.placeholder = 'カード名で検索(例:楽天、JCB、ENEOS、au)'; inp.value = ccQuery; inp.style.width = '100%';
+  inp.addEventListener('input', () => { ccQuery = inp.value; ccRender(); });
+  p.appendChild(inp);
+  const chips = document.createElement('div'); chips.className = 'cc-chips';
+  ['すべて', 'JCB', 'VISA', 'Mastercard', 'その他'].forEach(b => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'cc-chip' + (ccBrand === b ? ' on' : ''); c.textContent = b;
+    c.addEventListener('click', () => { ccBrand = b; ccRender(); }); chips.appendChild(c);
+  });
+  p.appendChild(chips);
+  const brandOK = n => ccBrand === 'すべて' || ccBrandShort(ccBrandOf(n)) === ccBrand;
+  const add = (label, items) => {
+    if(!items.length) return;
+    const h = document.createElement('div'); h.className = 'cc-h'; h.textContent = label; p.appendChild(h);
+    items.forEach(it => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cc-item';
+      const l = document.createElement('span'); l.textContent = it.name;
+      if(it.isNew){ const n = document.createElement('span'); n.className = 'cc-new'; n.textContent = '  ＋登録して選ぶ'; l.appendChild(n); }
+      const t = document.createElement('span'); t.className = 'cc-tag'; t.textContent = it.tag;
+      b.appendChild(l); b.appendChild(t);
+      b.addEventListener('click', () => it.isNew ? ccRegisterFromDict(it.name) : ccPick(it.name));
+      p.appendChild(b);
+    });
+  };
+  const tagOf = n => ccBrandShort(ccBrandOf(n));
+  const mineMatch = regNames.filter(n => ccHit(n, ccQuery) && brandOK(n));
+  const filtering = !!q || ccBrand !== 'すべて';
+  if(!filtering){
+    const rec = ccRecent().filter(n => reg[n]).slice(0, 5);
+    add('最近使ったカード', rec.map(n => ({ name: n, tag: tagOf(n) })));
+    if(regNames.length <= 6){ add('登録済みのカード', regNames.filter(n => !rec.includes(n)).map(n => ({ name: n, tag: tagOf(n) }))); }
+    else { const h = document.createElement('div'); h.className = 'cc-h'; h.textContent = `登録済み ${regNames.length}件(検索するか、ブランドを選ぶと表示します)`; p.appendChild(h); }
+  } else {
+    add('登録済みのカード', mineMatch.map(n => ({ name: n, tag: tagOf(n) })));
+    // 辞書にあって、まだ登録していないカード(選ぶと、その場で登録)
+    const have = new Set(regNames.map(ccNrm));
+    const dict = CARD_DICT.filter(d => {
+      if(have.has(ccNrm(d[0]))) return false;
+      const hay = [d[0], d[2]].concat(d[3]).map(ccNrm);
+      if(q && ![d[0], d[2]].concat(d[3]).some(x => ccHit(x, ccQuery))) return false;
+      if(ccBrand !== 'すべて'){ const bs = d[1].map(x => x === 'VISA' ? 'VISA' : x); if(!(bs.includes(ccBrand) || (ccBrand === 'その他' && !bs.some(x => ['JCB','VISA','Mastercard'].includes(x))))) return false; }
+      return true;
+    }).slice(0, 12);
+    add('候補(選ぶと、登録されます)', dict.map(d => ({ name: d[0], tag: d[1].join('/'), isNew: true })));
+    if(!mineMatch.length && !dict.length){ const e = document.createElement('div'); e.className = 'cc-h'; e.textContent = '見つかりませんでした。下の「＋自分で入力して登録」から登録できます。'; p.appendChild(e); }
+  }
+  const nw = document.createElement('button'); nw.type = 'button'; nw.className = 'cc-item'; nw.style.marginTop = '6px'; nw.style.borderTop = '1px solid #E2E8F0'; nw.textContent = '＋ 自分で入力して登録';
+  nw.addEventListener('click', () => { ccClose(); fCardSelect.value = '__new__'; fCardSelect.dispatchEvent(new Event('change')); });
+  p.appendChild(nw);
+  if(!prevInput || hadFocus){ try{ inp.focus(); const L = inp.value.length; inp.setSelectionRange(L, L); }catch(e){} }
+}
+function syncCardCombo(){
+  let btn = cardComboEl.querySelector('.cc-btn');
+  if(!btn){
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'field-input cc-btn';
+    btn.addEventListener('click', () => { if(cardComboEl.querySelector('.cc-panel')){ ccClose(); } else { ccQuery = ''; ccBrand = 'すべて'; ccRender(); } });
+    cardComboEl.appendChild(btn);
+  }
+  const v = fCardSelect.value, ok = v && v !== '__new__';
+  btn.innerHTML = '';
+  const s = document.createElement('span'); s.textContent = ok ? v : '-- カードを選択 --'; if(!ok) s.style.color = '#94A3B8';
+  const r = document.createElement('span'); r.textContent = '▾'; r.style.color = '#64748B';
+  btn.appendChild(s); btn.appendChild(r);
+}
+// プログラムから値が入れられたときも、表示を合わせる
+(function(){
+  const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  Object.defineProperty(fCardSelect, 'value', { get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); try{ syncCardCombo(); }catch(e){} }, configurable: true });
+})();
+syncCardCombo();
+
 function refreshPaymentUI(){
   const stmt = isStatementDoc();
 
@@ -3523,7 +3653,9 @@ function refreshPaymentUI(){
   fieldLabels[1].textContent = stmt ? 'カード会社名' : '取引先';
   fAmount.placeholder = stmt ? '例:合計請求額' : '例:1200';
 
-  fCardSelect.style.display = (fPaymentMethod.value === 'カード') ? '' : 'none';
+  fCardSelect.style.display = 'none';
+  cardComboEl.style.display = (fPaymentMethod.value === 'カード') ? '' : 'none';
+  syncCardCombo();
 
   const reg = getCardRegistry();
   const cardName = fCardSelect.value;
