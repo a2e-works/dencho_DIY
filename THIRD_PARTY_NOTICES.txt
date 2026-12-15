@@ -1,0 +1,41 @@
+電帳DIY ─ 同梱している第三者のソフトウェアについて (Third-Party Notices)
+
+電帳DIY は、次のオープンソースソフトウェアを、変更せずに同梱して利用しています。
+それぞれの著作権は各権利者に帰属し、各ライセンスに従って配布しています。
+
+1. Tesseract.js (文字認識の実行部分)
+   Copyright (c) naptha / Tesseract.js contributors
+   License: Apache License 2.0
+   ライセンス全文: lib/tess/licenses/tesseract.js_LICENSE.md
+   https://github.com/naptha/tesseract.js
+
+2. Tesseract.js-core (文字認識エンジン本体: Tesseract OCR の WebAssembly 版)
+   Copyright (c) Tesseract OCR / tesseract.js-core contributors
+   License: Apache License 2.0
+   ライセンス全文: lib/tess/licenses/tesseract.js-core_LICENSE
+   https://github.com/naptha/tesseract.js-core  /  https://github.com/tesseract-ocr/tesseract
+
+3. 日本語の学習済みデータ (jpn traineddata)
+   配布元: @tesseract.js-data/jpn (Tesseract の tessdata を元にしたデータ)
+   License: Apache License 2.0
+   説明: lib/tess/licenses/tessdata_jpn_README.md
+   https://github.com/tesseract-ocr/tessdata
+
+4. PDF.js (PDFの表示・文字の取り出し)
+   Copyright 2023 Mozilla Foundation
+   License: Apache License 2.0
+   ライセンスの表示: lib/pdf.min.js / lib/pdf.worker.min.js の先頭に記載
+   https://github.com/mozilla/pdf.js
+
+5. PDF.js の CMap データ (日本語PDFの文字コード変換表: lib/cmaps.js)
+   Copyright 1990-2009 Adobe Systems Incorporated. All rights reserved.
+   License: BSD 3-Clause (Adobe の CMap 配布条件)
+   https://github.com/mozilla/pdfjs-dist  /  https://github.com/adobe-type-tools/cmap-resources
+
+Apache License 2.0 の全文は、次の場所で参照できます。
+   http://www.apache.org/licenses/LICENSE-2.0
+
+本ソフトウェアおよび同梱物は、「現状のまま」提供され、明示・黙示を問わず、いかなる保証もありません。
+(上記は、各ライセンスの条件に基づく表示です。法的な助言ではありません。)
+
+※ 電帳DIY は、画像・PDFの解析をすべて、お使いのブラウザの中で行います。書類のデータを外部へ送信しません。

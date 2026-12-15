@@ -15,3 +15,7 @@
 ---
 
 制作: A2E Works
+
+## 同梱しているソフトウェア
+
+文字認識(Tesseract.js)とPDF表示(PDF.js)などのオープンソースを、そのまま同梱しています。ライセンスは `THIRD_PARTY_NOTICES.txt` と `lib/tess/licenses/` をご覧ください。
