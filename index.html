@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-n</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-o</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1234,6 +1234,8 @@
           なお、レシート・領収書・請求書・事業者の明細書(例:通信会社の利用明細)は、その書類に記載された日付(購入日・請求日・利用月末など)を取引年月日とし、
           カード払いの引落(予定)日は台帳に「支払予定日」として別に記録します。
         </p>
+
+        <div id="bankNote" class="small" style="display:none;margin:8px 0;padding:8px 12px;border-radius:8px;background:#F1F5F9;color:#334155;">ℹ 銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。</div>
 
         <div class="filename-preview">
 
@@ -2431,7 +2433,7 @@ setTimeout(()=>{ try{
   const CONFIRMED = [
     ['レシート・領収書(紙を撮影・スキャン)', 'ダイソー / ビックカメラ / ケーズデンキ(ネット購入) / 日本郵便 など'],
     ['カード利用明細(PDF)', '楽天カード / PayPayカード(旧Yahoo!JAPANカード)  ※金額は、読み取れない場合があります(手入力)'],
-    ['銀行の入出金明細(PDF)', 'ゆうちょ銀行(ゆうちょダイレクトの印刷PDF)  ※金額は、自動では入れません'],
+    ['銀行の入出金明細(PDF)', 'ゆうちょ銀行(ゆうちょダイレクトの印刷PDF)  ※金額は、自動では入れません。銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。'],
   ];
   const ASSUMED_CARDS = ['三井住友カード','JCBカード','イオンカード','MUFGカード','dカード','au PAYカード','エポスカード','セゾンカード','ビューカード','オリコカード','ライフカード','ジャックスカード','Amazonカード','TS CUBICカード'];
   const ASSUMED_BANKS = ['楽天銀行','三井住友銀行','PayPay銀行','ドコモSMTBネット銀行','三菱UFJ銀行'];
@@ -4378,6 +4380,7 @@ includeDocType.addEventListener('change', ()=>{
 fDocType.addEventListener('change', updatePreview);
 
 function updatePreview(){
+  { const bn = document.getElementById('bankNote'); if(bn) bn.style.display = (fDocType.value === '銀行取引明細') ? 'block' : 'none'; }
   // 明細モードでは、複式簿記上「未払金の決済」を表す引落日を取引年月日として扱う
   const dateSource = (isStatementDoc() && fWithdrawal.value) ? fWithdrawal.value : fDate.value;
   const sv = {
@@ -5712,7 +5715,7 @@ function openReview(a, pos, total){
         if(!vendor){ err.textContent = '取引先を入力してください。'; inVendor.focus(); return; }
         if(!amount || !(parseInt(amount, 10) > 0)){
           if(isBankType()){
-            if(!window.confirm('金額が空欄です。\n\n銀行の入出金明細は、取引が複数並ぶ書類のため、金額なしで登録できます。\nただし、ダッシュボードで「金額」では検索できません(日付・取引先では検索できます)。\n\nこのまま登録しますか。')){ inAmount.focus(); return; }
+            if(!window.confirm('金額が空欄です。\n\n銀行の入出金明細は、取引が複数並ぶ書類のため、金額なしで登録できます。\n銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。\nただし、ダッシュボードで「金額」では検索できません(日付・取引先では検索できます)。\n\nこのまま登録しますか。')){ inAmount.focus(); return; }
           } else {
             err.textContent = (selType.value.indexOf('カード') >= 0) ? 'カード明細は、「ご請求金額」(引落額)を入力してください。' : '金額を数字で入力してください。'; inAmount.focus(); return;
           }
@@ -6600,7 +6603,7 @@ btnSave.addEventListener('click', async ()=>{
   { const amtNow = String(fAmount.value || '').replace(/[^0-9]/g, '');
     if(!amtNow || !(parseInt(amtNow, 10) > 0)){
       if(fDocType.value === '銀行取引明細'){
-        if(!window.confirm('金額が空欄です。\n\n銀行の入出金明細は、取引が複数並ぶ書類のため、金額なしで登録できます。\nただし、ダッシュボードで「金額」では検索できません(日付・取引先では検索できます)。\n\nこのまま登録しますか。')) return;
+        if(!window.confirm('金額が空欄です。\n\n銀行の入出金明細は、取引が複数並ぶ書類のため、金額なしで登録できます。\n銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。\nただし、ダッシュボードで「金額」では検索できません(日付・取引先では検索できます)。\n\nこのまま登録しますか。')) return;
       } else {
         notify('warn', (fDocType.value.indexOf('カード') >= 0) ? 'カード明細は、「ご請求金額」(引落額)を入力してください。' : '金額を入力してください。');
         try{ fAmount.focus(); }catch(e){}
