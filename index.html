@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-o</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-p</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -3623,7 +3623,10 @@ async function handleFile(file, opts){
       if(!parsed.amount && (parsed.docKind === 'カード利用明細' || parsed.docKind === '銀行取引明細')){
         notify('info', `${file.name}:明細書は、取引が複数並ぶため、金額を自動では入れません(行の金額を、合計と取り違えないための仕様です)。` + (parsed.docKind === 'カード利用明細' ? '「ご請求金額」の欄を見て、金額を入力してください。' : '記録したい金額を、画面で確認して入力してください。'));
       }
-      if(miss.length){
+      const stmtAmtOnly = (parsed.docKind === 'カード利用明細' || parsed.docKind === '銀行取引明細') && miss.length === 1 && miss[0] === '金額';
+      if(stmtAmtOnly){
+        /* 明細書の金額が空欄なのは仕様。上の説明で足りるので、警告は重ねない */
+      } else if(miss.length){
         notify('warn', `${file.name}:${miss.join('・')}が読み取れませんでした。画面で入力・修正してください。`);
       } else {
         notify('info', `${file.name}:読み取り完了。内容をご確認ください。`, {toast:false});
@@ -4845,7 +4848,9 @@ function notify(level, message, {toast = true} = {}){
     el.textContent = message;
     toastBox.appendChild(el);
     while(toastBox.children.length > 3) toastBox.firstChild.remove();
-    setTimeout(()=> el.remove(), level === 'warn' ? 7000 : 4500);
+    el.style.cursor='pointer'; el.title='クリックで閉じます';
+    el.addEventListener('click', ()=> el.remove());
+    setTimeout(()=> el.remove(), Math.min(25000, 6000 + message.length * 150));   // 長い文ほど長く表示(クリックで閉じる)
   }
 }
 document.getElementById('btnClearReport').addEventListener('click', ()=>{
