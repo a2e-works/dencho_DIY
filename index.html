@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ah</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ai</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1217,7 +1217,7 @@
             </select>
           </div>
           <div class="field-label" id="withdrawalLabel" style="display:none;">引落(予定)日</div>
-          <input class="field-input" type="text" id="fWithdrawal" style="display:none;" readonly placeholder="カードを選択すると自動計算されます">
+          <input class="field-input" type="text" id="fWithdrawal" style="display:none;" placeholder="カードを選ぶと自動で入ります(手で直すこともできます)">
           <div class="field-label">勘定科目(任意)</div>
           <div>
             <input class="field-input" id="fAccount" placeholder="例:消耗品費">
@@ -1231,6 +1231,7 @@
         </div>
         <p class="edit-hint">↑ 内容は自由に修正できます。取引先を確定(他の欄をクリック等)すると、次回以降その表記・書類種類・支払い方法を学習します。</p>
 
+        <p class="statement-note" id="couponNote" style="display:none;"></p>
         <p class="statement-note" id="statementNote" style="display:none;">
           <b>カード会社が発行する「カード利用明細」</b>は、「未払金の決済(引落)」という取引を表す書類のため、<b>引落日を取引年月日</b>として扱います。
           引落日は、下記で選択した支払いカードに登録された締め日・支払日のルールに基づいて自動計算されます。
@@ -1328,7 +1329,7 @@
       <p class="ledger-warning" id="ledgerWarningText">
         ⚠ この記録はお使いのブラウザ内にのみ保存されています(サーバーには送信されません)。
         ブラウザのキャッシュ・サイトデータを削除したり、別のブラウザ・別のPC・スマホで開いたりすると
-        <b>記録は引き継がれません</b>。また、将来のデスクトップ版(Pro)にも自動では移行されません。
+        <b>記録は引き継がれません</b>。
         <b>定期的にCSVでダウンロードして保管しておくことを強くおすすめします。</b>
       </p>
       <div class="ledger-summary">
@@ -1357,7 +1358,7 @@
             <tr>
               <th>処理日時</th><th>元のファイル名</th><th>新しいファイル名</th>
               <th>取引年月日</th><th>取引先</th><th>金額</th><th>書類種類</th><th>支払い方法</th>
-              <th>勘定科目</th><th>インボイス番号</th><th>支払予定日</th><th>履歴</th><th>操作</th>
+              <th>勘定科目</th><th>インボイス番号</th><th>支払予定日</th><th>締め日(参考)</th><th>履歴</th><th>操作</th>
             </tr>
           </thead>
           <tbody id="ledgerTbody"></tbody>
@@ -3408,6 +3409,10 @@ function refreshQuota(){
     limitCard.classList.add('show');
     dropzone.style.pointerEvents = 'none';
     dropzone.style.opacity = '0.4';
+  } else {   // 取り消しで回数が戻ったときは、読み込みをまた使えるようにする
+    limitCard.classList.remove('show');
+    dropzone.style.pointerEvents = '';
+    dropzone.style.opacity = '';
   }
 }
 refreshQuota();
@@ -3681,10 +3686,16 @@ function refreshPaymentUI(){
     withdrawalLabel.style.display = '';
     fWithdrawal.style.display = '';
     withdrawalLabel.textContent = stmt ? '引落日(取引年月日として使用)' : '引落(予定)日';
-    if(stmt){
-      fWithdrawal.value = fDate.value ? computeWithdrawalDate(fDate.value, reg[cardName].paymentDay, reg[cardName].monthOffset) : '';
+    const basis = [stmt ? 's' : 'r', cardName, fDate.value].join('|');
+    if(fWithdrawal.dataset.manual === '1' && fWithdrawal.dataset.basis === basis){
+      // 手で直した引落日は、日付・カードを変えるまで、そのまま使う
     } else {
-      fWithdrawal.value = fDate.value ? computeWithdrawalForReceipt(reg[cardName], fDate.value) : '';
+      fWithdrawal.dataset.manual = ''; fWithdrawal.dataset.basis = basis;
+      if(stmt){
+        fWithdrawal.value = fDate.value ? computeWithdrawalDate(fDate.value, reg[cardName].paymentDay, reg[cardName].monthOffset) : '';
+      } else {
+        fWithdrawal.value = fDate.value ? computeWithdrawalForReceipt(reg[cardName], fDate.value) : '';
+      }
     }
   } else {
     // 現金、またはカード未選択の場合は引落日欄を非表示にする
@@ -3733,6 +3744,8 @@ fCardSelect.addEventListener('change', ()=>{
 });
 
 fDate.addEventListener('change', refreshPaymentUI);
+fWithdrawal.addEventListener('input', () => { fWithdrawal.dataset.manual = '1'; updatePreview(); });
+fWithdrawal.addEventListener('blur', () => { try{ normalizeDateInput(fWithdrawal); }catch(e){} updatePreview(); });
 
 function setStatus(msg, spinning){
   statusText.textContent = msg;
@@ -3902,6 +3915,17 @@ async function handleFile(file, opts){
       }catch(e){ console.warn(e); }
     }
     refreshPaymentUI();
+    try{
+      const cn = document.getElementById('couponNote');
+      // 言葉(クーポン・ポイント・値引)のほか、支払いの行が2つ以上ある(クーポン・ポイントなどで支払いが分かれている)ときも案内する
+      const tx = String(text || '');
+      const payLines = tx.split('\n').filter(l => /(決\s*済|支\s*払|ポイント|クーポン)/.test(l) && !/(預|釣|合\s*計|小\s*計)/.test(l) && /\d{1,3}(,\d{3})+|\d{3,}/.test(l)).length;
+      const hit = !isStatementDoc() && (/(クーポン|ク-ポン|ポイント(利用|支払|払|充当|使用)|値引|割引)/.test(tx) || payLines >= 2);
+      if(cn){
+        cn.style.display = hit ? 'block' : 'none';
+        cn.innerHTML = hit ? '🎫 <b>この書類には、クーポン・ポイント・値引きの利用、または複数の支払い方法の記載があるようです。</b>記録する金額(値引き前の合計か、実際に支払った金額か)は、記帳のしかたによって変わります。書類の内容を見て、金額の欄を直してください(迷うときは、税理士・税務署にご確認ください)。' : '';
+      }
+    }catch(e){}
 
     result.classList.add('show');
     requestAnimationFrame(()=> stampEl.classList.add('pop'));
@@ -4798,7 +4822,7 @@ function recordToLedger(){
 const LEDGER_EDIT_FIELDS = [
   ['date','取引年月日'], ['vendor','取引先'], ['amount','金額'],
   ['docType','書類種類'], ['paymentMethod','支払い方法'],
-  ['account','勘定科目'], ['invoiceNo','インボイス番号'], ['dueDate','支払予定日']
+  ['account','勘定科目'], ['invoiceNo','インボイス番号'], ['dueDate','支払予定日'], ['docDate','締め日(参考)']
 ];
 
 // 台帳の内容から、命名ルールどおりの新しいファイル名と、年月フォルダを決める
@@ -4853,6 +4877,10 @@ async function updateLedgerEntry(id, newValues){
   });
   if(Object.keys(changes).length === 0) return; // 変更なしなら履歴に残さない
   const updated = { ...before, ...newValues };
+  // 引落日を取引年月日にしている記録(カード利用明細など)は、日付を直したら支払予定日も同じ日にそろえる
+  if(changes.date && !changes.dueDate && before.dueDate && before.dueDate === before.date){
+    updated.dueDate = updated.date; changes.dueDate = { from: before.dueDate, to: updated.date };
+  }
   // 日付・取引先・金額・書類種類が変わったら、ファイル名と年月フォルダも合わせる
   let fileMsg = '';
   if(!before.isIndex && NAME_FIELDS.some(k => changes[k]) && before.newFilename){
@@ -4939,7 +4967,7 @@ function renderLedgerTable(){
   shownRows.forEach(r=>{
     const tr = document.createElement('tr');
     tr.dataset.id = r.id || '';
-    [r.processedAt, r.originalFilename, r.newFilename, r.date, r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, r.dueDate]
+    [r.processedAt, r.originalFilename, r.newFilename, r.date, r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, r.dueDate, r.docDate]
       .forEach(v=>{
         const td = document.createElement('td');
         td.textContent = v || '';
@@ -5006,8 +5034,8 @@ function renderLedgerTable(){
 // 台帳の行をその場で編集可能にする(保存すると差分が履歴として記録される)
 function startLedgerRowEdit(tr, entry){
   const cells = tr.querySelectorAll('td');
-  // 列構成:0処理日時 1元ファイル名 2新ファイル名 3日付 4取引先 5金額 6書類種類 7支払い方法 8勘定科目 9インボイス番号 10支払予定日 11履歴 12操作
-  const editableIdx = { date:3, vendor:4, amount:5, docType:6, paymentMethod:7, account:8, invoiceNo:9, dueDate:10 };
+  // 列構成:0処理日時 1元ファイル名 2新ファイル名 3日付 4取引先 5金額 6書類種類 7支払い方法 8勘定科目 9インボイス番号 10支払予定日 11締め日(参考) 12履歴 13操作
+  const editableIdx = { date:3, vendor:4, amount:5, docType:6, paymentMethod:7, account:8, invoiceNo:9, dueDate:10, docDate:11 };
   const inputs = {};
   Object.entries(editableIdx).forEach(([key, idx])=>{
     const td = cells[idx];
@@ -5021,7 +5049,7 @@ function startLedgerRowEdit(tr, entry){
     td.appendChild(input);
     inputs[key] = input;
   });
-  const opTd = cells[12];
+  const opTd = cells[13];
   opTd.innerHTML = '';
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
@@ -5078,7 +5106,7 @@ if(LEDGER_AUTO_EXPIRE_ENABLED){
   const warnEl = document.getElementById('ledgerWarningText');
   if(warnEl){
     warnEl.innerHTML = `⚠ 体験版では、この記録は<b>約${LEDGER_EXPIRE_HOURS}時間後に自動的に削除されます</b>(保存機能自体が体験版では無効のため)。
-      継続して管理したい場合は、その都度CSVでダウンロードして保管するか、正式版(Pro)をご利用ください。`;
+      継続して管理したい場合は、その都度CSVでダウンロードして保管するか、正式版をご利用ください。`;
   }
 }
 
