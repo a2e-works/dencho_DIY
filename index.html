@@ -631,6 +631,7 @@
   .rv-table td.dupcell{color:#B91C1C; font-weight:700;}
   .rv-table td.okcell{color:#6B7B73;}
   .rv-table tr.dup td{opacity:.55;}
+  /*ux2*/.dz-more{margin-top:10px;text-align:left;font-size:13px;line-height:1.8;color:#334155}.dz-more>summary{cursor:pointer;color:#0F766E;font-weight:700}
   .qs{border:2px solid var(--stamp); background:#FFFBF5; border-radius:12px; padding:18px 20px; margin-top:28px;}
   .qs h2{margin:0 0 4px; font-size:18px;}
   .qs .qs-sub{font-size:13px; color:#475569; margin-bottom:12px;}
@@ -940,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 1105a</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-m</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -995,14 +996,6 @@
       </details>
     </div>
 
-    <div class="newsbar">
-      <div class="newsbar-head"><span class="dot"></span> 制度アップデート
-        <button type="button" class="dz-btn ghost" id="btnUpdate" style="margin-left:auto;padding:3px 10px;font-size:12px;">🔄 最新化</button>
-      </div>
-      <div id="newsList"></div>
-      <div class="news-item" style="font-size:11.5px;color:var(--gray);" id="updateStatus"></div>
-    </div>
-
     <div class="sched-box" id="schedBox">
       <div class="sched-head">📅 今月の取得予定 <span id="schedMonth" style="font-weight:400;color:var(--gray);font-size:12.5px;"></span><span class="sched-badge" id="schedBadge" style="display:none"></span></div>
       <div class="sched-sub">Amazon・楽天・カード・銀行などの明細を取る日を登録しておくと、開いたときにお知らせします。<b>お知らせだけ</b>で、サイトへのログインや自動での取得は行いません(PDFの保存はご自身で行い、あとで「03 証憑を読み込む」から取り込みます)。</div>
@@ -1037,7 +1030,7 @@
     <h2>🔰 はじめての方へ:3ステップ・約2分で体験できます</h2>
     <div class="qs-sub">難しい設定は不要です。下のボタンを押すだけで、書類の読み取りから「日付_取引先_金額円_書類種類」への整理、検索までを体験できます。</div>
     <div class="qs-steps">
-      <div class="qs-step"><b class="n">1</b><b>書類を選ぶ</b><br>まず手軽に試すなら「サンプル書類」。ご自身の書類は、下の「03 証憑を読み込む」から3件まで試せます。
+      <div class="qs-step"><b class="n">1</b><b>書類を選ぶ</b><br>まず手軽に試すなら「サンプル書類」。ご自身の書類は、下の「03 証憑を読み込む」から10件まで試せます。
         <button type="button" class="dz-btn" id="qsSample">▶ サンプル書類で体験する(おすすめ)</button>
         <button type="button" class="dz-btn ghost demo-off" id="qsFolder" disabled>📁 自分の書類フォルダで試す(正式版で利用可)</button></div>
       <div class="qs-step"><b class="n">2</b><b>読み取り結果を確認</b><br>画面に出る日付・取引先・金額を、書類の画像(拡大できます)と見比べます。合っていれば「この内容で登録」を押すだけ。違えば直せます。直した内容は次回から自動で当てはまります。</div>
@@ -1045,7 +1038,7 @@
         <button type="button" class="dz-btn ghost" id="qsDash">🔎 電帳ダッシュボードを開く</button></div>
     </div>
     <div class="qs-safe"><span>✅ 書類は外部に送信されません(ブラウザ内で処理)</span><span>✅ 元のファイルは変更しません</span><span>✅ 銀行・カード会社への接続やID/パスワード入力はありません</span></div>
-    <div class="qs-note">推奨環境:パソコンの Chrome / Edge。体験版では、ご自身の書類は3件まで読み取れます(サンプル書類は何度でも試せます)。フォルダの選択、ファイルの書き出しは行いません。</div>
+    <div class="qs-note">推奨環境:パソコンの Chrome / Edge。体験版では、ご自身の書類は10件まで読み取れます(サンプル書類は何度でも試せます)。フォルダの選択、ファイルの書き出しは行いません。</div>
   </div>
 
   <section>
@@ -1131,9 +1124,10 @@
         <div class="main">画像またはPDFをドラッグ&ドロップ</div>
         <div class="sub">レシート写真・請求書PDF・スクリーンショットに対応(デモ版)</div>
         <div class="dz-buttons">
-          <button type="button" class="dz-btn" id="btnCamera">📷 カメラで撮影</button>
-          <button type="button" class="dz-btn ghost" id="btnPick">📁 ファイルを選択(画像・PDF)</button>
+          <button type="button" class="dz-btn" id="btnPick">📁 ファイルを選択(画像・PDF)</button>
+          <button type="button" class="dz-btn ghost" id="btnCamera">📷 カメラで撮影(スマホ用)</button>
         </div>
+        <details id="dzMore" class="dz-more"><summary>ヒント(カメラ・スマホ・長いレシート)</summary>
         <div class="small" style="margin-top:6px;color:#475569;line-height:1.7">「カメラで撮影」は、スマートフォンではカメラが起動します。<b>パソコンでは、フォルダ(ファイルを選ぶ画面)が開きます</b>(カメラは起動しません)。<br><span class="demo-only-note">※体験版のカメラ撮影は、<b>読み取りを試すためのもの</b>です。撮影した画像は保存されません(読み取り → 確認 → 台帳への記録までを体験できます)。</span></div>
         <details id="phoneGuide" style="margin-top:8px;font-size:13px;line-height:1.8;color:#334155;text-align:left;">
           <summary style="cursor:pointer;font-weight:700;color:#0F766E;">📱 スマートフォンで、カメラ撮影を試す手順</summary>
@@ -1152,13 +1146,14 @@
           </ul>
           <div style="margin-top:6px;"><b>ご注意</b></div>
           <ul style="margin:2px 0 0 1.3em;padding:0;">
-            <li>初回は、読み取りエンジンの部品を取得するため、数秒〜数十秒かかります。Wi-Fi 環境での利用をおすすめします。</li>
+            <li>文字の読み取りエンジンは、アプリに同梱されています。最初の読み取りでは、準備に数秒かかります。インターネット接続は必要ありません。</li>
             <li>撮影した画像は、その端末のブラウザ内だけで処理され、外部には送信されません。</li>
             <li>スマートフォンの台帳は、そのスマホのブラウザの中だけに残り、パソコンの台帳とは統合されません。実際の運用では、スマホで撮影した写真を「共有する」でパソコンへ送り、パソコンで整理してください。</li>
             <li>スマートフォンのブラウザは、多くの場合、フォルダへの書き出しに対応していません。結果は、画面上の確認と、台帳(CSV出力)でお試しください。フォルダへの整理は、パソコンでお使いください。</li>
           </ul>
         </details>
         <div class="small" id="driveHint" style="margin-top:8px;color:#475569;line-height:1.7">長いレシートや複数枚は、<b>Googleドライブ「＋ → スキャン」</b>で撮ってPDFにし、「ファイルを選択」から選ぶと読み取りやすくなります。</div>
+        </details>
         <input type="file" id="fileInput" accept="image/*,application/pdf">
         <input type="file" id="cameraInput" accept="image/*" capture="environment">
       </div>
@@ -1249,13 +1244,15 @@
         <div class="actions">
           <button id="btnSave">この内容で確定・台帳に記録する</button>
           <button class="ghost" id="btnReset">別の証憑を読み込む</button>
+          <button class="ghost" data-open-formats="1">📋 対応書式の一覧を見る</button>
+          <button class="ghost" id="btnReport" title="読めなかった書式を、報告する文面を作ります(送信はしません)">📝 読めない書式を報告する(任意)</button>
           <button class="ghost" id="btnShare" style="display:none">📤 共有する(PCへ送る)</button>
         </div>
         <div class="small" id="shareHint" style="display:none;margin-top:6px;color:#475569">「共有する」を押すと、新しい名前を付けた画像を、メール・LINE・Googleドライブなどへ送れます(自分あてに送ると、パソコンで受け取れます)。</div>
       </div>
 
       <div class="limit-card" id="limitCard">
-        <h3>体験版は3件までです</h3>
+        <h3>体験版は10件までです</h3>
         <p>
           正式版では件数無制限に加え、命名ルールの自由編集・Google Drive連携・
           実際のファイル保存などが使えるようになります。
@@ -1283,7 +1280,7 @@
       </p>
       <p class="rule-desc" style="font-size:11.5px;">
         <b>体験版では、この一括整理の2つのボタンは使えません。</b>正式版で、書き出し先のフォルダを選んで、年月フォルダへまとめて整理できます。
-        ご自身の書類は「03 証憑を読み込む」から3件まで、サンプル書類は上の「はじめての方へ」から何度でも、お試しいただけます。
+        ご自身の書類は「03 証憑を読み込む」から10件まで、サンプル書類は上の「はじめての方へ」から何度でも、お試しいただけます。
       </p>
       <div class="dz-buttons">
         <button type="button" class="dz-btn demo-off" id="btnBulkFolder" disabled>📂 フォルダを選んで一括整理(正式版で利用可)</button>
@@ -1453,7 +1450,7 @@
         <tr><th></th><th class="center">体験版(このページ)</th><th class="center">正式版</th></tr>
         <tr><td>画像・PDFの読み取り、確認画面での修正</td><td class="center ok-mark">○</td><td class="center ok-mark">○</td></tr>
         <tr><td>ファイル名の自動生成(日付_取引先_金額円_書類種類)</td><td class="center ok-mark">○</td><td class="center ok-mark">○</td></tr>
-        <tr><td>処理できる件数</td><td class="center">体験は3件まで(サンプル書類は除く)</td><td class="center ok-mark">無制限</td></tr>
+        <tr><td>処理できる件数</td><td class="center">体験は10件まで(サンプル書類は除く)</td><td class="center ok-mark">無制限</td></tr>
         <tr><td>過去ファイルの一括整理</td><td class="center">振り分けのプレビューと台帳記録</td><td class="center ok-mark">年月フォルダへ書き出し(元のファイルは変更せず、コピーを作成)</td></tr>
         <tr><td>名前変更一覧(元の名前→新しい名前のCSV)</td><td class="center no-mark">─</td><td class="center ok-mark">○(書き出し時に自動作成)</td></tr>
         <tr><td>電帳ダッシュボード(日付・金額の範囲と取引先で検索、一覧CSV)</td><td class="center">プレビューのみ</td><td class="center ok-mark">出力先フォルダに自動作成・更新</td></tr>
@@ -1543,17 +1540,13 @@
         <div id="netSummary"></div>
         <div class="set-row"><button type="button" class="dz-btn ghost" id="netRefresh">🔄 記録を更新</button></div>
         <details class="ledger-more"><summary>通信先の一覧を見る(このページが行った、外部サイトとの通信)</summary><div id="netDetail" style="margin-top:8px"></div></details>
-        <p class="small" style="margin-top:12px"><b>発生しうる通信(いずれも部品や情報を受け取るだけで、書類のデータは含みません)</b></p>
-        <table class="net-table">
-          <tr><th>場面</th><th>通信先</th><th>内容</th></tr>
-          <tr><td>ページを開いたとき・書類の読み取り時</td><td>cdn.jsdelivr.net</td><td>文字の読み取りエンジン(Tesseract.js)、PDFの部品(PDF.js)、日本語の読み取りデータの取得</td></tr>
-          <tr><td>「最新化」ボタンを押したとき</td><td>raw.githubusercontent.com</td><td>制度アップデートの情報(updates.json)の取得。押したときだけ行います</td></tr>
-        </table>
+        <p class="small" style="margin-top:12px"><b>このアプリは、外部との通信を行いません。</b>文字の読み取りエンジン、日本語の辞書、PDFの部品は、すべてアプリに同梱されています。制度の大きな変更は、「はじめにお読みください」でお知らせします。</p>
+        <p class="small">国税庁などの外部サイトを開くリンクは、押すと「外部のサイトを開きます」という確認が出ます。「開く」を選んだときだけ、ブラウザがそのサイトに接続します。</p>
         <p class="small">※ ソース内に <code>googleapis.com</code> などの記述がありますが、これは現在、画面に出していない機能のコードで、呼び出されません。</p>
         <details class="ledger-more"><summary>ご自身で確認する方法(3つ)</summary>
           <ol class="small" style="line-height:1.9;margin:8px 0 0 1.3em;padding:0">
-            <li><b>通信の一覧を見る</b>:Edge / Chrome で <b>F12</b> キー →「ネットワーク」を開いたまま、書類を整理します。表示される通信は、上の表の部品の取得(GET)のみで、書類を送信する通信(POST など)はありません。</li>
-            <li><b>ネットを切って試す</b>:一度、書類を読み取って部品が保存されたあとに、ネットワークを切断して整理してみてください。動作すれば、書類を外部に出していない確認になります(初回は部品の取得にネット接続が必要です)。</li>
+            <li><b>通信の一覧を見る</b>:Edge / Chrome で <b>F12</b> キー →「ネットワーク」を開いたまま、書類を整理します。書類を整理している間、外部への通信は表示されません。</li>
+            <li><b>ネットを切って試す</b>:ネットワークを切断(機内モードにする、LANケーブルを抜く、Wi-Fiを切る)した状態で、書類を整理してみてください。動作すれば、書類を外部に出していない確認になります。読み取りに必要な部品は、すべてアプリに同梱されているため、ネット接続は不要です。</li>
             <li><b>ソースを確認する</b>:index.html はテキストファイルです。「fetch」「XMLHttpRequest」「sendBeacon」などで検索すると、通信に関する記述を確認できます(社内の方・専門家・AIによる確認にも使えます)。</li>
           </ol>
         </details>
@@ -1567,6 +1560,7 @@
       <ul class="small" style="margin:0 0 10px; padding-left:1.3em; line-height:1.8;">
         <li>記憶した内容は、このブラウザの中にだけ保存されます。外部には送信されません。</li>
         <li>取引先名などが含まれるため、一覧は表示しません。件数だけ確認できます。</li>
+        <li>宛名・個人名らしい文字は、保存するかどうかを、その都度お尋ねします。「保存しない」を選ぶと、その文字は学習されません。</li>
         <li>当てはめた結果は、毎回確認画面で確認できます。直して保存すると、学習内容が上書きされます。</li>
         <li>消去しても、台帳や保存済みファイルには影響しません。</li>
       </ul>
@@ -1591,7 +1585,7 @@
 
   <footer>
     本ツールは税務調査への対応を保証するものではありません。制度の詳細は国税庁の資料と税務署・税理士にご確認ください。<br>
-    本デモはサンプルです。画像・PDFの解析処理はすべてお使いのブラウザ内で完結し、<b>証憑データが外部サーバーへ送信されることはありません。</b>(通信するのは、読み取りエンジン(OCR・PDF)の部品の取得と、「最新化」ボタンを押したときの更新情報の取得だけです。)
+    本デモはサンプルです。画像・PDFの解析処理はすべてお使いのブラウザ内で完結し、<b>証憑データが外部サーバーへ送信されることはありません。</b>(通信は一切行いません。読み取りエンジンの部品は、すべて同梱しています。)
     ご相談・お問い合わせはサービスページのメッセージ機能よりお願いいたします。<br>
     <span class="brand-sign">電帳DIY ／ A2E Works＠2026</span>
   </footer>
@@ -1744,8 +1738,46 @@ a{color:#2D31A0;font-weight:500;}
     ご購入・ご相談は、ご案内元のサービスページ(メッセージ機能)からお願いします。
   </div>
   <p class="small" style="margin-top:14px;">この画面は、保存した電子取引データの検索・一覧出力用です。税務調査への対応を保証するものではありません。制度の詳細は国税庁の資料と税務署・税理士にご確認ください。</p>
-  <p class="small" style="margin-top:14px;">証憑の読み取りはすべてお使いのブラウザ内で行われ、外部サーバーには送信されません(通信するのは、読み取りエンジンの部品の取得と、「最新化」ボタンを押したときの更新情報の取得だけです)。</p>
+  <p class="small" style="margin-top:14px;">証憑の読み取りはすべてお使いのブラウザ内で行われ、外部サーバーには送信されません(通信は一切行いません。読み取りエンジンの部品は、すべて同梱しています)。</p>
 </main>
+<script>/*extlink-guard*/
+(function(){
+  if(window.__extLinkGuard) return; window.__extLinkGuard = 1;
+  function hostOf(u){ try{ return new URL(u).hostname; }catch(e){ return ''; } }
+  function ask(href){
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;';
+    var box = document.createElement('div');
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.style.cssText = 'background:#fff;color:#1E293B;border-radius:12px;max-width:480px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font:14px/1.8 sans-serif;';
+    var t = document.createElement('div'); t.style.cssText = 'font-weight:700;font-size:16px;margin-bottom:6px;'; t.textContent = '🌐 外部のサイトを開きます';
+    var p = document.createElement('div'); p.textContent = 'このリンクを開くと、インターネットに接続します(このアプリが、書類の内容を送ることはありません)。';
+    var u = document.createElement('div'); u.style.cssText = 'margin-top:8px;padding:8px 10px;background:#F1F5F9;border-radius:6px;font-size:12px;word-break:break-all;color:#334155;';
+    u.textContent = hostOf(href) + '  ―  ' + href;
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:14px;';
+    var no = document.createElement('button'); no.type = 'button'; no.textContent = 'やめる';
+    var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '開く';
+    no.style.cssText = 'padding:8px 16px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;cursor:pointer;font-size:14px;';
+    ok.style.cssText = 'padding:8px 16px;border:0;background:#059669;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;';
+    row.appendChild(no); row.appendChild(ok);
+    box.appendChild(t); box.appendChild(p); box.appendChild(u); box.appendChild(row); ov.appendChild(box);
+    function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+    no.addEventListener('click', close);
+    ok.addEventListener('click', function(){ close(); window.open(href, '_blank', 'noopener'); });
+    ov.addEventListener('click', function(e){ if(e.target === ov) close(); });
+    ov.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+    document.body.appendChild(ov); no.focus();
+  }
+  function onClick(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if(!a) return;
+    var h = a.getAttribute('href') || ''; if(!/^https?:\/\//i.test(h)) return;
+    if(location.protocol !== 'file:' && hostOf(h) === location.hostname) return;
+    e.preventDefault(); e.stopPropagation(); ask(a.href);
+  }
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
+})();
+</script>
 <script>
 const DATA = /*__DATA__*/[];
 const CONFIG = /*__CONFIG__*/{};
@@ -2007,16 +2039,16 @@ function loadScript(url){
   });
 }
 async function ocrImage(file){
-  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  if (!window.Tesseract) await loadScript('lib/tess/tesseract.min.js');
   const r = await Tesseract.recognize(file, 'jpn+eng');
   return r.data.text;
 }
 async function pdfText(file){
   if (!window.pdfjsLib) {
-    await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';
+    await loadScript('lib/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
   }
-  const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true}).promise;
+  const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), CMapReaderFactory: LocalCMapReaderFactory, cMapUrl:'lib/cmaps/', cMapPacked:true}).promise;
   const page = await pdf.getPage(1);
   const tc = await page.getTextContent();
   const text = tc.items.map(i => i.str).join('\n');
@@ -2024,7 +2056,7 @@ async function pdfText(file){
   const vp = page.getViewport({scale: 2});
   const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
   await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
-  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  if (!window.Tesseract) await loadScript('lib/tess/tesseract.min.js');
   return (await Tesseract.recognize(cv, 'jpn+eng')).data.text;
 }
 
@@ -2080,7 +2112,7 @@ function demoQuotaOk(){   // デモ版:メイン画面と同じ「体験回数�
 async function addFile(file){
   if (!demoQuotaOk()) return;
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-  log('info', file.name + ' を読み取っています…(初回は読み取りエンジンの読み込みに数秒かかります)');
+  log('info', file.name + ' を読み取っています…(最初の1件は、読み取りエンジンの準備に数秒かかります)');
   let p = {date: '', amount: '', vendor: '', invoiceNo: ''}, text = '', failed = false;
   try {
     text = (ext === 'pdf' || file.type === 'application/pdf') ? await pdfText(file) : await ocrImage(file);
@@ -2167,20 +2199,137 @@ render();
 </body>
 </html>
 </textarea>
+<script>/*extlink-guard*/
+(function(){
+  if(window.__extLinkGuard) return; window.__extLinkGuard = 1;
+  function hostOf(u){ try{ return new URL(u).hostname; }catch(e){ return ''; } }
+  function ask(href){
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;';
+    var box = document.createElement('div');
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.style.cssText = 'background:#fff;color:#1E293B;border-radius:12px;max-width:480px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font:14px/1.8 sans-serif;';
+    var t = document.createElement('div'); t.style.cssText = 'font-weight:700;font-size:16px;margin-bottom:6px;'; t.textContent = '🌐 外部のサイトを開きます';
+    var p = document.createElement('div'); p.textContent = 'このリンクを開くと、インターネットに接続します(このアプリが、書類の内容を送ることはありません)。';
+    var u = document.createElement('div'); u.style.cssText = 'margin-top:8px;padding:8px 10px;background:#F1F5F9;border-radius:6px;font-size:12px;word-break:break-all;color:#334155;';
+    u.textContent = hostOf(href) + '  ―  ' + href;
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:14px;';
+    var no = document.createElement('button'); no.type = 'button'; no.textContent = 'やめる';
+    var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '開く';
+    no.style.cssText = 'padding:8px 16px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;cursor:pointer;font-size:14px;';
+    ok.style.cssText = 'padding:8px 16px;border:0;background:#059669;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;';
+    row.appendChild(no); row.appendChild(ok);
+    box.appendChild(t); box.appendChild(p); box.appendChild(u); box.appendChild(row); ov.appendChild(box);
+    function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+    no.addEventListener('click', close);
+    ok.addEventListener('click', function(){ close(); window.open(href, '_blank', 'noopener'); });
+    ov.addEventListener('click', function(e){ if(e.target === ov) close(); });
+    ov.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+    document.body.appendChild(ov); no.focus();
+  }
+  function onClick(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if(!a) return;
+    var h = a.getAttribute('href') || ''; if(!/^https?:\/\//i.test(h)) return;
+    if(location.protocol !== 'file:' && hostOf(h) === location.hostname) return;
+    e.preventDefault(); e.stopPropagation(); ask(a.href);
+  }
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
+})();
+</script>
+
 
 <script src="lib/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="lib/tess/tesseract.min.js"></script>
+<script src="lib/tess/tess-engine.js"></script>
+<script src="lib/tess/tess-lang.js"></script>
+<script src="lib/cmaps.js"></script>
+<script>/*libcheck*/
+(function(){
+  if(typeof pdfjsLib !== 'undefined' && typeof Tesseract !== 'undefined') return;
+  function show(){
+    var d = document.createElement('div'); d.id = 'libMissingBanner';
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483646;background:#B91C1C;color:#fff;padding:14px 18px;font:15px/1.7 sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.35);';
+    d.innerHTML = '<b>⚠ このまま開くと、動きません。</b> zipファイルの中から開いていませんか? zipを右クリックして「<b>すべて展開</b>」し、展開したフォルダの中の <code>index.html</code> を開いてください(<code>lib</code> フォルダが、同じ場所にある必要があります)。';
+    document.body.appendChild(d);
+  }
+  if(document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+})();
+</script>
+<script>/*mobilecheck*/
+(function(){
+  var ua = navigator.userAgent || '';
+  var mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  if(!mobile) return;
+  function show(){
+    var d = document.createElement('div'); d.id = 'mobileBanner';
+    d.style.cssText = 'background:#B91C1C;color:#fff;padding:14px 16px;font:15px/1.7 sans-serif;';
+    d.innerHTML = '<b>📱 電帳DIYは、パソコン専用です。</b>スマートフォンでは、動作を保証しません。スマホで購入した場合は、<b>パソコンでダウンロードして</b>お使いください。(レシートや明細は、スマホで撮影して、パソコンに送って取り込めます)';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '閉じる';
+    b.style.cssText = 'display:block;margin-top:8px;padding:6px 14px;border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;font-size:14px;';
+    b.addEventListener('click', function(){ d.remove(); });
+    d.appendChild(b);
+    document.body.insertBefore(d, document.body.firstChild);
+  }
+  if(document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+})();
+</script>
+<script>
+/* ---- 完全オフライン対応:文字の読み取り(Tesseract.js)・日本語辞書・PDFの文字コード表(cMap)は、すべて lib/ に同梱 ----
+   ダブルクリックで開く形(file://)でも動くよう、読み取りの作業プロセス(Worker)は、同梱の部品から、その場で作ります。 */
+(function(){
+  var wp = null, curLogger = null, chain = Promise.resolve();
+  function makeWorkerSrc(){
+    var shim = 'const __L=' + JSON.stringify(window.__TESS_LANG) + ';const __f=self.fetch;' +
+      'self.fetch=function(u,o){var m=String(u).match(/^https:\\/\\/tessdata\\.invalid\\/([a-z_]+)\\.traineddata\\.gz$/);' +
+      'if(m&&__L[m[1]]){var bin=atob(__L[m[1]]);var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);' +
+      'return Promise.resolve(new Response(a,{status:200}));}return __f.apply(this,arguments);};\n';
+    return shim + window.__TESS_ENGINE;
+  }
+  function getWorker(){
+    if (!wp) {
+      wp = (async function(){
+        var url = URL.createObjectURL(new Blob([makeWorkerSrc()], {type:'text/javascript'}));
+        return await Tesseract.createWorker('jpn+eng', 1, {
+          workerPath: url, workerBlobURL: false,
+          langPath: 'https://tessdata.invalid', corePath: 'x.js',   /* 実際には通信しません(同梱データに置き換わります) */
+          cacheMethod: 'none', gzip: true,
+          logger: function(m){ if (curLogger) { try{ curLogger(m); }catch(e){} } }
+        });
+      })();
+      wp.catch(function(){ wp = null; });
+    }
+    return wp;
+  }
+  Tesseract.recognize = function(image, langs, opts){
+    var run = async function(){
+      var w = await getWorker();
+      curLogger = (opts && opts.logger) || null;
+      try { return await w.recognize(image); } finally { curLogger = null; }
+    };
+    var p = chain.then(run, run);
+    chain = p.catch(function(){});
+    return p;
+  };
+})();
+class LocalCMapReaderFactory {
+  constructor(){}
+  async fetch(o){
+    var b = window.__CMAPS && window.__CMAPS[o.name];
+    if (!b) throw new Error('CMap not found: ' + o.name);
+    var bin = atob(b), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return { cMapData: u, compressionType: 1 };
+  }
+}
+</script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
 
-const MAX_FREE = 3;
+const MAX_FREE = 10;
 const BUY_URL = ''; // ← 正式版の販売ページ(ココナラ)のURL。10/14に出品後ここへ貼る。空なら「準備中」表示
 // フッターの規約ページ(自社で用意したURLを貼る。空のものは表示しない)
-const LEGAL_LINKS = [
-  ['利用規約', 'https://a2e-works.github.io/dencho_DIY/terms.html'],
-  ['個人情報保護方針', 'https://a2e-works.github.io/dencho_DIY/privacy.html'],
-  ['外部送信に関する公表事項', 'https://a2e-works.github.io/dencho_DIY/external-tools.html']
-];
+const LEGAL_LINKS = [];
 (function(){
   const ft = document.querySelector('footer'); if(!ft) return;
   const items = LEGAL_LINKS.filter(x => x[1]);
@@ -2219,6 +2368,96 @@ const btnReset = document.getElementById('btnReset');
 
 let currentFile = null;
 let currentText = '';
+window.__initReport = function(){
+/* ---------- 読めなかった書式の報告(任意・送信しない:文面を作ってコピーするだけ) ---------- */
+(function(){
+  const btn = document.getElementById('btnReport'); if(!btn) return;
+  const PERSONAL = /(様|殿|御中|さん)\s*$|〒|\d{3}\s?[-ー]\s?\d{4}|[都道府県].{1,8}[市区町村郡]|TEL|電話|FAX|ファクス|@|https?:|www\.|T\s?\d{13}|口座|普通|当座|\*{3,}|＊{3,}|番号|氏名|名義/i;
+  const HEADING = /(金額|請求|利用|明細|合計|支払|お支払|店|入出金|残高|取引|税|日付|年月|締め|引落|種別|摘要|内容|預り|お預|引き?出)/;
+  const maskDigits = s => s.replace(/[0-9０-９]/g, '#');
+  btn.addEventListener('click', ()=>{
+    let raw = String(currentText || '').normalize('NFKC'); try{ raw = String(normText(raw)); }catch(e){}
+    if(!raw.trim()){ alert('先に、書類を読み込んでください。'); return; }
+    const lines = raw.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 140);
+    const items = lines.map(l => { const pers = PERSONAL.test(l); return { t: maskDigits(l), pers, head: !pers && HEADING.test(l), on: !pers }; });
+    const g = id => { const e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+    const typeSel = document.getElementById('fDocType');
+    const docType = typeSel ? (typeSel.options[typeSel.selectedIndex] || {}).text || typeSel.value : '';
+    const empty = [['日付','fDate'],['取引先','fVendor'],['金額','fAmount']].filter(p => !g(p[1])).map(p => p[0]);
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10100;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;color:#0F172A;border-radius:14px;width:min(860px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:13.5px;line-height:1.7;';
+    box.innerHTML = '<div style="padding:18px 22px 8px;"><b style="font-size:16px;">読めなかった書式の報告文を作る(任意)</b>'
+      + '<p style="margin:6px 0 0;">下の文章を、コピーして、noteのコメントやココナラのメッセージに貼り付けると、書式の対応を依頼できます。<b>この画面では、何も送信されません。</b>コピーするかどうかは、あなたが決められます。</p>'
+      + '<p style="margin:6px 0 0;">数字は「#」に置き換えてあります。個人情報らしい行(様・住所・電話・口座など)は、最初から外してあります。他にも、含めたくない行があれば、チェックを外してください。<span style="background:#DCFCE7;padding:0 4px;border-radius:4px;">見出し</span>の行は、書式の判別に役立つので、できるだけ残してください。</p></div>'
+      + '<div id="rpList" style="overflow:auto;padding:4px 22px;flex:1;border-top:1px solid #EEF2F0;border-bottom:1px solid #EEF2F0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;"></div>'
+      + '<div style="padding:10px 22px 16px;"><div id="rpCnt" class="small" style="margin-bottom:6px;"></div><div id="rpWarn" style="color:#B45309;margin-bottom:6px;"></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="rpCopy" class="ghost" style="padding:6px 16px;">📋 報告文をコピー</button><button type="button" id="rpClose" class="ghost" style="padding:6px 16px;">閉じる</button></div></div>';
+    ov.appendChild(box); document.body.appendChild(ov);
+    const list = box.querySelector('#rpList'), cnt = box.querySelector('#rpCnt'), warn = box.querySelector('#rpWarn');
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const upd = () => {
+      const n = items.filter(x => x.on).length, hs = items.filter(x => x.head), hsOff = hs.filter(x => !x.on).length;
+      cnt.textContent = '含める行: ' + n + ' / ' + items.length;
+      warn.textContent = (hs.length && hsOff / hs.length > 0.5) ? '⚠ 見出しの行が、多く外されています。書式の判別が難しくなる場合があります。' : '';
+    };
+    items.forEach(it => {
+      const row = document.createElement('label');
+      row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;';
+      row.innerHTML = '<input type="checkbox" ' + (it.on ? 'checked' : '') + ' style="margin-top:4px;"><span style="flex:1;word-break:break-all;">' + esc(it.t) + (it.head ? ' <span style="background:#DCFCE7;padding:0 4px;border-radius:4px;font-family:inherit;">見出し</span>' : '') + (it.pers ? ' <span style="color:#B45309;">(個人情報らしい行)</span>' : '') + '</span>';
+      row.querySelector('input').addEventListener('change', e => { it.on = e.target.checked; upd(); });
+      list.appendChild(row);
+    });
+    upd();
+    box.querySelector('#rpClose').onclick = () => ov.remove();
+    box.querySelector('#rpCopy').onclick = async () => {
+      const bl = (document.querySelector('.ver, #buildLabel') || {}).textContent || '';
+      const m = (document.documentElement.innerHTML.match(/build\s20\d{6}-[a-z]/) || [''])[0];
+      const txt = ['【電帳DIY 書式の報告】', '書類の種類: ' + docType, '読めなかった項目: ' + (empty.length ? empty.join('・') : '(なし/手で直した)'), 'バージョン: ' + m, '--- 読み取った文字(数字は#に置換・個人情報らしい行は除外) ---']
+        .concat(items.filter(x => x.on).map(x => x.t)).join('\n');
+      try{ await navigator.clipboard.writeText(txt); }
+      catch(e){ try{ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e2){} }
+      notify('info', '報告文をコピーしました。noteのコメントやココナラのメッセージに、貼り付けてください。(この画面からは、何も送信されていません)');
+    };
+  });
+})();
+};
+setTimeout(()=>{ try{ window.__initReport(); }catch(e){ console.error(e); } }, 0);
+setTimeout(()=>{ try{
+/* ---------- 対応書式の一覧(確認済み/想定)と、確認ボタン ---------- */
+(function(){
+  const CONFIRMED = [
+    ['レシート・領収書(紙を撮影・スキャン)', 'ダイソー / ビックカメラ / ケーズデンキ(ネット購入) / 日本郵便 など'],
+    ['カード利用明細(PDF)', '楽天カード / PayPayカード(旧Yahoo!JAPANカード)  ※金額は、読み取れない場合があります(手入力)'],
+    ['銀行の入出金明細(PDF)', 'ゆうちょ銀行(ゆうちょダイレクトの印刷PDF)  ※金額は、自動では入れません'],
+  ];
+  const ASSUMED_CARDS = ['三井住友カード','JCBカード','イオンカード','MUFGカード','dカード','au PAYカード','エポスカード','セゾンカード','ビューカード','オリコカード','ライフカード','ジャックスカード','Amazonカード','TS CUBICカード'];
+  const ASSUMED_BANKS = ['楽天銀行','三井住友銀行','PayPay銀行','ドコモSMTBネット銀行','三菱UFJ銀行'];
+  const open = () => {
+    let acked = ''; try{ acked = localStorage.getItem('denshou_formats_ack') || ''; }catch(e){}
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10100;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;color:#0F172A;border-radius:14px;width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:13.5px;line-height:1.75;';
+    const li = a => '<li style="margin:4px 0;"><b>' + a[0] + '</b><br><span style="color:#475569;">' + a[1] + '</span></li>';
+    box.innerHTML = '<div style="padding:18px 22px 8px;"><b style="font-size:16px;">対応している書式の一覧</b>'
+      + '<p style="margin:6px 0 0;">書類の書式(レイアウト)は、発行元ごとに違います。下の一覧は、実際の書類で、読み取りを確認できたものと、確認できていないものです。<b>読み取り結果は、必ず画面の画像と見比べて、確認してください。</b></p></div>'
+      + '<div style="overflow:auto;padding:4px 22px 8px;flex:1;border-top:1px solid #EEF2F0;border-bottom:1px solid #EEF2F0;">'
+      + '<h4 style="margin:10px 0 2px;color:#047857;">✅ 実物の書類で、読み取りを確認したもの</h4><ul style="margin:0;padding-left:1.3em;">' + CONFIRMED.map(li).join('') + '</ul>'
+      + '<h4 style="margin:14px 0 2px;color:#B45309;">▲ 対応を想定していますが、実物の書類では、まだ確認していないもの</h4>'
+      + '<p style="margin:0;color:#475569;">カード明細: ' + ASSUMED_CARDS.join(' / ') + '<br>銀行の明細: ' + ASSUMED_BANKS.join(' / ') + '<br>そのほか、請求書・領収書・納品書(PDF・画像)など。書式によって、読み取れない項目があります。</p>'
+      + '<h4 style="margin:14px 0 2px;">読み取れなかったとき</h4><p style="margin:0;color:#475569;">画面で、日付・取引先・金額を、手で入力できます(直した内容は、次回から当てはまります)。書式の対応を依頼したいときは、確認画面の「📝 読めない書式を報告する」から、報告文を作れます(この画面や報告ボタンからは、何も送信されません)。</p>'
+      + '<p style="margin:14px 0 0;color:#475569;">明細書(カード・銀行)は、取引が複数並ぶため、金額を自動では入れない場合があります。</p></div>'
+      + '<div style="padding:12px 22px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" id="fmOk" style="padding:7px 18px;">' + (acked ? '✔ 確認しました(確認済み)' : '内容を確認しました') + '</button><button type="button" id="fmClose" class="ghost" style="padding:7px 18px;">閉じる</button></div>';
+    ov.appendChild(box); document.body.appendChild(ov);
+    box.querySelector('#fmClose').onclick = () => ov.remove();
+    box.querySelector('#fmOk').onclick = () => { try{ localStorage.setItem('denshou_formats_ack', new Date().toISOString()); }catch(e){} ov.remove(); notify('info', '対応書式の一覧を、確認しました。', {toast:false}); };
+  };
+  window.__openFormats = open;
+  document.querySelectorAll('[data-open-formats]').forEach(b => b.addEventListener('click', open));
+})();
+}catch(e){ console.error(e); } }, 0);
 let currentHash = '';
 let currentCompany = '';
 let dupAck = false;
@@ -2765,86 +3004,6 @@ const CARD_PRESETS = [
   }catch(e){ console.warn(e); }
 })();
 
-/* ---------- 制度アップデート(ニュース)と設定の最新化 ----------
-   「🔄 最新化」を押す(または起動時にオンラインなら自動)と、公開している updates.json を取得し、
-   ニュースと、カードの標準設定(締め日・支払日)の追加・修正を反映します。
-   送信されるのはファイルの取得リクエストのみで、証憑データ・台帳は一切送信しません。 */
-const UPDATES_URL = 'https://raw.githubusercontent.com/a2e-works/dencho_DIY/main/updates.json';
-const UPDATES_CACHE_KEY = 'denshou_updates';
-const NEWS_BASE = [
-  { date: '2026-10-08', tag: '2026.10〜', title: '2割特例は2026年9月30日で終了予定です。',
-    body: '個人事業主向けの3割特例が新設される見込みで、免税事業者からの仕入に対する控除割合も段階的に縮小されます。記帳・証憑保存の重要性は今後さらに増していきます。',
-    url: 'https://www.nta.go.jp/law/joho-zeikaishaku/sonota/jirei/tokusetsu/index.htm' },
-  { date: '2026-10-08', tag: '国税庁', title: '電子帳簿保存法一問一答【電子取引関係】(令和8年7月版)が公開されています。',
-    body: '検索機能の確保(ファイル名への記載の例など)や、ダウンロードの求めへの対応が示されています。',
-    url: 'https://www.nta.go.jp/law/joho-zeikaishaku/sonota/jirei/4-3.htm' },
-];
-function safeUrl(u){ try{ const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; }catch(e){ return ''; } }
-function loadUpdatesCache(){ try{ return JSON.parse(localStorage.getItem(UPDATES_CACHE_KEY) || 'null'); }catch(e){ return null; } }
-function applyCardUpdates(cards){
-  if(!Array.isArray(cards)) return 0;
-  let n = 0;
-  cards.forEach(c=>{
-    if(!c || typeof c.label !== 'string' || typeof c.name !== 'string') return;
-    const ok = v => v === null || (Number.isInteger(v) && v >= 1 && v <= 31);
-    if(!ok(c.closingDay) || !ok(c.paymentDay) || ![0, 1, 2].includes(c.monthOffset)) return;
-    const p = { group: String(c.group || '追加・更新されたカード').slice(0, 30), name: c.name.slice(0, 40), label: c.label.slice(0, 60),
-      closingDay: c.closingDay, paymentDay: c.paymentDay, monthOffset: c.monthOffset, note: String(c.note || '').slice(0, 200), freee: !!c.freee };
-    const i = CARD_PRESETS.findIndex(x => x.label === p.label);
-    if(i >= 0) CARD_PRESETS[i] = p; else CARD_PRESETS.push(p);
-    n++;
-  });
-  return n;
-}
-function renderNews(){
-  const box = document.getElementById('newsList'); if(!box) return;
-  const cache = loadUpdatesCache();
-  const list = (cache && Array.isArray(cache.data && cache.data.news) && cache.data.news.length) ? cache.data.news : NEWS_BASE;
-  box.innerHTML = '';
-  list.slice(0, 8).forEach(n=>{
-    const d = document.createElement('div'); d.className = 'news-item';
-    const tag = document.createElement('span'); tag.className = 'news-tag'; tag.textContent = String(n.tag || n.date || '').slice(0, 20);
-    const b = document.createElement('b'); b.textContent = String(n.title || '').slice(0, 120);
-    d.appendChild(tag); d.appendChild(b);
-    if(n.body) d.appendChild(document.createTextNode(' ' + String(n.body).slice(0, 300)));
-    const u = safeUrl(n.url);
-    if(u){ const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' 詳細(リンク先)'; d.appendChild(a); }
-    box.appendChild(d);
-  });
-  const st = document.getElementById('updateStatus');
-  if(st) st.textContent = cache && cache.fetchedAt ? `最終確認:${cache.fetchedAt}(情報の日付:${(cache.data && cache.data.updatedAt) || '不明'})。制度の最新の取扱いは国税庁のホームページでご確認ください。` : `標準搭載の情報(2026-10-08時点)を表示しています。「最新化」で更新を確認できます。`;
-}
-async function fetchUpdates(manual){
-  const st = document.getElementById('updateStatus'), btn = document.getElementById('btnUpdate');
-  if(btn) btn.disabled = true;
-  if(manual && st) st.textContent = '更新を確認しています…';
-  try{
-    const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 8000);
-    const res = await fetch(UPDATES_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
-    clearTimeout(t);
-    if(!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if(!data || typeof data !== 'object') throw new Error('形式が不正です');
-    const prev = loadUpdatesCache();
-    localStorage.setItem(UPDATES_CACHE_KEY, JSON.stringify({ fetchedAt: formatDateTime(new Date()), data: { version: data.version || '', updatedAt: data.updatedAt || '', news: Array.isArray(data.news) ? data.news : [], cards: Array.isArray(data.cards) ? data.cards : [] } }));
-    const nc = applyCardUpdates(data.cards);
-    renderNews();
-    if(manual){
-      const same = prev && prev.data && prev.data.updatedAt === (data.updatedAt || '');
-      if(st) st.textContent += (same ? ' 新しい更新はありません。' : ' 更新を反映しました。') + (nc ? `(カードの標準設定 ${nc} 件を反映)` : '');
-    }
-  }catch(e){
-    if(manual && st) st.textContent = '最新情報を取得できませんでした(オフライン、または更新ファイルが未公開の可能性があります)。標準搭載の情報を表示しています。';
-    console.warn('updates', e);
-  }finally{ if(btn) btn.disabled = false; }
-}
-(function initUpdates(){
-  const c = loadUpdatesCache();
-  if(c && c.data) applyCardUpdates(c.data.cards);
-  renderNews();
-  document.getElementById('btnUpdate').addEventListener('click', ()=>fetchUpdates(true));
-  // 更新情報の取得は、「最新化」ボタンを押したときだけ行う(起動時の自動通信は行わない)
-})();
 
 
 const cardPresetOverlay = document.getElementById('cardPresetOverlay');
@@ -3007,6 +3166,16 @@ function learnFromSave(){
   const raw = (lastRawVendor || '').trim();
   const editedVendor = fVendor.value.trim();
   if(!raw || !editedVendor) return;
+
+  // 宛名・個人名らしい文字列は、そのままでは学習しない。保存するなら、ブラウザ内のみで外に出ない旨を示して承認を得る
+  const nr = raw.normalize('NFKC');
+  if(/(様|殿|御中|さん)\s*$|^[一-龥]{1,4}[\s　][一-龥ぁ-んァ-ヶ]{1,4}(様|殿)?$/.test(nr.trim())){
+    if(!(window.__learnPersonalOk instanceof Map)) window.__learnPersonalOk = new Map();
+    if(!window.__learnPersonalOk.has(raw)){
+      window.__learnPersonalOk.set(raw, window.confirm('【学習データの保存の確認】\n\n読み取った取引先の文字「' + raw + '」は、宛名や個人名の可能性があります。\n\nこの文字を、次回から自動で当てはめるための学習データとして、このブラウザの中に保存してよいですか。\n・保存先は、このパソコンのブラウザの中だけです。外部には送信されません。\n・設定⑦の「学習内容をすべて消去」で、いつでも消せます。\n\n[OK]保存する / [キャンセル]保存しない(取引先名の学習は、行われません)'));
+    }
+    if(!window.__learnPersonalOk.get(raw)) return;
+  }
 
   const map = getLearnMap();
   const existing = map[raw] || { vendor: editedVendor, docType: fDocType.value, paymentMethod: '現金' };
@@ -3184,7 +3353,7 @@ function isMobileDevice(){
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 function camNoticeOff(){ try{ return localStorage.getItem(CAM_NOTICE_KEY) === '1'; }catch(e){ return false; } }
-const PHONE_DEMO_URL = 'https://a2e-works.github.io/dencho_DIY/#p03';   // 公開デモのURL(スマホで開く用)
+const PHONE_DEMO_URL = '';
 const PHONE_QR_SVG = '<svg viewBox="0 0 148 148" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" style="width:100%;height:100%;display:block" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#111827" d="M2 2.5h7m1 0h1m1 0h2m1 0h1m1 0h6m2 0h1m2 0h7m-33 1h1m5 0h1m3 0h1m2 0h1m1 0h3m3 0h1m4 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m2 0h2m1 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h3m5 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m4 0h1m1 0h2m3 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m4 0h1m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m2 0h4m2 0h1m2 0h2m-22 1h7m3 0h1m2 0h1m1 0h2m2 0h1m1 0h1m4 0h2m3 0h1m-33 1h1m1 0h1m1 0h2m3 0h1m1 0h2m1 0h2m3 0h2m1 0h2m2 0h2m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h1m1 0h3m1 0h1m3 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-32 1h2m1 0h3m1 0h1m1 0h3m1 0h2m1 0h1m4 0h2m3 0h1m1 0h3m1 0h1m-32 1h2m1 0h4m2 0h1m1 0h5m1 0h2m3 0h3m1 0h3m1 0h2m-33 1h1m2 0h2m2 0h3m1 0h2m8 0h1m4 0h1m4 0h2m-33 1h3m2 0h4m3 0h4m2 0h1m1 0h1m4 0h2m2 0h3m-29 1h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1m1 0h2m2 0h2m-31 1h1m3 0h1m1 0h1m7 0h3m5 0h4m1 0h2m3 0h1m-33 1h1m1 0h3m2 0h1m2 0h4m2 0h1m1 0h3m2 0h2m1 0h2m1 0h2m1 0h1m-31 1h1m1 0h3m1 0h2m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m4 0h2m1 0h1m-30 1h2m1 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h5m2 0h6m1 0h1m-33 1h1m2 0h1m2 0h2m1 0h1m5 0h1m2 0h1m1 0h1m4 0h1m1 0h3m-30 1h2m2 0h1m3 0h1m1 0h1m1 0h2m3 0h3m6 0h1m2 0h1m2 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m9 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h2m1 0h2m1 0h2m3 0h1m2 0h3m1 0h1m4 0h3m-33 1h1m3 0h1m1 0h1m2 0h1m1 0h2m3 0h1m5 0h7m3 0h1m-25 1h1m1 0h1m1 0h2m1 0h2m2 0h4m1 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h2m7 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h4m2 0h1m2 0h6m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h1m5 0h3m1 0h2m5 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m6 0h4m1 0h1m-30 1h1m5 0h1m1 0h2m4 0h1m2 0h2m2 0h2m3 0h1m1 0h3m-31 1h7m3 0h3m1 0h1m3 0h1m4 0h2m2 0h1m3 0h1"/></g></svg>';   // 上のURLのQRコード(ビルド時に生成した画像。通信は発生しません)
 function openCameraWithNotice(inputEl){
   if(isMobileDevice() || camNoticeOff()){ inputEl.click(); return; }
@@ -3197,19 +3366,7 @@ function openCameraWithNotice(inputEl){
       '<li>スマートフォンで撮影した写真は、パソコンに送って(メール・クラウドなど)、ここで選べます。</li>' +
       (SAVE_ENABLED_FOR_TESTING ? '<li>スマートフォンで撮った写真は、メール・LINE・Googleドライブなどでパソコンへ送り、「ファイルを選ぶ」から選んでください(整理・台帳への記録は、パソコンで行います)。</li>' : '<li>スマートフォンでこのページを開くと、その場で撮影して試せます(ページ内の「📱 スマートフォンで、カメラ撮影を試す手順」をご覧ください)。</li>') +
     '</ul>' +
-    (SAVE_ENABLED_FOR_TESTING ? '' : (
-      '<div style="margin-top:12px;padding:12px;border:1px solid #A7F3D0;background:#F0FDF4;border-radius:10px;">' +
-        '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">📱 スマートフォンで開く(体験版)</div>' +
-        '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">' +
-          '<div style="width:132px;height:132px;flex:0 0 auto;background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:4px;line-height:0;">' + PHONE_QR_SVG + '</div>' +
-          '<div style="flex:1 1 220px;min-width:0;font-size:13px;line-height:1.7;">' +
-            '<div>スマホのカメラで、左のQRコードを読み取ると、体験版が開きます。</div>' +
-            '<div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="phoneUrlBox" readonly value="' + PHONE_DEMO_URL + '" style="flex:1;min-width:0;font-size:12px;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;"><button type="button" class="dz-btn ghost" id="phoneUrlCopy" style="padding:6px 10px;font-size:12px;">コピー</button></div>' +
-            '<div style="margin-top:6px;"><a id="phoneUrlMail" href="mailto:?subject=' + encodeURIComponent('電帳DIY 体験版(スマホで試す)') + '&body=' + encodeURIComponent('スマホで開いて、カメラ撮影を試せます。\n' + PHONE_DEMO_URL) + '" style="font-size:13px;">✉ 自分あてにメールで送る</a></div>' +
-          '</div>' +
-        '</div>' +
-      '</div>')) +
-    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer;"><input type="checkbox" id="camNoticeChk"> 次回から、この案内を表示しない</label>' +
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer;"><input type="checkbox" id="camNoticeChk"> 次回から、この案内を表示しない</label>' +
     '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button type="button" class="dz-btn ghost" id="camNoticeCancel">やめる</button><button type="button" class="dz-btn" id="camNoticeOk">ファイルを選ぶ</button></div></div>';
   document.body.appendChild(ov);
   const close = () => ov.remove();
@@ -3383,7 +3540,7 @@ async function renderThumbnail(file){
   const thumbImg = document.getElementById('thumbImg');
   if(file.type === 'application/pdf'){
     const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({data: buf, cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true}).promise;
+    const pdf = await pdfjsLib.getDocument({data: buf, CMapReaderFactory: LocalCMapReaderFactory, cMapUrl:'lib/cmaps/', cMapPacked:true}).promise;
     const page = await pdf.getPage(1);
     const viewport = page.getViewport({scale: 0.4});
     const canvas = document.createElement('canvas');
@@ -3460,6 +3617,9 @@ async function handleFile(file, opts){
       if(!parsed.date) miss.push('取引年月日');
       if(!parsed.amount) miss.push('金額');
       if(!parsed.vendor || parsed.vendor === '不明(手入力してください)') miss.push('取引先');
+      if(!parsed.amount && (parsed.docKind === 'カード利用明細' || parsed.docKind === '銀行取引明細')){
+        notify('info', `${file.name}:明細書は、取引が複数並ぶため、金額を自動では入れません(行の金額を、合計と取り違えないための仕様です)。` + (parsed.docKind === 'カード利用明細' ? '「ご請求金額」の欄を見て、金額を入力してください。' : '記録したい金額を、画面で確認して入力してください。'));
+      }
       if(miss.length){
         notify('warn', `${file.name}:${miss.join('・')}が読み取れませんでした。画面で入力・修正してください。`);
       } else {
@@ -3535,7 +3695,7 @@ function prepReadText(text){
 async function extractFromPdf(file){
   setStatus('PDFを解析しています…(テキスト情報を確認中)', true);
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({data: buf, cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true}).promise;
+  const pdf = await pdfjsLib.getDocument({data: buf, CMapReaderFactory: LocalCMapReaderFactory, cMapUrl:'lib/cmaps/', cMapPacked:true}).promise;
   // 1ページ分を読む(テキスト層があればそのまま利用、なければ画像として読み取る)
   const readPage = async (n) => {
     const page = await pdf.getPage(n);
@@ -3543,12 +3703,26 @@ async function extractFromPdf(file){
     const text = content.items.map(it=>it.str).join('\n');
     if(text.replace(/\s/g,'').length > 8) return text;   // テキスト層がある場合はそのまま利用(高精度)
     setStatus(`テキスト情報が見当たらないため、画像として読み取っています…(${n}/${Math.min(pdf.numPages, 8)}ページ)`, true);
-    const viewport = page.getViewport({scale: 2});
+    // ページの大きさに合わせて描画倍率を決める(レシートのような小さいページでも、長辺が約2400pxになるように。小さく描くと、細かい文字が潰れて日付が読めなくなる)
+    const vp1 = page.getViewport({scale: 1});
+    let sc = Math.max(2, Math.min(6, 2400 / Math.max(vp1.width, vp1.height)));
+    if(vp1.width * vp1.height * sc * sc > 20e6) sc = Math.sqrt(20e6 / (vp1.width * vp1.height));
+    const viewport = page.getViewport({scale: sc});
     const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
     await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
-    return await ocrCanvas(canvas);
+    let t1 = await ocrCanvas(preprocessForOcr(canvas));   // 写真と同じ前処理(コントラスト補正)をかける
+    // レシートなど小さいページで日付が見つからないときは、従来の描画(倍率2・補正なし)でも読み、結果を合わせる(元の画像の解像度が低いと、拡大が逆効果になることがあるため)
+    if(Math.max(vp1.width, vp1.height) < 700 && !/\d{4}\s?[年\/\-.]\s?\d{1,2}\s?[月\/\-.]\s?\d{1,2}/.test(prepReadText(t1))){
+      try{
+        const v2 = page.getViewport({scale: 2}); const c2 = document.createElement('canvas');
+        c2.width = Math.round(v2.width); c2.height = Math.round(v2.height);
+        await page.render({canvasContext: c2.getContext('2d'), viewport: v2}).promise;
+        t1 += '\n' + await ocrCanvas(c2);
+      }catch(e){ console.warn('retry skipped', e); }
+    }
+    return t1;
   };
   let text = await readPage(1);
   // 入出金明細・取引明細などは、2ページ目以降(最大8ページ)にも取引が続くため、まとめて読む。請求書など他の書類は1ページ目だけ読む(規約などのページを混ぜないため)
@@ -3712,13 +3886,16 @@ function cardVendorLabel(cardName){
 const STATEMENT_HINT = /(ご?利用(内訳)?明細|利用代金明細|お支払い?(金額)?明細|ご請求(額|金額)?(のご案内|明細)|カード.{0,6}明細|meisai|statement|ご利用代金|お支払い?予定)/i;
 function detectDocKind(t, fileName){
   const nm = (fileName||'');
+  // カード会社の「ご利用代金請求明細書」は、引落口座(ゆうちょ銀行など)の名前が冒頭に出ても、銀行の明細とはみなさない
+  const cardHeadFirst = (() => { const hh = String(t || '').normalize('NFKC').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40).join(' '); const hc = hh.replace(/\s+/g, '');
+    return CARD_ISSUERS.some(([re]) => re.test(hh) || re.test(hc)) && /(ご?利用代金|ご利用カード|カード株式会社|ご請求金額|ご利用明細)/.test(hc) && !/(入出金明細|取引履歴|お預け入れ|お引き出し|入金金額|出金金額)/.test(hc); })();
   { // 「入金金額」「出金金額」「残高」の見出しがある表(ドコモSMTBネット銀行など)。銀行名が末尾にしか出ないことがあるため、全文から銀行名を探す
     const tc2 = String(t || '').normalize('NFKC').replace(/\s+/g, '');
     if(/入金金額/.test(tc2) && /出金金額/.test(tc2) && /残高/.test(tc2) && !/領収書|レシート/.test(tc2)){ const b2 = detectBank(tc2, nm) || ''; return { kind:'銀行取引明細', issuer: b2 }; } }
   { // PayPay銀行の「取引明細照会」: 銀行名が本文に出ないため、表の見出し(取引時刻・取引番号・お引き出し金額・お預け入れ金額)で判定する
     const tc = String(t || '').normalize('NFKC').replace(/\s+/g, '');
     if(/取引時刻/.test(tc) && /取引番号/.test(tc) && /お?引き出し金額/.test(tc) && /お?預け入れ金額/.test(tc) && !/領収書|レシート/.test(tc)) return { kind:'銀行取引明細', issuer:'PayPay銀行' }; }
-  { const hb = t.split('\n').slice(0, 14).join(' '); const b0 = detectBank(hb + ' ' + hb.replace(/\s+/g, ''), nm); if(b0 && !/領収書|レシート/.test(hb)) return { kind:'銀行取引明細', issuer: b0 }; }
+  if(!cardHeadFirst){ const hb = t.split('\n').slice(0, 14).join(' '); const b0 = detectBank(hb + ' ' + hb.replace(/\s+/g, ''), nm); if(b0 && !/領収書|レシート/.test(hb)) return { kind:'銀行取引明細', issuer: b0 }; }
   { // 文字が1語ずつ別の行に読み取られた場合(空行が多い)は、空行を除いた先頭30行で見直す。「入出金」「取引後残高」の語があるときだけ
     const hb2 = t.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30).join(' '); const hc2 = hb2.replace(/\s+/g, '');
     if(/(入出金|取引後残高)/.test(hc2) && !/領収書|レシート/.test(hc2)){ const b1 = detectBank(hb2 + ' ' + hc2, nm); if(b1) return { kind:'銀行取引明細', issuer: b1 }; } }
@@ -3732,7 +3909,7 @@ function detectDocKind(t, fileName){
   // (事業者の明細の本文中に「au PAYカードで支払い」等と出てきても、カード明細とは判定しない)
   const headRaw = t.split('\n').slice(0, 14).join(' ');
   const head = headRaw + ' ' + headRaw.replace(/\s+/g, '');
-  const bank = detectBank(head, nm);
+  const bank = cardHeadFirst ? '' : detectBank(head, nm);
   if(bank) return { kind:'銀行取引明細', issuer: bank };
   let issuer = '';
   for(const [re, name] of CARD_ISSUERS){ if(re.test(head) || re.test(nm)){ issuer = name; break; } }
@@ -3984,6 +4161,7 @@ function isBadVendorLine(l){
   if(/登録番号|^T\d{10,}|^円|税込|税抜|^\d+\s?%|^[\(（\)）\s]+$/.test(l)) return true;
   if(/〒|@|https?:|www\.|電話|TEL|FAX|Email|\d{2,4}-\d{2,4}-\d{3,4}|[都道府県].{1,6}[市区町村郡]/i.test(l)) return true;
   if(/[¥￥]|金額|\d{1,3},\d{3}|\d{4,}円/.test(l)) return true;
+  if(/^[ぁ-ん一-龥]{2,4}証$/.test(l)) return true;   // 「領収証」の誤読(古用証など)
   return false;
 }
 
@@ -4116,6 +4294,7 @@ function composeName(st, s, ext){
   st.fields.forEach(k => {
     const v = s[k];
     if(k === 'editor' && !v) return;   // 担当者名が未設定なら、その項目は飛ばす
+    if(k === 'amount' && !v) return;   // 金額が空欄なら、その項目は飛ばす
     parts.push(v == null ? '' : v);
   });
   return parts.join(st.sep) + '.' + ext;
@@ -4709,7 +4888,7 @@ function computeFilenameParts(date, vendor, amount, docType, ext){
   const sv = {
     date: sanitize(date),
     vendor: sanitize(vendor).replace(/[\u0000-\u001f]/g, '').slice(0, 50).trim() || '未設定',   // 取引先は50文字まで(Windowsのパス長の上限対策)
-    amount: `${sanitize(amount)}円`,
+    amount: String(amount || '').replace(/[^0-9]/g, '') ? `${sanitize(amount)}円` : '',   // 金額が空欄(銀行明細など)のときは、金額の部分を省く
     docType: sanitize(docType),
     editor: sanitize(currentEditor())
   };
@@ -5000,11 +5179,18 @@ function extractCandidates(text, fileName){
     while((md = rd.exec(c))){ addAmt(parseInt(md[1] + md[2], 10), before(md.index), '', 0, ''); }
     if(amounts.length) amounts.forEach(a => { a.label = '「.」を桁区切りとみなした金額(要確認)'; });
   }
-  if(isCardStmt && !amounts.length){ // 金額の見出しと数字が離れて読み取られた場合:明細内で何度も出てくる数字(合計=小計=明細額)を候補にする
+  if(false && isCardStmt && !amounts.length){ // (無効化)繰り返しの数字は、明細の1行を合計と取り違えるため使わない:明細内で何度も出てくる数字(合計=小計=明細額)を候補にする
     const cnt = new Map(); const tt = t.normalize('NFKC').replace(/[\s]+/g, ' ');
     const rn = /(?<![\d,.\/:%-])(\d{1,3}(?:,\d{3})+|\d{2,7})(?![\d,.\/:%])(?!\s?(?:万円|%|回|年|月|日|時|号|円?\s?コース))/g; let mn;
     while((mn = rn.exec(tt))){ const v = parseInt(mn[1].replace(/,/g, ''), 10); if(v < 10 || (v >= 1900 && v <= 2100 && !mn[1].includes(','))) continue; cnt.set(v, (cnt.get(v) || 0) + 1); }
     [...cnt.entries()].filter(([v, n]) => n >= 3).sort((a, b) => b[1] - a[1] || b[0] - a[0]).slice(0, 3).forEach(([v, n]) => amounts.push({ value: String(v), before: '', score: 2 + n, label: `書類内に${n}回出てくる金額` }));
+  }
+  // 明細書(カード・銀行)は、取引が多数並ぶ書類。行の金額を合計と取り違えやすいので、推測せず空欄にする
+  if(kindInfo.kind === 'カード利用明細'){
+    const keep = amounts.filter(x => /(請求金額|請求額|お支払い?(金額|額)|ご利用(金額|合計)|今回のお支払)/.test(x.before || ''));
+    amounts.length = 0; keep.forEach(x => amounts.push(x));
+  } else if(kindInfo.kind === '銀行取引明細' && new Set(amounts.map(x => x.value)).size >= 3){
+    amounts.length = 0;
   }
   amounts.sort((a, b) => b.score - a.score || (+b.value) - (+a.value));
   const seenA = new Map();
@@ -5012,11 +5198,15 @@ function extractCandidates(text, fileName){
 
   // 取引先
   const addV = (v, label, score) => {
-    v = (v || '').trim().slice(0, 40);
+    v = (v || '').replace(/^[〒T]?\s*\d{3}\s*[-ー−‐]\s*\d{4}\s*/, '').replace(/^[〒\s]+/, '').trim().slice(0, 40);
     if(v.length < 2 || vendors.some(x => x.value === v)) return;
+    if(score <= 3 && /[A-Z]{4,}/.test(v) && /[ぁ-んァ-ヶ]/.test(v) && !/[一-龥]/.test(v)) score = 0;   // 文字化け疑い(かな+大文字英字の混在)は最下位に
     vendors.push({ value: v, label, score });
   };
   const lines = t.split('\n').map(l => l.trim()).filter(Boolean);
+  const KNOWN_BRANDS = [['ケーズデンキ','ケーズデンキ'],['ダイソー','ダイソー'],['セブン-イレブン','セブン[-ー−‐]?イレブン'],['ローソン','ローソン'],['ファミリーマート','ファミリーマート'],['ヤマダ電機','ヤマダ(?:デンキ|電機)'],['ヨドバシカメラ','ヨドバシ'],['ビックカメラ','ビックカメラ'],['ヤマト運輸','ヤマト運輸'],['ニトリ','ニトリ'],['コーナン','コーナン'],['カインズ','カインズ'],['ドン・キホーテ','ドン.?キホーテ'],['マクドナルド','マクドナルド'],['スターバックス','スターバックス']];
+  { const flat = t.normalize('NFKC').replace(/\s+/g, '');
+    for(const [name, pat] of KNOWN_BRANDS){ if(new RegExp(pat).test(flat)){ addV(name, '店名(よくある店)', 10); break; } } }
   lines.forEach(l=>{
     if(l.length <= 30 && /(株式会社|有限会社|合同会社|\(株\)|㈱)/.test(l) && !/様/.test(l)) addV(l.replace(/\s+/g, ' '), '会社名', 9);
   });
@@ -5028,6 +5218,7 @@ function extractCandidates(text, fileName){
   if(kindInfo.kind === '銀行取引明細' && kindInfo.issuer) addV(kindInfo.issuer, '銀行名', 22);
   else if(kindInfo.issuer) addV(kindInfo.issuer, 'カード名(カード明細の取引先)', isCardStmt ? 19 : 8);
   lines.slice(0, 12).forEach(l=>{ if(/^[A-Za-z][A-Za-z0-9&.\- ]{2,20}$/.test(l) && !/^(PDF|TEL|FAX|URL|No)$/i.test(l)) addV(l, '英字表記', 5); });
+  lines.slice(0, 25).forEach(l=>{ if(/^[^\s|｜]{2,16}(店|支店|営業所)$/.test(l) && !isBadVendorLine(l)) addV(l, '店名らしい行', 6); });
   lines.slice(0, 15).forEach(l=>{ if(!isBadVendorLine(l) && !/(20\d{2}[\/年.\-])/.test(l) && !/^[¥￥0-9,円\s:：.\-]+$/.test(l) && vendors.length < 8) addV(l, '先頭付近の行', 3); });
   ((fileName || '').replace(/\.[^.]+$/, '').match(/[A-Za-z][A-Za-z]{3,}/g) || []).slice(0, 2).forEach(w => addV(w.toUpperCase() === w ? w : w, 'ファイル名', 2));
   vendors.sort((a, b) => b.score - a.score);
@@ -5334,7 +5525,7 @@ async function fillPreview(box, file){
   try{
     if(file.type === 'application/pdf' || /\.pdf$/i.test(file.name)){
       const buf = await file.arrayBuffer();
-      pdf = await pdfjsLib.getDocument({data: buf, cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true}).promise;
+      pdf = await pdfjsLib.getDocument({data: buf, CMapReaderFactory: LocalCMapReaderFactory, cMapUrl:'lib/cmaps/', cMapPacked:true}).promise;
       pages = pdf.numPages;
       prev.style.display = next.style.display = pages > 1 ? '' : 'none';
       await showPage(1);
@@ -5518,7 +5709,13 @@ function openReview(a, pos, total){
         const dt = new Date(date + 'T00:00:00');
         if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(dt.getTime()) || toDateStr(dt) !== date){ err.textContent = '取引年月日を「2026-08-31」の形式で入力してください。'; inDate.focus(); return; }
         if(!vendor){ err.textContent = '取引先を入力してください。'; inVendor.focus(); return; }
-        if(!amount || !(parseInt(amount, 10) > 0)){ err.textContent = '金額を数字で入力してください。'; inAmount.focus(); return; }
+        if(!amount || !(parseInt(amount, 10) > 0)){
+          if(isBankType()){
+            if(!window.confirm('金額が空欄です。\n\n銀行の入出金明細は、取引が複数並ぶ書類のため、金額なしで登録できます。\nただし、ダッシュボードで「金額」では検索できません(日付・取引先では検索できます)。\n\nこのまま登録しますか。')){ inAmount.focus(); return; }
+          } else {
+            err.textContent = (selType.value.indexOf('カード') >= 0) ? 'カード明細は、「ご請求金額」(引落額)を入力してください。' : '金額を数字で入力してください。'; inAmount.focus(); return;
+          }
+        }
         const inv = inInvoice.value.trim();
         let cleanTx = [];
         if(isBankType() && recTx.checked){
@@ -6371,20 +6568,19 @@ async function fetchDriveFilesAndCompare(){
   if(SAVE_ENABLED_FOR_TESTING){ document.querySelectorAll('.demo-only-note, #phoneGuide').forEach(e => e.remove()); return; }
   const r = document.getElementById('result'); if(!r || document.getElementById('demoScopeNote')) return;
   const d = document.createElement('div'); d.id = 'demoScopeNote';
-  d.style.cssText = 'border:1px solid #93C5FD;background:#EFF6FF;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.8;color:#1E3A8A;text-align:left;';
-  d.innerHTML = '<b>🧪 体験版でできること</b><br>書類を読み取って、<b>日付・金額・取引先を確認し、台帳に記録する</b>ところまでです。<b>撮影した画像・ファイルそのものは保存されません</b>(フォルダへの書き出しは、正式版の機能です)。';
+  d.style.cssText = 'border:1px solid #93C5FD;background:#EFF6FF;border-radius:8px;padding:6px 10px;margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#1E3A8A;text-align:left;';
+  d.innerHTML = '<b>🧪 体験版:</b>読み取り → 内容の確認 → 台帳に記録 まで体験できます(画像・ファイルそのものは保存されません)。';
   r.insertBefore(d, r.firstChild);
 })();
 function showSingleNext(){
   const old = document.getElementById('singleNext'); if(old) old.remove();
   const box = document.createElement('div'); box.id = 'singleNext';
   box.style.cssText = 'border:2px solid #10B981;background:#ECFDF5;border-radius:10px;padding:14px 16px;margin-top:12px;text-align:left;';
-  box.innerHTML = '<div style="font-weight:700;font-size:15px;margin-bottom:4px;">✅ 台帳に記録しました。次は、どうしますか?</div>' +
-    '<div style="font-size:13px;margin-bottom:10px;line-height:1.7;">① 記録した書類を、<b>日付・金額・取引先で検索</b>して確認する(電帳ダッシュボード)<br>② もう1枚、続けて撮影・追加する<br>③ 台帳の一覧を見る(CSVでダウンロードもできます)</div>';
+  box.innerHTML = '<div style="font-weight:700;font-size:15px;margin-bottom:4px;">✅ 台帳に記録しました。</div>' +
+    '<div style="font-size:13px;margin-bottom:10px;line-height:1.7;">次は、記録した書類を、<b>日付・金額・取引先で探せるか</b>確かめましょう。</div>';
   const mk = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dz-btn' + (cls ? ' ' + cls : ''); b.style.cssText = 'margin:0 8px 8px 0;'; b.textContent = txt; b.addEventListener('click', fn); box.appendChild(b); return b; };
-  mk('📊 ① 電帳ダッシュボードで検索する', '', () => { const d = document.getElementById('btnDashboard'); if(d) d.click(); });
-  mk('📷 ② もう1枚、追加する', 'ghost', () => { box.remove(); try{ btnReset.click(); }catch(e){} try{ document.getElementById('dropzone').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} });
-  mk('📒 ③ 台帳を見る', 'ghost', () => { try{ const pn = document.getElementById('btnExportCSV').closest('.panel'); if(pn && pn.dataset.panel) location.hash = '#' + pn.dataset.panel; }catch(e){} });
+  mk('📊 探してみる(電帳ダッシュボード)', '', () => { const d = document.getElementById('btnDashboard'); if(d) d.click(); });
+  mk('📁 もう1枚、追加する', 'ghost', () => { box.remove(); try{ btnReset.click(); }catch(e){} try{ document.getElementById('dropzone').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} });
   if(isMobileDevice()){
     const sh = document.getElementById('btnShare');
     if(sh && sh.style.display !== 'none') mk('📤 撮影した写真を、パソコンへ送る', 'ghost', () => sh.click());
@@ -6393,7 +6589,7 @@ function showSingleNext(){
     box.appendChild(pc);
   }
   const note = document.createElement('div'); note.style.cssText = 'font-size:12px;color:#065F46;line-height:1.7;';
-  note.textContent = 'デモ版では、撮影した画像・ファイルそのものは保存されません。体験できるのは、「読み取り → 内容の確認 → 台帳への記録」までです(台帳の記録は、このブラウザに24時間だけ残ります)。';
+  note.textContent = '台帳の記録は、このブラウザに24時間だけ残ります。';
   box.appendChild(note);
   const acts = document.querySelector('#result .actions'); (acts || document.getElementById('result')).insertAdjacentElement('afterend', box);
   try{ box.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
@@ -6543,6 +6739,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   const qs = document.getElementById('quickStart'); if(!qs) return;
   qs.style.display = '';
   const lead = document.querySelector('header .lead'); if(lead) lead.insertAdjacentElement('afterend', qs); // 最初の画面(キャッチコピーの直下)に出す
+  try{ const hd = document.querySelector('header'); const its = [...hd.querySelectorAll(':scope > .law-box, :scope > #schedBox')];
+    if(its.length){ const det = document.createElement('details'); det.className = 'dz-more'; det.style.marginTop = '18px'; const sm = document.createElement('summary'); sm.textContent = '制度のこと・今月の取得予定(読まなくても、体験は進められます)'; det.appendChild(sm); its[0].parentNode.insertBefore(det, its[0]); its.forEach(x => det.appendChild(x)); } }catch(e){}
   try{   // 台帳に記録が残っていれば「前回の続き」を案内する(カメラ起動やブラウザ再起動で最初の画面に戻っても迷わないように)
     const nLed = getLedger().filter(r => !r.isIndex).length;
     if(nLed > 0){
@@ -6837,7 +7035,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         const row=document.createElement('label');
         row.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #EEF2F0;cursor:pointer;';
         row.innerHTML='<input type="checkbox" '+(it.on?'checked':'')+' style="margin-top:5px;"><div style="flex:1;min-width:0;word-break:break-all;">'+(it.flag?'<span style="color:#B45309;font-weight:700;">⚠ '+esc(it.flag)+'</span><br>':'')+it.show.filter(f=>f[1]).map(f=>'<span style="color:#64748B;">'+esc(f[0])+':</span> '+esc(f[1])).join(' ／ ')+'</div>';
-        row.querySelector('input').addEventListener('change',e=>{ it.on=e.target.checked; upd(); });
+        row.querySelector('input').addEventListener('change',e=>{ if(e.target.checked && it.flag && !window.confirm('【確認】この項目には「'+it.flag+'」が含まれている可能性があります。\n\nファイルに含めると、その文字が、サポートに送るファイルに入ります。含めてよいですか。\n(このアプリは、ファイルを自動では送信しません。送るかどうかは、あなたが決めます。)')){ e.target.checked=false; return; } it.on=e.target.checked; upd(); });
         list.appendChild(row);
       });
       function upd(){ const n=items.filter(x=>x.on).length; cnt.textContent='含める:'+n+' / '+items.length+' 件'; go.disabled=!(ok.checked && n>0); }
