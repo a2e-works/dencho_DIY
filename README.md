@@ -19,3 +19,7 @@
 ## 同梱しているソフトウェア
 
 文字認識(Tesseract.js)とPDF表示(PDF.js)などのオープンソースを、そのまま同梱しています。ライセンスは `THIRD_PARTY_NOTICES.txt` と `lib/tess/licenses/` をご覧ください。
+
+## オフライン版(通信なしで使いたい方)
+
+[Releases](https://github.com/a2e-works/dencho_DIY/releases) から、オフライン版のzipをダウンロードし、解凍して `index.html` を開いてください(インターネットにつながない状態でも動きます)。

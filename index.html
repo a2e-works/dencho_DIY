@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ac</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ad</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1119,6 +1119,10 @@
     <div class="section-title"><span class="no">03</span> 証憑を読み込む</div>
     <div class="ledger-card">
 
+      <div id="offlineGuide" style="display:none;margin:0 0 12px;padding:10px 14px;border:1px solid #BAE6D2;background:#F0FDF7;border-radius:10px;font-size:13px;line-height:1.75;">
+        🔒 <b>自分の書類で試すとき:</b>書類の解析は、お使いのブラウザの中だけで行い、外部へ送信しません。インターネットにつなげない環境で使いたい方や、通信なしで使いたい方は、<b>オフライン版(zip)</b>をダウンロードしてご利用ください(解凍して、中の index.html を開きます)。
+        <div style="margin-top:6px;"><a class="ghost" style="display:inline-block;padding:5px 12px;border:1px solid #00875A;border-radius:6px;color:#00875A;text-decoration:none;font-weight:700;" href="https://github.com/a2e-works/dencho_DIY/releases" target="_blank" rel="noopener">⬇ オフライン版(zip)をダウンロード(GitHub)</a></div>
+      </div>
       <div class="dropzone" id="dropzone">
         <div class="icon">📎</div>
         <div class="main">画像またはPDFをドラッグ&ドロップ</div>
@@ -3759,8 +3763,19 @@ async function renderThumbnail(file){
   }
 }
 
+/* GitHub Pages(インターネット上)で開いたときだけ、自分の書類を読み込む前に、オフライン版の案内を出す */
+function showOfflineGuide(force){
+  const el = document.getElementById('offlineGuide');
+  if(el && (force || /^https?:$/.test(location.protocol))) el.style.display = 'block';
+}
+showOfflineGuide(false);
 async function handleFile(file, opts){
   const noCount = !!(opts && opts.noCount);   // カメラ撮影は、体験の回数に数えない
+  if(/^https?:$/.test(location.protocol) && !(opts && opts.sample)){
+    let seen = ''; try{ seen = sessionStorage.getItem('denshou_offline_guide') || ''; }catch(e){}
+    if(!seen){ try{ sessionStorage.setItem('denshou_offline_guide', '1'); }catch(e){}
+      notify('info', 'このページはインターネット上にありますが、書類の解析は、ブラウザの中だけで行い、外部へは送信されません。通信なしで使いたいときは、ページ上部の案内から、オフライン版(zip)をダウンロードしてください。'); }
+  }
   if(!TESTING_MODE && getUsedCount() >= MAX_FREE) return;
   currentFile = file;
   currentExt = (file.name.split('.').pop() || 'txt').toLowerCase();
