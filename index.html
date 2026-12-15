@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-y</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ab</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2422,7 +2422,7 @@ window.__initReport = function(){
     box.querySelector('#rpClose').onclick = () => ov.remove();
     box.querySelector('#rpCopy').onclick = async () => {
       const bl = (document.querySelector('.ver, #buildLabel') || {}).textContent || '';
-      const m = (document.documentElement.innerHTML.match(/build\s20\d{6}-[a-z]/) || [''])[0];
+      const m = (document.documentElement.innerHTML.match(/build\s20\d{6}-[a-z]+/) || [''])[0];
       const txt = ['【電帳DIY 書式の報告】', '書類の種類: ' + docType, '読めなかった項目: ' + (empty.length ? empty.join('・') : '(なし/手で直した)'), 'バージョン: ' + m, '--- 読み取った文字(数字は#に置換・個人情報らしい行は除外) ---']
         .concat(items.filter(x => x.on).map(x => x.t)).join('\n');
       try{ await navigator.clipboard.writeText(txt); }
@@ -2437,22 +2437,18 @@ setTimeout(()=>{ try{
 /* ---------- 対応書式の一覧(確認済み/想定)と、確認ボタン ---------- */
 (function(){
   // カードの表示は「ブランド(大項目)」ごとに、カード名をまとめる
-  const BRAND_RULES = [
-    ['JCB', /(JCB|ジェーシービー|リクルート|セブン|ファミマ|ファミリーマート)/i],
-    ['VISA / Mastercard系', /(VISA|ビザ|Master)/i],
-    ['三井住友カード', /(三井住友|OLIVE|オリーブ|SMBC)/i],
-    ['楽天カード', /楽天/],
-    ['PayPayカード', /(PayPay|Yahoo)/i],
-    ['セゾン・UC', /(セゾン|UC)/],
-    ['TS CUBIC(トヨタ)', /(TS\s?CUBIC|トヨタ)/i],
-    ['イオン', /イオン/],
-    ['MUFG・dカード・au PAY ほか', /(MUFG|dカード|au\s?PAY|エポス|ビュー|ライフ|Amazon)/i],
+  const BRAND_RULES = [   // 国際ブランドごと(カードによってブランドが違うことがあります)
+    ['JCB', /(JCB|ジェーシービー|楽天\s?(pink|ピンク|GOLD|ゴールド|プレミアム)|PayPay|TS\s?CUBIC|ファミマ|ファミリーマート|セブン|リクルート|イオン|メルカード|ENEOS|エネオス)/i],
+    ['Mastercard', /(Master|amazon|au\s?pay|SAISON|セゾン|アプラス|T-?CARD|LIFE|ライフ|P-?one|ポケット)/i],
+    ['VISA', /(VISA|ビザ|Metro|メトロ|dカード|ビックカメラ|エポス|LINE|楽天|SMBC|三井住友|OLIVE|オリーブ|JMB|ローソン|Ponta|apollo|idemitsu|出光|コスモ|Vポイント)/i],
   ];
-  const brandOf = n => { const r = BRAND_RULES.find(x => x[1].test(n)); return r ? r[0] : 'その他'; };
+  const BRAND_ORDER = ['JCB', 'Mastercard', 'VISA', 'その他・ブランド不明'];
+  const brandOf = n => { const r = BRAND_RULES.find(x => x[1].test(String(n).normalize('NFKC'))); return r ? r[0] : 'その他・ブランド不明'; };
   const groupCards = names => {
     const g = new Map();
+    names = [...new Set(names.map(n => /^(yahoo|YJ|ヤフー)/i.test(String(n).normalize('NFKC').trim()) ? 'PayPayカード' : n))];   // Yahoo!系は、PayPayカードに統合
     names.forEach(n => { const b = brandOf(n); if(!g.has(b)) g.set(b, []); g.get(b).push(n); });
-    return [...g.entries()].map(([b, ns]) => (ns.length === 1 && ns[0] === b) ? '<b>' + b + '</b>' : '<b>' + b + '</b>: ' + ns.map(x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join(' / ')).join('<br>');
+    return [...g.entries()].sort((x, y) => BRAND_ORDER.indexOf(x[0]) - BRAND_ORDER.indexOf(y[0])).map(([b, ns]) => (ns.length === 1 && ns[0] === b) ? '<b>' + b + '</b>' : '<b>' + b + '</b>: ' + ns.map(x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join(' / ')).join('<br>');
   };
   const CARDS_OK = ['リクルートカード(JCB)', '楽天カード', 'PayPayカード(旧Yahoo!JAPANカード)', 'セゾンカード', '三井住友カード', 'TS CUBICカード'];
   const CONFIRMED = [
