@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261215-ai</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261216-ak</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1052,7 +1052,7 @@
         <button type="button" class="dz-btn ghost demo-off" id="btnSetDir" disabled>📂 フォルダを設定(正式版で利用可)</button>
       </div>
       <p class="savedir-note" id="savedirNote">
-        体験版では保存機能を無効化しています。フォルダの自動保存・ファイルの保存は正式版(リリース記念 ¥1,980／通常 ¥2,980)でご利用いただけます。
+        体験版では保存機能を無効化しています。フォルダの自動保存・ファイルの保存は正式版(リリース記念 ¥2,000／通常 ¥3,000)でご利用いただけます。
       </p>
     </div>
   </section>
@@ -1267,7 +1267,7 @@
           制度が変わったときの対応は、そのつどお知らせします。
         </p>
         <div class="price-badge">
-          <span class="unit" style="color:#B45309;font-weight:700;">リリース記念(期間限定)</span><span class="yen">¥1,980</span><span class="unit">通常 ¥2,980／買い切り(アップデートは都度980円)</span>
+          <span class="unit" style="color:#B45309;font-weight:700;">リリース記念(期間限定)</span><span class="yen">¥2,000</span><span class="unit">通常 ¥3,000／買い切り(今期の更新版は2027年1月末・2月末にお届け予定)</span>
         </div>
       </div>
 
@@ -1743,7 +1743,7 @@ a{color:#2D31A0;font-weight:500;}
   </div>
 
   <div class="cta" id="cta" style="display:none;">
-    <b>ここまでがお試しです。</b>正式版(リリース記念 ¥1,980／通常 ¥2,980 買い切り)では、
+    <b>ここまでがお試しです。</b>正式版(リリース記念 ¥2,000／通常 ¥3,000 買い切り)では、
     <ul>
       <li>過去のフォルダを丸ごと整理し、ファイル名から検索できる状態にできます</li>
       <li>整理した書類が、<b>新しい名前で実際のフォルダに自動保存</b>され、このダッシュボードも自動更新されます<br><span style="color:#B45309;font-size:12.5px;">※デモ版では、ファイルの保存・書き出しはできません(画面上のプレビューのみ)。</span></li>
@@ -2720,7 +2720,10 @@ function getCardRegistry(){
 }
 function setCardRegistry(reg){
   localStorage.setItem('denshou_demo_card_registry', JSON.stringify(reg));
+  learnChanged();
 }
+// 学習内容(取引先・書類ルール・カード登録・金額の位置)が変わったとき。正式版は、保存先フォルダにも自動で保存する
+function learnChanged(){ try{ if(typeof window.__learnChanged === 'function') window.__learnChanged(); }catch(e){} }
 
 // 明細形式(複数取引をまとめる)として扱う書類種類
 // 引落日を取引年月日にするのは「カード会社が発行する利用明細」だけ。事業者の明細書・請求書は、その書類の日付を使う
@@ -3205,6 +3208,7 @@ function getLearnMap(){
 }
 function setLearnMap(map){
   try{ localStorage.setItem('denshou_demo_vendor_learn', JSON.stringify(map)); }catch(e){ console.warn('保存できませんでした', e); }
+  learnChanged();
 }
 function findLearnedEntry(rawText){
   const map = getLearnMap();
@@ -3237,6 +3241,7 @@ function learnStmtAnchor(){
     if(list.includes(anchor)) return;
     list.unshift(anchor);
     try{ localStorage.setItem('denshou_demo_stmt_anchor', JSON.stringify(list.slice(0, 20))); }catch(e){ console.warn('保存できませんでした', e); }
+    learnChanged();
   }catch(e){}
 }
 function learnFromSave(){
@@ -5329,7 +5334,7 @@ function nameAlreadySearchable(name, parsed){
 // =====================================================================
 const DOC_RULES_KEY = 'denshou_demo_doc_rules';
 function getDocRules(){ try{ const a = JSON.parse(localStorage.getItem(DOC_RULES_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-function setDocRules(a){ try{ localStorage.setItem(DOC_RULES_KEY, JSON.stringify(a)); }catch(e){} }
+function setDocRules(a){ try{ localStorage.setItem(DOC_RULES_KEY, JSON.stringify(a)); }catch(e){} learnChanged(); }
 // 空白を詰める(ただし数字と数字の間の空白は残す:「2026/09/13 17:01」が「1317」にならないように)
 const compactKeep = s => s.replace(/\s+/g, ' ').replace(/(?<!\d) | (?!\d)/g, '');
 const compactText = t => compactKeep(normText(t));
@@ -6709,7 +6714,7 @@ function showBulkCta(){
   box.className = 'cta-box';
   const tot = window.__bulkTotal, shown = (typeof getUsedCount === 'function') ? Math.min(MAX_FREE, tot || 0) : 0;
   const mine = (tot && tot > MAX_FREE) ? `<b>あなたのフォルダは${tot}件ありました。</b>体験版で処理したのは${MAX_FREE}件です。正式版なら、残りの${tot - MAX_FREE}件も含めて一括で処理できます(目安 約${Math.max(1, Math.round(tot * 3 / 60))}分)。<br>` : '';
-  box.innerHTML = mine + '<b>🔒 ここまでがデモ版です。</b>実際の書き出しは行っていません。正式版(リリース記念 ¥1,980／通常 ¥2,980 買い切り)では、' +
+  box.innerHTML = mine + '<b>🔒 ここまでがデモ版です。</b>実際の書き出しは行っていません。正式版(リリース記念 ¥2,000／通常 ¥3,000 買い切り)では、' +
     '整理した結果をそのままフォルダに書き出し、検索できる「電帳ダッシュボード」をフォルダの先頭に自動作成・更新します。' +
     '整理した書類は新しい名前で実際のフォルダに保存され、ダッシュボードも自動で更新されます(デモ版では保存できません)。';
   $id('bulkSummary').insertAdjacentElement('afterend', box);
@@ -7129,7 +7134,7 @@ btnSave.addEventListener('click', async ()=>{
     const msg = document.createElement('div'); msg.style.cssText = 'flex:1 1 360px;min-width:0;';
     msg.innerHTML = '<div style="font-size:17px;font-weight:800;color:#065F46;margin-bottom:4px;">🔓 正式版なら、整理した結果が、そのままフォルダに残ります</div>' +
       '<div style="font-size:13.5px;line-height:1.8;color:#134E4A;">✔ 年月フォルダへ書き出し(件数の制限なし)　✔ 検索できる「電帳ダッシュボード」を自動作成・更新　✔ 台帳・作業ログ・Excel出力</div>' +
-      '<div style="font-size:13px;margin-top:4px;color:#065F46;"><b>リリース記念 ¥1,980</b>(通常 ¥2,980)・買い切り・ダウンロード版</div>';
+      '<div style="font-size:13px;margin-top:4px;color:#065F46;"><b>リリース記念 ¥2,000</b>(通常 ¥3,000)・買い切り・ダウンロード版</div>';
     box.appendChild(msg);
     const act = document.createElement('div'); act.style.cssText = 'flex:0 0 auto;';
     if (BUY_URL) {
@@ -7408,7 +7413,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const upd=()=>{ try{ cv.textContent=Object.keys(getLearnMap()).length; cr.textContent=getDocRules().length; }catch(e){} };
     btn.addEventListener('click', ()=>{
       if(!confirm('学習した取引先の表記と書類ルールをすべて消去します。よろしいですか?\n(台帳・保存済みファイルは消えません)')) return;
-      try{ localStorage.removeItem('denshou_demo_vendor_learn'); localStorage.removeItem('denshou_demo_doc_rules'); }catch(e){}
+      try{ localStorage.removeItem('denshou_demo_vendor_learn'); localStorage.removeItem('denshou_demo_doc_rules'); localStorage.setItem('denshou_demo_learn_cleared', new Date().toISOString()); }catch(e){}
+      learnChanged();
       try{ renderLearnList(); }catch(e){} try{ renderDocRules(); }catch(e){}
       upd();
     });
@@ -7419,12 +7425,43 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       if(SAVE_ENABLED) box.style.display='';
       eb.addEventListener('click', ()=>openLearnExport());
     }
+    // ---- 確認したファイルを、保存先フォルダの「対応依頼用」に保存し、送り方を案内する(電帳DIYからは送信しない) ----
+    async function saveRequestFile(name, text){
+      let where='';
+      try{
+        if(savedDirHandle){
+          let pm=await savedDirHandle.queryPermission({mode:'readwrite'}); if(pm!=='granted') pm=await savedDirHandle.requestPermission({mode:'readwrite'});
+          if(pm==='granted'){
+            const dir=await getNestedDir(savedDirHandle, ['対応依頼用']); const fn=await uniqueFileName(dir, name);
+            const fh=await dir.getFileHandle(fn, {create:true});
+            const w=await fh.createWritable_disabled_in_demo(); await w.write(''); await w.close();
+            where='保存先フォルダの「対応依頼用」フォルダに、「'+fn+'」を保存しました。';
+          }
+        }
+      }catch(e){ console.warn(e); where=''; }
+      if(!where){ downloadText(name, text, 'application/json'); where='ダウンロードフォルダに、「'+name+'」を保存しました。'; }
+      const ov=document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML='<div style="background:#fff;color:#0F172A;border-radius:14px;max-width:560px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.8;">'
+        +'<b style="font-size:16px;">📎 対応依頼用ファイルを保存しました</b>'
+        +'<p style="margin:10px 0;" id="rqWhere"></p>'
+        +'<p style="margin:10px 0;">このファイルを、次のどちらかに<b>ご自身で添付して</b>お送りください。電帳DIYからは、何も送信しません。</p>'
+        +'<ul style="margin:0 0 10px 1.2em;padding:0;"><li>メール:<b>a2eworks.info@gmail.com</b>(件名に「電帳DIY 対応依頼」)</li><li>ココナラでご購入の方:トークルームのメッセージに添付</li></ul>'
+        +'<p style="margin:10px 0;font-size:12.5px;color:#475569;">いただいた内容は、書式への対応(辞書の追加)だけに使います。対応に使えた場合は、次回の更新版の割引ワードをお送りします(使えなかった場合は、ご容赦ください)。</p>'
+        +'<div style="text-align:right;"><button type="button" id="rqOk" style="padding:8px 20px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">閉じる</button></div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#rqWhere').textContent=where;
+      ov.querySelector('#rqOk').onclick=()=>ov.remove();
+    }
     // ---- 書き出し前の確認画面:1件ずつ中身を見て、含めない項目を外せる。表示内容=ファイルの中身 ----
     function openLearnExport(){
       const vm=getLearnMap(), dr=getDocRules();
       const items=[];
       Object.keys(vm).forEach(k=>items.push({t:'v', k, d:vm[k], show:[['取引先',vm[k].vendor],['書類種類',vm[k].docType],['照合文字',k]]}));
       dr.forEach(r=>items.push({t:'r', k:r.id, d:r, show:[['取引先',r.vendor],['書類種類',r.docType],['照合文字',r.key||''],['ファイル名の型',r.fnKey||'']]}));
+      // 登録したカード(カード名・締め日・支払日だけ。カード番号は、もともと保存していない)
+      { const reg=getCardRegistry(); Object.keys(reg).forEach(name=>{ const c=reg[name]||{}; const d={closingDay:c.closingDay??'', paymentDay:c.paymentDay??'', monthOffset:c.monthOffset??''};
+        items.push({t:'c', k:name, d, show:[['カード名',name],['締め日',d.closingDay===''?'':(d.closingDay===31||d.closingDay==='末'?'末日':d.closingDay+'日')],['支払日',d.paymentDay===''?'':d.paymentDay+'日']]}); }); }
       if(!items.length){ alert('書き出せる学習内容がありません。'); return; }
       const own=[]; try{ const st=JSON.parse(localStorage.getItem('denshou_demo_settings')||'{}'); if(st.editor) own.push(st.editor); }catch(e){}
       const kn=document.getElementById('kiteiName'); if(kn && kn.value) own.push(kn.value);
@@ -7461,11 +7498,13 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       box.querySelector('#lxNone').onclick=()=>{ items.forEach(x=>x.on=false); list.querySelectorAll('input').forEach(c=>c.checked=false); upd(); };
       box.querySelector('#lxCancel').onclick=()=>ov.remove();
       go.onclick=()=>{
-        const vo={}, ro=[];
-        items.filter(x=>x.on).forEach(x=>{ if(x.t==='v') vo[x.k]=x.d; else { const r=Object.assign({},x.d); delete r.id; delete r.createdAt; delete r.lastUsed; ro.push(r); } });
+        const vo={}, ro=[], co={};
+        items.filter(x=>x.on).forEach(x=>{ if(x.t==='v') vo[x.k]=x.d; else if(x.t==='c') co[x.k]=x.d; else { const r=Object.assign({},x.d); delete r.id; delete r.createdAt; delete r.lastUsed; ro.push(r); } });
         const d=new Date(), ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-        downloadText('電帳DIY_学習データ_'+ymd+'.json', JSON.stringify({format:'denchodiy-learn-1', exportedAt:d.toISOString(), vendor_learn:vo, doc_rules:ro},null,2), 'application/json');
+        const name='電帳DIY_学習データ_'+ymd+'.json';
+        const text=JSON.stringify({format:'denchodiy-learn-2', exportedAt:d.toISOString(), vendor_learn:vo, doc_rules:ro, cards:co},null,2);
         ov.remove();
+        saveRequestFile(name, text);
       };
       upd();
     }
@@ -7584,6 +7623,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
    ===================================================================== */
 (function(){
   const MASTER_NAME = '電帳ダッシュボード.html';
+  const REQUEST_DIR = '対応依頼用';
   const WL_KEY = 'denshou_demo_worklog';
   const $m = id => document.getElementById(id);
   const on = () => (typeof SAVE_ENABLED !== 'undefined') && SAVE_ENABLED;
@@ -7643,6 +7683,48 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   const origAudit = window.appendAudit;
   window.appendAudit = function(action, detail){ origAudit(action, detail); masterSoon(); };
 
+  /* ---------- 学習内容の自動保存(保存先フォルダ)----------
+     ブラウザの中の学習内容を、保存先フォルダの「電帳DIY_学習データ.json」にも保存する。
+     別のパソコン・ブラウザで同じフォルダを選ぶと、この端末に無い学習内容を戻す(この端末にある内容が優先)。
+     ダッシュボード(人に見せることがある)とは、別のファイルにしておく。 */
+  const LEARN_FILE = '電帳DIY_学習データ.json';
+  const LEARN_KEYS = ['vendor_learn', 'doc_rules', 'card_registry', 'card_recent', 'stmt_anchor'];
+  function learnBundle(){
+    const o = { format: 'denchodiy-learnbackup-1', savedAt: new Date().toISOString(), data: {} };
+    LEARN_KEYS.forEach(k => { try{ const v = localStorage.getItem('denshou_demo_' + k); if(v) o.data[k] = JSON.parse(v); }catch(e){} });
+    return o;
+  }
+  async function learnWrite(){
+    try{
+      const fh = await savedDirHandle.getFileHandle(LEARN_FILE, {create: true});
+      const w = await fh.createWritable_disabled_in_demo(); await w.write(''); await w.close();
+    }catch(e){ console.warn('学習データの保存', e); }
+  }
+  async function learnRestore(){
+    let o = null;
+    try{ const fh = await savedDirHandle.getFileHandle(LEARN_FILE); o = JSON.parse(await (await fh.getFile()).text()); }catch(e){ return 0; }
+    if(!o || o.format !== 'denchodiy-learnbackup-1' || !o.data) return 0;
+    let cleared = ''; try{ cleared = localStorage.getItem('denshou_demo_learn_cleared') || ''; }catch(e){}
+    let n = 0;
+    LEARN_KEYS.forEach(k => {
+      const src = o.data[k]; if(src == null) return;
+      if(cleared && String(o.savedAt || '') < cleared && (k === 'vendor_learn' || k === 'doc_rules')) return;   // この端末で消去した後の、古い学習は戻さない
+      let cur = null; try{ cur = JSON.parse(localStorage.getItem('denshou_demo_' + k) || 'null'); }catch(e){}
+      let out = null;
+      const empty = cur == null || (Array.isArray(cur) && !cur.length) || (!Array.isArray(cur) && typeof cur === 'object' && !Object.keys(cur).length);
+      if(empty) out = src;
+      else if(!Array.isArray(cur) && !Array.isArray(src) && typeof cur === 'object' && typeof src === 'object'){
+        const add = Object.keys(src).filter(x => !(x in cur)); if(add.length) out = Object.assign({}, src, cur);
+      } else if(Array.isArray(cur) && Array.isArray(src) && k === 'doc_rules'){
+        const ids = new Set(cur.map(r => r && r.id)); const add = src.filter(r => r && r.id && !ids.has(r.id)); if(add.length) out = cur.concat(add);
+      }
+      if(out != null){ try{ localStorage.setItem('denshou_demo_' + k, JSON.stringify(out)); n++; }catch(e){} }
+    });
+    if(n){ try{ refreshCardSelectOptions(); }catch(e){} try{ renderLearnList(); }catch(e){} try{ renderDocRules(); }catch(e){} }
+    return n;
+  }
+  window.__learnChanged = () => masterSoon();
+
   /* ---------- 同梱データ(マスター)の書き出し・読み出し ---------- */
   function masterBlockHtml(){
     const payload = { v: 1, app: 'denchodiy', savedAt: nowStr(), ledger: getLedger(), audit: getLedgerAudit(), worklog: getWorkLog() };
@@ -7684,6 +7766,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       const html = buildDashboardHtml();
       const fh = await savedDirHandle.getFileHandle(MASTER_NAME, {create: true});
       const w = await fh.createWritable_disabled_in_demo(); await w.write(new Blob([html], {type: 'text/html'})); await w.close();
+      await learnWrite();
       dirty = false; lastWritten = nowStr(); renderState(); topBar(); return true;
     }catch(e){ console.error(e); renderState('書き出し失敗'); return false; }
     finally{ writing = false; }
@@ -7701,6 +7784,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     if(!(await permOk(!!interactive))){ renderState('許可待ち'); bannerPending(); topBar(); return; }
     masterBusy = true; let info = null;
     try{
+      try{ const nl = await learnRestore(); if(nl) workLog('学習内容の引き継ぎ', '保存先フォルダの「' + LEARN_FILE + '」から、この端末に無かった学習内容を戻しました'); }catch(e){ console.warn(e); }
       const m = await masterRead();
       let local = getLedger();
       { const pv = local.filter(r => r && r.preview);
@@ -7748,8 +7832,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     }
     return out;
   }
-  const isOwnFile = p => /\.crswap$/i.test(p) || p === MASTER_NAME || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || p.startsWith((typeof BULK_REVIEW_FOLDER !== 'undefined' ? BULK_REVIEW_FOLDER : '要確認') + '/');
-  const ownOut = p => p === MASTER_NAME || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || /\.crswap$/i.test(p) || /\.tmp$/i.test(p);
+  const isOwnFile = p => /\.crswap$/i.test(p) || p === MASTER_NAME || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || p.startsWith((typeof BULK_REVIEW_FOLDER !== 'undefined' ? BULK_REVIEW_FOLDER : '要確認') + '/');
+  const ownOut = p => p === MASTER_NAME || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || /\.crswap$/i.test(p) || /\.tmp$/i.test(p);
   let lastCheck = null;
   const fmtSec = t => { const d = new Date(t); return formatDateTime(d) + ':' + String(d.getSeconds()).padStart(2, '0'); };
   async function integrityCheck(interactive){
