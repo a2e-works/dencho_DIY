@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-an</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-ao</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2008,9 +2008,9 @@ function render(){
       tde.appendChild(b);
     } else if (r.id) {
       // 台帳の記録は、メイン画面(電帳DIY)の台帳で直す(訂正の履歴が残り、正式版ではファイル名・年月フォルダも合わせて直す)
-      const b = document.createElement('button'); b.className = 'ghost editbtn'; b.textContent = '✏ 直す';
-      b.title = 'メイン画面(電帳DIY)の台帳で、この行を直します';
-      b.onclick = () => goMain({denshou: 'editEntry', id: r.id}, '?edit=' + encodeURIComponent(r.id) + '#p05', '台帳で、この行を直せる状態にしました。');
+      const b = document.createElement('button'); b.className = 'ghost editbtn'; b.textContent = '✏ 修正';
+      b.title = '電帳DIYの台帳で、この行を修正します';
+      b.onclick = () => goMain({denshou: 'editEntry', id: r.id}, '?edit=' + encodeURIComponent(r.id) + '#p05', '台帳で修正できます。');
       tde.appendChild(b);
     }
     tr.appendChild(tde);
@@ -4895,7 +4895,7 @@ async function updateLedgerEntry(id, newValues){
       if(!SAVE_ENABLED){
         updated.newFilename = newName; updated.folder = newFolder;
         changes.newFilename = { from: oldPath, to: (newFolder ? newFolder + '/' : '') + newName };
-        fileMsg = '(体験版のため、ファイルの保存・名前の付け直しはしません。正式版では、保存したファイルの名前と年月フォルダも合わせて直します)';
+        fileMsg = '(体験版では、ファイル名は変わりません)';
       } else {
         const res = await moveSavedFile(before, newFolder, newName);
         if(res.ok){
@@ -4917,8 +4917,8 @@ async function updateLedgerEntry(id, newValues){
   fresh[j] = updated;
   setLedger(fresh);
   renderLedgerTable();
-  if(!SAVE_ENABLED && !fileMsg) fileMsg = '(体験版のため、直した内容はこのブラウザの中だけに残り、約24時間で消えます)';
-  notify(fileMsg && /変えていません|残っています/.test(fileMsg) ? 'warn' : 'ok', '台帳を直しました(訂正の履歴に残しました)。' + fileMsg);
+  if(!SAVE_ENABLED && !fileMsg) fileMsg = '(体験版では、約24時間で消えます)';
+  notify(fileMsg && /変えていません|残っています/.test(fileMsg) ? 'warn' : 'ok', '修正しました(訂正の履歴に残しました)。' + fileMsg);
 }
 
 function deleteLedgerEntry(id){
@@ -5080,11 +5080,11 @@ function startLedgerRowEdit(tr, entry){
 pruneExpiredLedgerEntries();
 renderLedgerTable();
 
-// 電帳ダッシュボードの「✏ 直す」から:台帳(05)を開き、その行を編集できる状態にする
+// 電帳ダッシュボードの「✏ 修正」から:台帳(05)を開き、その行を編集できる状態にする
 function openLedgerEdit(id){
   if(!id) return;
   const entry = getLedger().find(r => r.id === id);
-  if(!entry){ notify('warn', '直そうとした記録が、この台帳に見つかりませんでした(別のパソコン・ブラウザで登録したか、削除された可能性があります)。'); return; }
+  if(!entry){ notify('warn', '修正する記録が見つかりませんでした(別のパソコン・ブラウザで登録したか、削除された可能性があります)。'); return; }
   try{ if(location.hash !== '#p05') location.hash = 'p05'; }catch(e){}
   window.__ledgerLimit = 0; renderLedgerTable();
   setTimeout(() => {
@@ -5096,8 +5096,8 @@ function openLedgerEdit(id){
     setTimeout(() => { tr.style.boxShadow = ''; }, 3000);
     const f = tr.querySelector('input'); if(f) try{ f.focus(); }catch(e){}
     notify('info', SAVE_ENABLED
-      ? '電帳ダッシュボードの「直す」から開きました。直して「✓保存」を押すと、台帳と訂正の履歴に残り、保存したファイルの名前と年月フォルダも合わせて直します。'
-      : '電帳ダッシュボードの「直す」から開きました。直して「✓保存」を押すと、台帳と訂正の履歴に残ります(デモ版のため、ファイルの名前の変更は行いません)。');
+      ? '枠で囲んだ行を修正して、「✓保存」を押してください。ファイル名と年月フォルダも合わせて直ります。'
+      : '枠で囲んだ行を修正して、「✓保存」を押してください(体験版では、ファイル名は変わりません)。');
   }, 300);
 }
 try{
