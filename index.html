@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261216-ak</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-an</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1581,8 +1581,8 @@
       <p class="learn-desc" style="margin:0 0 10px;">学習済み:取引先の表記 <b id="learnCountVendor">0</b> 件 / 書類ルール <b id="learnCountRule">0</b> 件</p>
       <button type="button" class="dz-btn ghost" id="learnClearBtn" style="padding:4px 14px;font-size:12.5px;">学習内容をすべて消去</button>
       <div id="learnExportBox" style="display:none;margin-top:12px;padding:10px 12px;border:1px solid var(--paper-line);border-radius:8px;background:#F8FAF9;">
-        <p class="small" style="margin:0 0 6px;"><b>読み取れない書式の、対応を依頼する(任意)</b><br>うまく読み取れない書式があるときは、学習した内容を、ファイル(JSON)として書き出し、サポートに送って対応を依頼できます。<b>自動では送信されません。</b>ご自身で、ココナラのメッセージにファイルを添付した場合のみ、届きます。対応できた書式は、次の更新に組み込みます(改善することをお約束するものではありません)。内容は、書式の追加にのみ使用します。無料更新の条件ではありません。</p>
-        <p class="small" style="margin:0 0 8px;">書き出し前に、中身を確認できます。台帳・金額・書類の画像・ファイルの保存先は、含まれません。</p>
+        <p class="small" style="margin:0 0 6px;"><b>読み取れない書式の、対応を依頼する(任意)</b><br>うまく読み取れない書式があるときは、学習した内容を、ファイル(JSON)として書き出し、サポートに送って対応を依頼できます。<b>自動では送信されません。</b>ご自身で、メールかココナラのメッセージにファイルを添付した場合のみ、届きます。対応できた書式は、次の更新に組み込みます(改善することをお約束するものではありません)。内容は、書式の追加にのみ使用します。無料更新の条件ではありません。</p>
+        <p class="small" style="margin:0 0 8px;">書き出し前に、中身を確認できます。台帳・金額・書類の画像・ファイルの保存先は、含まれません。<br><b style="color:#B45309;">⚠ 送る前に、個人名・住所・電話番号などが含まれていないか、中身を必ずご確認ください。</b>取引先名やカード名に、個人のお名前が入っていることがあります。いただいたファイルは、書式の対応にだけ使い、対応が済んだら削除します。</p>
         <button type="button" class="dz-btn ghost" id="learnExportBtn" style="padding:4px 14px;font-size:12.5px;">対応依頼用ファイルを書き出す</button>
       </div>
       <div style="display:none" aria-hidden="true">
@@ -4872,7 +4872,7 @@ async function moveSavedFile(before, newFolder, newName){
 async function updateLedgerEntry(id, newValues){
   const ledger = getLedger();
   const idx = ledger.findIndex(r => r.id === id);
-  if(idx === -1) return;
+  if(idx === -1){ renderLedgerTable(); notify('warn', 'この記録が見つかりませんでした(別の画面で消された可能性があります)。'); return; }
   const before = ledger[idx];
   const changes = {};
   LEDGER_EDIT_FIELDS.forEach(([key])=>{
@@ -4880,7 +4880,7 @@ async function updateLedgerEntry(id, newValues){
     const ov = (before[key] ?? '').trim();
     if(nv !== ov) changes[key] = { from: ov, to: nv };
   });
-  if(Object.keys(changes).length === 0) return; // 変更なしなら履歴に残さない
+  if(Object.keys(changes).length === 0){ renderLedgerTable(); notify('ok', '変更はありませんでした。'); return; } // 変更なしなら履歴に残さない(「保存中…」のまま止まらないよう、表を戻す)
   const updated = { ...before, ...newValues };
   // 引落日を取引年月日にしている記録(カード利用明細など)は、日付を直したら支払予定日も同じ日にそろえる
   if(changes.date && !changes.dueDate && before.dueDate && before.dueDate === before.date){
@@ -4895,6 +4895,7 @@ async function updateLedgerEntry(id, newValues){
       if(!SAVE_ENABLED){
         updated.newFilename = newName; updated.folder = newFolder;
         changes.newFilename = { from: oldPath, to: (newFolder ? newFolder + '/' : '') + newName };
+        fileMsg = '(体験版のため、ファイルの保存・名前の付け直しはしません。正式版では、保存したファイルの名前と年月フォルダも合わせて直します)';
       } else {
         const res = await moveSavedFile(before, newFolder, newName);
         if(res.ok){
@@ -4912,10 +4913,11 @@ async function updateLedgerEntry(id, newValues){
   history.push({ ts: formatDateTime(new Date()), action:'編集', changes, by: currentEditor() });
   updated.history = history;
   const fresh = getLedger(); const j = fresh.findIndex(r => r.id === id);
-  if(j === -1) return;
+  if(j === -1){ renderLedgerTable(); return; }
   fresh[j] = updated;
   setLedger(fresh);
   renderLedgerTable();
+  if(!SAVE_ENABLED && !fileMsg) fileMsg = '(体験版のため、直した内容はこのブラウザの中だけに残り、約24時間で消えます)';
   notify(fileMsg && /変えていません|残っています/.test(fileMsg) ? 'warn' : 'ok', '台帳を直しました(訂正の履歴に残しました)。' + fileMsg);
 }
 
@@ -7445,9 +7447,10 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       ov.innerHTML='<div style="background:#fff;color:#0F172A;border-radius:14px;max-width:560px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.8;">'
         +'<b style="font-size:16px;">📎 対応依頼用ファイルを保存しました</b>'
         +'<p style="margin:10px 0;" id="rqWhere"></p>'
+        +'<p style="margin:10px 0;padding:6px 10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;">⚠ <b>送る前に、もう一度中身をご確認ください。</b>ファイルを右クリックして「プログラムから開く」→「メモ帳」で開くと、書かれている文字をそのまま確かめられます。個人名などが残っていたら、送らずに、もう一度書き出し直してください。</p>'
         +'<p style="margin:10px 0;">このファイルを、次のどちらかに<b>ご自身で添付して</b>お送りください。電帳DIYからは、何も送信しません。</p>'
         +'<ul style="margin:0 0 10px 1.2em;padding:0;"><li>メール:<b>a2eworks.info@gmail.com</b>(件名に「電帳DIY 対応依頼」)</li><li>ココナラでご購入の方:トークルームのメッセージに添付</li></ul>'
-        +'<p style="margin:10px 0;font-size:12.5px;color:#475569;">いただいた内容は、書式への対応(辞書の追加)だけに使います。対応に使えた場合は、次回の更新版の割引ワードをお送りします(使えなかった場合は、ご容赦ください)。</p>'
+        +'<p style="margin:10px 0;font-size:12.5px;color:#475569;">いただいた内容は、書式への対応(辞書の追加)だけに使い、対応が済んだら削除します。対応に使えた場合は、次回の更新版の割引ワードをお送りします(使えなかった場合は、ご容赦ください)。</p>'
         +'<div style="text-align:right;"><button type="button" id="rqOk" style="padding:8px 20px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">閉じる</button></div></div>';
       document.body.appendChild(ov);
       ov.querySelector('#rqWhere').textContent=where;
@@ -7466,7 +7469,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       const own=[]; try{ const st=JSON.parse(localStorage.getItem('denshou_demo_settings')||'{}'); if(st.editor) own.push(st.editor); }catch(e){}
       const kn=document.getElementById('kiteiName'); if(kn && kn.value) own.push(kn.value);
       const owns=own.map(x=>x.normalize('NFKC').replace(/\s/g,'').toLowerCase()).filter(x=>x.length>=2);
-      const sus=txt=>{
+      const sus=(txt,soft)=>{
         const t=String(txt||''), n=t.normalize('NFKC').replace(/\s/g,'').toLowerCase();
         if(/[\w.+-]+@[\w-]+\.[\w.-]+/.test(t)) return 'メールアドレス';
         if(/0\d{1,4}[-ー]?\d{1,4}[-ー]?\d{3,4}/.test(t.normalize('NFKC'))) return '電話番号らしき数字';
@@ -7474,26 +7477,43 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         if(/(都|道|府|県).{1,6}(市|区|町|村)/.test(t)) return '住所らしき文字';
         if(/(様|殿|御中|さん)$/.test(t.trim()) || /[一-龥]{1,4}[\s　][一-龥ぁ-んァ-ヶ]{1,4}(様|殿)?/.test(t)) return '個人名らしき文字';
         if(owns.some(o=>o && n.includes(o))) return 'ご自身の氏名・屋号と同じ文字';
+        if(/名義|会員名|会員様|お客様|氏名|契約者|ご利用者|利用者名|お名前|受取人|振込人|依頼人/.test(t)) return '名義・会員名などの近くの文字';
+        const nk=t.normalize('NFKC');
+        if(soft) return '';
+        const corpK=/カブシキ|ユウゲン|ゴウドウ|カ\)|\(カ|ストア|ショップ|マート|センター|サービス|カード|ギンコウ|バンク|デンキ|ドラッグ|ホテル|カンパニー/;
+        if(/[ァ-ヶー]{2,}[\s　]+[ァ-ヶー]{2,}/.test(nk) && !corpK.test(nk)) return 'カタカナの個人名らしき文字';
+        const corpR=/\b(CO|LTD|INC|CORP|LLC|KK|JAPAN|STORE|SHOP|MART|CARD|BANK|PAY|SERVICE|SERVICES|CENTER|HOTEL|STATION|AMAZON|APPLE|GOOGLE)\b/i;
+        if(/(^|[^A-Za-z])[A-Z][A-Za-z]{2,14}\s+[A-Z][A-Za-z]{2,14}($|[^A-Za-z])/.test(nk) && !/[A-Za-z]{1,15}\s+[A-Za-z]{1,15}\s+[A-Za-z]/.test(nk) && !corpR.test(nk) && /^[A-Za-z\s.]+$/.test(nk.trim())) return 'ローマ字の個人名らしき文字';
         return '';
       };
-      items.forEach(it=>{ it.flag=''; it.show.forEach(f=>{ if(!it.flag) it.flag=sus(f[1]); }); it.on=!it.flag; });
+      // 強い疑い(外したまま出す)と、弱い疑い(含めたまま⚠で目立たせる)を、文字の出どころで分ける
+      //  ・カタカナ/ローマ字の「姓 名」:領収書などの取引先は店名のことが多い→弱い。銀行・カード明細の項目とカード名は名義のことがある→強い
+      const hidden=it=>it.t==='c' || /銀行取引明細|カード利用明細/.test(String((it.d&&it.d.docType)||''));
+      items.forEach(it=>{ it.flag=''; it.soft='';
+        it.show.forEach(f=>{ if(!it.flag) it.flag=sus(f[1], true); });
+        if(!it.flag){ it.show.forEach(f=>{ if(!it.flag){ const x=sus(f[1], false); if(x){ if(hidden(it)) it.flag=x+'(明細・カード名の名義かもしれません)'; else it.soft=x; } } }); }
+        it.on=!it.flag; });
       const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const ov=document.createElement('div');
       ov.style.cssText='position:fixed;inset:0;z-index:10100;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
       const box=document.createElement('div');
       box.style.cssText='background:#fff;color:#0F172A;border-radius:14px;width:min(920px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:13.5px;line-height:1.7;';
-      box.innerHTML='<div style="padding:18px 22px 8px;"><b style="font-size:16px;">対応依頼用ファイルの書き出し:内容の確認</b><p style="margin:6px 0 0;">下の一覧が、書き出されるファイルの内容のすべてです。<b>チェックを外した項目は、ファイルに含まれません</b>(アプリ内の学習内容は消えません)。個人名・住所・電話番号などが含まれる項目は、チェックを外してください。<span style="color:#B45309;">⚠が付いた項目は、個人情報の可能性があるため、初期状態で外してあります。</span>自動判定は完全ではないため、必ずご自身の目でご確認ください。</p><div style="margin-top:6px;"><button type="button" id="lxAll" class="dz-btn ghost" style="padding:3px 10px;font-size:12px;">すべて含める</button> <button type="button" id="lxNone" class="dz-btn ghost" style="padding:3px 10px;font-size:12px;">すべて外す</button> <span id="lxCnt" style="margin-left:8px;"></span></div></div><div id="lxList" style="overflow:auto;padding:4px 22px;flex:1;"></div><div style="padding:10px 22px 18px;border-top:1px solid #E2E8F0;"><label style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" id="lxOk" style="margin-top:5px;"><span>チェックした項目の内容を確認しました。この内容を、ファイルとして書き出し、書式の対応依頼として提供することに同意します(依頼は任意で、書き出したファイルは、ご自身でココナラのメッセージから送ります)。</span></label><div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="dz-btn ghost" id="lxCancel" style="padding:6px 16px;">やめる</button><button type="button" class="dz-btn" id="lxGo" style="padding:6px 16px;" disabled>書き出す</button></div></div>';
+      box.innerHTML='<div style="padding:18px 22px 8px;"><b style="font-size:16px;">対応依頼用ファイルの書き出し:内容の確認</b><p style="margin:6px 0 0;">下の一覧が、書き出されるファイルの内容のすべてです。<b>チェックを外した項目は、ファイルに含まれません</b>(アプリ内の学習内容は消えません)。個人名・住所・電話番号などが含まれる項目は、チェックを外してください。<span style="color:#B45309;">⚠が付いた項目は、個人情報の可能性があるため、初期状態で外してあります。</span>自動判定は完全ではないため、必ずご自身の目でご確認ください。</p><p style="margin:6px 0 0;padding:6px 10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;">⚠ <b>取引先名が、個人のお名前のこともあります</b>(個人の大家さん・個人の外注先など)。カタカナやローマ字の名前、カード名に入れたご家族の名前なども、見落とさないようご確認ください。書き出すファイルは暗号化されていない文字のファイルです。<br>黄色の⚠は、店名か人名か見分けられなかった項目です(含めたままにしてあります)。人名なら、チェックを外してください。いただいたファイルは、書式の対応にだけ使い、対応が済んだら削除します。</p><div style="margin-top:6px;"><button type="button" id="lxAll" class="dz-btn ghost" style="padding:3px 10px;font-size:12px;">すべて含める</button> <button type="button" id="lxNone" class="dz-btn ghost" style="padding:3px 10px;font-size:12px;">すべて外す</button> <span id="lxCnt" style="margin-left:8px;"></span></div></div><div id="lxList" style="overflow:auto;padding:4px 22px;flex:1;"></div><div style="padding:10px 22px 18px;border-top:1px solid #E2E8F0;"><div id="lxScrollNote" style="color:#B45309;font-size:12.5px;margin-bottom:4px;">↑ 一覧を最後までスクロールして、すべての項目を確認すると、下のチェックを入れられます。</div><label id="lxOkLbl" style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" id="lxOk" style="margin-top:5px;" disabled><span>チェックした項目に、<b>個人名・住所・電話番号・メールアドレスが含まれていないこと</b>を確認しました。この内容を、ファイルとして書き出し、書式の対応依頼として提供することに同意します(依頼は任意で、書き出したファイルは、ご自身でメールかココナラのメッセージに添付して送ります)。</span></label><div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="dz-btn ghost" id="lxCancel" style="padding:6px 16px;">やめる</button><button type="button" class="dz-btn" id="lxGo" style="padding:6px 16px;" disabled>書き出す</button></div></div>';
       ov.appendChild(box); document.body.appendChild(ov);
       const list=box.querySelector('#lxList'), cnt=box.querySelector('#lxCnt'), ok=box.querySelector('#lxOk'), go=box.querySelector('#lxGo');
       items.forEach((it,ix)=>{
         const row=document.createElement('label');
-        row.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #EEF2F0;cursor:pointer;';
-        row.innerHTML='<input type="checkbox" '+(it.on?'checked':'')+' style="margin-top:5px;"><div style="flex:1;min-width:0;word-break:break-all;">'+(it.flag?'<span style="color:#B45309;font-weight:700;">⚠ '+esc(it.flag)+'</span><br>':'')+it.show.filter(f=>f[1]).map(f=>'<span style="color:#64748B;">'+esc(f[0])+':</span> '+esc(f[1])).join(' ／ ')+'</div>';
+        row.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #EEF2F0;cursor:pointer;'+(it.soft?'background:#FFFBEB;':'');
+        row.innerHTML='<input type="checkbox" '+(it.on?'checked':'')+' style="margin-top:5px;"><div style="flex:1;min-width:0;word-break:break-all;">'+(it.flag?'<span style="color:#B45309;font-weight:700;">⚠ '+esc(it.flag)+'</span><br>':'')+(it.soft?'<span style="background:#FEF3C7;color:#92400E;font-weight:700;padding:0 4px;border-radius:4px;">⚠ '+esc(it.soft)+':店名ですか、人名ですか?人名なら外してください</span><br>':'')+it.show.filter(f=>f[1]).map(f=>'<span style="color:#64748B;">'+esc(f[0])+':</span> '+esc(f[1])).join(' ／ ')+'</div>';
         row.querySelector('input').addEventListener('change',e=>{ if(e.target.checked && it.flag && !window.confirm('【確認】この項目には「'+it.flag+'」が含まれている可能性があります。\n\nファイルに含めると、その文字が、サポートに送るファイルに入ります。含めてよいですか。\n(このアプリは、ファイルを自動では送信しません。送るかどうかは、あなたが決めます。)')){ e.target.checked=false; return; } it.on=e.target.checked; upd(); });
         list.appendChild(row);
       });
       function upd(){ const n=items.filter(x=>x.on).length; cnt.textContent='含める:'+n+' / '+items.length+' 件'; go.disabled=!(ok.checked && n>0); }
       ok.addEventListener('change',upd);
+      // 中身を見ないと同意できない:一覧を最後まで見たら、同意のチェックを入れられるようにする
+      const sNote=box.querySelector('#lxScrollNote');
+      const seen=()=>{ if(list.scrollTop+list.clientHeight>=list.scrollHeight-8){ ok.disabled=false; if(sNote) sNote.style.display='none'; list.removeEventListener('scroll',seen); } };
+      list.addEventListener('scroll',seen); setTimeout(seen,0);
       box.querySelector('#lxAll').onclick=()=>{ items.forEach(x=>x.on=true); list.querySelectorAll('input').forEach(c=>c.checked=true); upd(); };
       box.querySelector('#lxNone').onclick=()=>{ items.forEach(x=>x.on=false); list.querySelectorAll('input').forEach(c=>c.checked=false); upd(); };
       box.querySelector('#lxCancel').onclick=()=>ov.remove();
