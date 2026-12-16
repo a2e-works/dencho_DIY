@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-ao</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-ap</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1339,10 +1339,9 @@
           <button type="button" class="dz-btn ghost" id="btnDedupLedger">🧹 重複を整理する</button>
         </div>
         <details class="ledger-more">
-          <summary>その他の出力・履歴・設定</summary>
+          <summary>履歴・その他</summary>
           <div class="ledger-actions">
-            <button type="button" class="dz-btn ghost" id="btnExportNameMap">📝 名前の変更前後一覧CSV(元の名前→新しい名前)</button>
-            <button type="button" class="dz-btn ghost" id="btnShowAudit">🕵️ 削除履歴(監査ログ)を見る</button>
+            <button type="button" class="dz-btn ghost" id="btnShowAudit">📝 修正・削除の履歴</button>
             <button type="button" class="dz-btn ghost" id="btnAccLog" style="display:none">📊 精度ログCSV(テスト用)</button>
             <button type="button" class="dz-btn ghost" id="btnCheckGaps" style="display:none">📅 月の抜けをチェック</button>
             <label class="small" id="gapToggleWrap" style="display:none;align-self:center"><input type="checkbox" id="gapToggle"> 月の抜けチェックを使う</label>
@@ -1462,8 +1461,8 @@
         <tr><td>過去ファイルの一括整理</td><td class="center">振り分けのプレビューと台帳記録</td><td class="center ok-mark">年月フォルダへ書き出し(元のファイルは変更せず、コピーを作成)</td></tr>
         <tr><td>名前変更一覧(元の名前→新しい名前のCSV)</td><td class="center no-mark">─</td><td class="center ok-mark">○(書き出し時に自動作成)</td></tr>
         <tr><td>電帳ダッシュボード(日付・金額の範囲と取引先で検索、一覧CSV)</td><td class="center">プレビューのみ</td><td class="center ok-mark">出力先フォルダに自動作成・更新</td></tr>
-        <tr><td>税務調査用の一覧(期間指定CSV)、訂正・削除履歴CSV、事務処理規程のひな形</td><td class="center no-mark">─</td><td class="center ok-mark">○</td></tr>
-        <tr><td>台帳(記録・編集・削除履歴)</td><td class="center">約24時間で自動削除</td><td class="center ok-mark">ブラウザ内に継続保存(CSVで保管を推奨)</td></tr>
+        <tr><td>台帳CSV(期間を指定できる)、修正・削除の履歴CSV、事務処理規程のひな形</td><td class="center no-mark">─</td><td class="center ok-mark">○</td></tr>
+        <tr><td>台帳(記録・編集・削除履歴)</td><td class="center">しばらくすると自動で消える</td><td class="center ok-mark">ブラウザ内に継続保存(CSVで保管を推奨)</td></tr>
         <tr><td>スマホでの撮影・共有</td><td class="center ok-mark">○</td><td class="center ok-mark">○</td></tr>
       </table>
       <p class="small" style="margin-top:8px;color:#64748B">※ 税務調査への対応を保証するものではありません。対象は電子データで受け取った書類です。</p>
@@ -4917,7 +4916,7 @@ async function updateLedgerEntry(id, newValues){
   fresh[j] = updated;
   setLedger(fresh);
   renderLedgerTable();
-  if(!SAVE_ENABLED && !fileMsg) fileMsg = '(体験版では、約24時間で消えます)';
+  if(!SAVE_ENABLED && !fileMsg) fileMsg = '(体験版の記録は、しばらくすると消えます)';
   notify(fileMsg && /変えていません|残っています/.test(fileMsg) ? 'warn' : 'ok', '修正しました(訂正の履歴に残しました)。' + fileMsg);
 }
 
@@ -4928,7 +4927,8 @@ function deleteLedgerEntry(id){
   const entry = ledger[idx];
   appendAudit('削除', {
     newFilename: entry.newFilename, date: entry.date, vendor: entry.vendor,
-    amount: entry.amount, docType: entry.docType
+    amount: entry.amount, docType: entry.docType,
+    history: Array.isArray(entry.history) ? entry.history : []   // 消した記録の修正履歴も、削除の記録と一緒に残す
   });
   ledger.splice(idx, 1);
   if(!entry.isIndex){   // 明細本体を消すときは、その取引明細(索引)も一緒に消す(それぞれ監査ログに残す)
@@ -5112,8 +5112,8 @@ try{
 if(LEDGER_AUTO_EXPIRE_ENABLED){
   const warnEl = document.getElementById('ledgerWarningText');
   if(warnEl){
-    warnEl.innerHTML = `⚠ 体験版では、この記録は<b>約${LEDGER_EXPIRE_HOURS}時間後に自動的に削除されます</b>(保存機能自体が体験版では無効のため)。
-      継続して管理したい場合は、その都度CSVでダウンロードして保管するか、正式版をご利用ください。`;
+    warnEl.innerHTML = `⚠ 体験版では、この記録は<b>しばらくすると自動的に消えます</b>(体験版は保存ができないため)。
+      続けて管理したい場合は、正式版をご利用ください。`;
   }
 }
 
@@ -5123,18 +5123,13 @@ function nameMapCsv(list){
   const rows = list.map(r=>[r.processedAt, fd(r.srcFolder) || '(選んだフォルダ直下)', r.originalFilename, r.newFilename, fd(r.folder), r.date, r.vendor, r.amount, r.docType, r.editor || '']);
   return [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
 }
-document.getElementById('btnExportNameMap').addEventListener('click', ()=>{
-  const list = getLedger().filter(r => !r.isIndex);
-  if(!list.length){ alert('台帳に記録がありません。'); return; }
-  downloadText(`電帳DIY_名前の変更前後一覧_${toDateStr(new Date())}.csv`, '\uFEFF' + nameMapCsv(list), 'text/csv;charset=utf-8;');
-});
 document.getElementById('btnExportCSV').addEventListener('click', ()=>{
   // デモ版:実際の台帳は出力しません。出力されるCSVの形(見本)だけをお見せします。
-  const head = ['処理日時','元のファイル名','新しいファイル名','取引年月日','取引先','金額','書類種類','支払い方法','勘定科目','インボイス番号','支払予定日','会社名(正式)'];
+  const head = ['取引年月日','取引先','金額','書類種類','支払い方法','勘定科目','インボイス番号','会社名(正式)','支払予定日','締め日(参考)','新しいファイル名','保存先フォルダ','元のファイル名','元のフォルダ','処理日時','担当者'];
   const rows = [
-    ['2026-10-01 10:00','IMG_0001.jpg','2026-09-30_サンプル商店_1980円_レシート.jpg','2026-09-30','サンプル商店','1980','レシート','現金','消耗品費','','',''],
-    ['2026-10-01 10:01','scan_02.pdf','2026-10-13_サンプルカード_4436円_カード利用明細.pdf','2026-10-13','サンプルカード','4436','カード利用明細','カード支払に準拠','','','2026-10-13',''],
-    ['※ デモ版です。これは出力形式の見本で、実際の台帳は出力されません。正式版では、台帳の全件をCSVで出力できます。','','','','','','','','','','','']
+    ['2026-09-30','サンプル商店','1980','レシート','現金','消耗品費','','','','','2026-09-30_サンプル商店_1980円_レシート.jpg','2026-09/','IMG_0001.jpg','(選んだフォルダ直下)','2026-10-01 10:00',''],
+    ['2026-10-13','サンプルカード','4436','カード利用明細','カード支払に準拠','','','','2026-10-13','2026-09-15','2026-10-13_サンプルカード_4436円_カード利用明細.pdf','2026-10/','scan_02.pdf','(選んだフォルダ直下)','2026-10-01 10:01',''],
+    ['※ デモ版です。これは出力形式の見本で、実際の台帳は出力されません。正式版では、期間を指定して(または全件を)CSVで出力できます。','','','','','','','','','','','','','','','']
   ];
   const csv = '﻿' + [head, ...rows].map(row => row.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -5187,17 +5182,32 @@ document.getElementById('btnCheckGaps').addEventListener('click', ()=>{
   document.getElementById('reportList').scrollIntoView({behavior:'smooth', block:'center'});
 });
 
+// 修正・削除の履歴:台帳の各行の修正履歴と、削除の記録を、1つにまとめて新しい順に見せる(正式版はCSVでも保存できる)
+function historyRows(){
+  const out = [];
+  getLedger().forEach(r => (Array.isArray(r.history) ? r.history : []).forEach(hh => {
+    Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: '修正', file: r.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''}));
+  }));
+  getLedgerAudit().forEach(x => { const d = (x.detail && typeof x.detail === 'object') ? x.detail : {};
+    (Array.isArray(d.history) ? d.history : []).forEach(hh => Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: '修正', file: d.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''})));
+    out.push({ts: x.ts, action: x.action || '削除', file: d.newFilename || '', item: '', from: typeof x.detail === 'string' ? x.detail : ['取引先:' + (d.vendor || ''), '金額:' + (d.amount || '') + '円', '書類:' + (d.docType || '')].join(' / '), to: '', by: x.by || ''}); });
+  // 新しい順。同じ時刻なら、削除を修正より新しいものとして扱う(時刻は分までのため)
+  out.forEach((h, i) => h.seq = i);
+  out.sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || ((b.action !== '修正') - (a.action !== '修正')) || (a.seq - b.seq));
+  return out;
+}
 document.getElementById('btnShowAudit').addEventListener('click', ()=>{
   const panel = document.getElementById('auditLogPanel');
   if(panel.style.display !== 'none'){ panel.style.display = 'none'; return; }
-  const audit = getLedgerAudit();
-  if(!audit.length){
-    panel.textContent = '削除の記録はまだありません。';
-  } else {
-    panel.textContent = audit.slice().reverse().map(a=>
-      `[${a.ts}] ${a.action} — 取引先:${a.detail.vendor||''} / 金額:${a.detail.amount||''}円 / 書類:${a.detail.docType||''} / ファイル名:${a.detail.newFilename||''}`
-    ).join('\n');
-  }
+  const rows = historyRows();
+  panel.innerHTML = '';
+  const t = document.createElement('div'); t.style.cssText = 'white-space:pre-wrap;';
+  t.textContent = rows.length ? rows.map(h => h.action === '修正'
+      ? `[${h.ts}] 修正 — ${h.file} / ${h.item}:「${h.from}」→「${h.to}」`
+      : `[${h.ts}] ${h.action} — ${h.file} / ${h.from}`).join('\n')
+    : '修正・削除の記録はまだありません。';
+  panel.appendChild(t);
+  if(rows.length){ const n = document.createElement('div'); n.className = 'small'; n.style.marginTop = '6px'; n.textContent = '正式版では、この履歴をCSVで保存できます。'; panel.appendChild(n); }
   panel.style.display = 'block';
 });
 
@@ -6670,7 +6680,7 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
       const f = new File(['\uFEFF' + nameMapCsv(nameMapRows)], fn, {type:'text/csv'});
       const wn = await writeCopyPath(savedDirHandle, [], fn, f);
       notify('ok', `名前の変更前後の一覧を「${wn}」として、保存先フォルダに書き出しました(元の名前→新しい名前)。`);
-    }catch(e){ console.error(e); notify('warn', '名前の変更前後の一覧CSVの書き出しに失敗しました。台帳画面の「名前の変更前後一覧CSV」から保存できます。'); }
+    }catch(e){ console.error(e); notify('warn', '名前の変更前後の一覧CSVの書き出しに失敗しました。台帳の「CSVでダウンロード」にも、元の名前と新しい名前が入っています。'); }
   }
   reportMissingMonths(okDates, '今回の処理分');
   notify('info', '続けて、右上の「📊 電帳ダッシュボードを作成」で、検索できる一覧ページを作れます。');
@@ -7002,7 +7012,7 @@ function showSingleNext(){
     box.appendChild(pc);
   }
   const note = document.createElement('div'); note.style.cssText = 'font-size:12px;color:#065F46;line-height:1.7;';
-  note.textContent = '台帳の記録は、このブラウザに24時間だけ残ります。';
+  note.textContent = '体験版の台帳の記録は、しばらくすると消えます。';
   box.appendChild(note);
   const acts = document.querySelector('#result .actions'); (acts || document.getElementById('result')).insertAdjacentElement('afterend', box);
   try{ box.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
