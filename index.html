@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-ap</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-aq</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1068,15 +1068,15 @@
       <div class="rule-options" id="ruleOptions">
         <label class="rule-radio">
           <input type="radio" name="namingRule" value="date_vendor_amount" checked>
-          <span>取引年月日_取引先_取引金額 <em>(2026-08-20_アマゾンジャパン合同会社_3825円)</em></span>
+          <span>取引年月日_取引先_取引金額 <em>(20260820_アマゾンジャパン合同会社_3825円)</em></span>
         </label>
         <label class="rule-radio">
           <input type="radio" name="namingRule" value="vendor_date_amount">
-          <span>取引先_取引年月日_取引金額 <em>(アマゾンジャパン合同会社_2026-08-20_3825円)</em></span>
+          <span>取引先_取引年月日_取引金額 <em>(アマゾンジャパン合同会社_20260820_3825円)</em></span>
         </label>
         <label class="rule-radio">
           <input type="radio" name="namingRule" value="amount_date_vendor">
-          <span>取引金額_取引年月日_取引先 <em>(3825円_2026-08-20_アマゾンジャパン合同会社)</em></span>
+          <span>取引金額_取引年月日_取引先 <em>(3825円_20260820_アマゾンジャパン合同会社)</em></span>
         </label>
         <label class="rule-radio">
           <input type="radio" name="namingRule" value="custom">
@@ -2041,7 +2041,7 @@ $('btnReset').onclick = () => { ['q', 'fMonth', 'fAccount', 'fFrom', 'fTo', 'fMi
 $('btnCsv').onclick = () => {
   // デモ版:検索結果の一覧CSV出力は「見本」のみ。実データは出力しません。
   const head = ['取引年月日', '取引先', '取引金額', '書類種類', '支払い方法', 'ファイル名'];
-  const body = [['2026-09-30', 'サンプル商店', '1980', 'レシート', '現金', '2026-09-30_サンプル商店_1980円_レシート.jpg'],
+  const body = [['2026-09-30', 'サンプル商店', '1980', 'レシート', '現金', '20260930_サンプル商店_1980円_レシート.jpg'],
                 ['※ デモ版です。これは見本で、実際の検索結果は出力されません。正式版では、検索した結果をそのまま一覧CSVに出力できます。', '', '', '', '', '']];
   const csv = '﻿' + [head, ...body].map(row => row.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
@@ -2110,7 +2110,7 @@ function dashParse(text){
 }
 const clean = s => String(s || '').replace(/[\\\/:*?"<>|]/g, '').trim() || '未設定';
 function makeName(r, ext){
-  const d = clean(r.date), v = clean(r.vendor), a = clean(r.amount) + '円';
+  const d = clean(r.date).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1$2$3'), v = clean(r.vendor), a = clean(r.amount) + '円';   // ファイル名の日付は8桁
   if (Array.isArray(CONFIG.fields) && CONFIG.fields.length) {
     const m = {date: d, vendor: v, amount: a, docType: clean(r.docType), editor: CONFIG.editor ? clean(CONFIG.editor) : ''};
     return CONFIG.fields.map(k => m[k]).filter(x => x !== '' && x != null).join(CONFIG.sep == null ? '_' : CONFIG.sep) + '.' + ext;
@@ -4530,7 +4530,7 @@ const ruleOptions = document.getElementById('ruleOptions');
 
 /* ---------- ファイル名ルール(3つの型+自由設定) ---------- */
 const NAMING_FIELDS = [
-  {k:'date',    label:'取引年月日', sample:'2026-08-20'},
+  {k:'date',    label:'取引年月日', sample:'20260820'},
   {k:'vendor',  label:'取引先',     sample:'アマゾンジャパン合同会社'},
   {k:'amount',  label:'取引金額',   sample:'3825円'},
   {k:'docType', label:'書類の種類', sample:'レシート'},
@@ -4557,6 +4557,8 @@ function namingState(docType){
   }
   return {fields, sep};
 }
+// ファイル名の日付は、ハイフンなしの8桁(国税庁の一問一答の例「20210131_㈱霞商店_110000」と同じ形)。台帳の日付(2026-12-07)はそのまま
+function fnDate(d){ const t = String(d || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t.replace(/-/g, '') : t; }
 // s: 項目ごとに整形済みの文字列({date, vendor, amount(円付き), docType, editor})
 function composeName(st, s, ext){
   const parts = [];
@@ -4650,7 +4652,7 @@ function updatePreview(){
   // 明細モードでは、複式簿記上「未払金の決済」を表す引落日を取引年月日として扱う
   const dateSource = (isStatementDoc() && fWithdrawal.value) ? fWithdrawal.value : fDate.value;
   const sv = {
-    date: sanitize(dateSource),
+    date: fnDate(sanitize(dateSource)),
     vendor: sanitize(fVendor.value),
     amount: String(fAmount.value || '').replace(/[^0-9]/g, '') ? `${sanitize(fAmount.value)}円` : '',   // 金額が空欄のときは、金額の部分を省く
     docType: sanitize(fDocType.value),
@@ -4835,7 +4837,7 @@ function nameForEntry(r){
   const old = String(r.newFilename || r.originalFilename || '');
   const dot = old.lastIndexOf('.'); const ext = dot > 0 ? old.slice(dot + 1) : 'pdf';
   const amt = String(r.amount || '').replace(/[^0-9]/g, '');
-  const sv = { date: sanitize(r.date), vendor: sanitize(r.vendor), amount: amt ? `${amt}円` : '', docType: sanitize(r.docType), editor: sanitize(r.editor || currentEditor()) };
+  const sv = { date: fnDate(sanitize(r.date)), vendor: sanitize(r.vendor), amount: amt ? `${amt}円` : '', docType: sanitize(r.docType), editor: sanitize(r.editor || currentEditor()) };
   return composeName(namingState(r.docType), sv, ext);
 }
 function folderForEntry(before, r){
@@ -5127,8 +5129,8 @@ document.getElementById('btnExportCSV').addEventListener('click', ()=>{
   // デモ版:実際の台帳は出力しません。出力されるCSVの形(見本)だけをお見せします。
   const head = ['取引年月日','取引先','金額','書類種類','支払い方法','勘定科目','インボイス番号','会社名(正式)','支払予定日','締め日(参考)','新しいファイル名','保存先フォルダ','元のファイル名','元のフォルダ','処理日時','担当者'];
   const rows = [
-    ['2026-09-30','サンプル商店','1980','レシート','現金','消耗品費','','','','','2026-09-30_サンプル商店_1980円_レシート.jpg','2026-09/','IMG_0001.jpg','(選んだフォルダ直下)','2026-10-01 10:00',''],
-    ['2026-10-13','サンプルカード','4436','カード利用明細','カード支払に準拠','','','','2026-10-13','2026-09-15','2026-10-13_サンプルカード_4436円_カード利用明細.pdf','2026-10/','scan_02.pdf','(選んだフォルダ直下)','2026-10-01 10:01',''],
+    ['2026-09-30','サンプル商店','1980','レシート','現金','消耗品費','','','','','20260930_サンプル商店_1980円_レシート.jpg','2026-09/','IMG_0001.jpg','(選んだフォルダ直下)','2026-10-01 10:00',''],
+    ['2026-10-13','サンプルカード','4436','カード利用明細','カード支払に準拠','','','','2026-10-13','2026-09-15','20261013_サンプルカード_4436円_カード利用明細.pdf','2026-10/','scan_02.pdf','(選んだフォルダ直下)','2026-10-01 10:01',''],
     ['※ デモ版です。これは出力形式の見本で、実際の台帳は出力されません。正式版では、期間を指定して(または全件を)CSVで出力できます。','','','','','','','','','','','','','','','']
   ];
   const csv = '﻿' + [head, ...rows].map(row => row.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
@@ -5280,7 +5282,7 @@ const $id = id => document.getElementById(id);
 
 function computeFilenameParts(date, vendor, amount, docType, ext){
   const sv = {
-    date: sanitize(date),
+    date: fnDate(sanitize(date)),
     vendor: sanitize(vendor).replace(/[\u0000-\u001f]/g, '').slice(0, 50).trim() || '未設定',   // 取引先は50文字まで(Windowsのパス長の上限対策)
     amount: String(amount || '').replace(/[^0-9]/g, '') ? `${sanitize(amount)}円` : '',   // 金額が空欄(銀行明細など)のときは、金額の部分を省く
     docType: sanitize(docType),
