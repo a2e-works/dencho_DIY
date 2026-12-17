@@ -715,7 +715,6 @@
   .sync-note code{
     background:#EEE7D6; padding:1px 5px; border-radius:6px; font-size:11px;
   }
-  .sync-gdrive-setup{display:flex; gap:8px; margin-bottom:10px;}
   .sync-result{margin-top:12px;}
   .sync-list{display:flex; flex-direction:column; gap:6px;}
   .sync-item{
@@ -1374,7 +1373,7 @@
     <div class="section-title"><span class="no">--</span> クラウド/ローカルとの同期を確認する</div>
     <div class="ledger-card">
       <p class="rule-desc">
-        台帳に記録された「新しいファイル名」の一覧と、実際の保存先(ローカルフォルダ・Googleドライブ)
+        台帳に記録された「新しいファイル名」の一覧と、実際の保存先フォルダ
         の中身を比較し、差分(未保存・削除済みの可能性があるもの)を確認できます。
         <b>自動で削除・上書きは行いません。</b>確認のみの機能です。
       </p>
@@ -1386,19 +1385,6 @@
         <div id="syncLocalResult" class="sync-result"></div>
       </div>
 
-      <div class="sync-block">
-        <h4>☁️ Googleドライブとの比較</h4>
-        <p class="sync-note">
-          利用にはご自身のGoogle CloudプロジェクトでOAuth Client IDの発行が必要です
-          (<code>drive.file</code>スコープ、機密性の低いスコープのため簡易な設定で利用できます)。
-        </p>
-        <div class="sync-gdrive-setup">
-          <input type="text" id="gdriveClientId" class="field-input" placeholder="Google OAuth Client ID を入力">
-          <button type="button" class="dz-btn ghost" id="btnGdriveSetup">保存</button>
-        </div>
-        <button type="button" class="dz-btn ghost" id="btnGdriveConnect" disabled>Googleにログインして比較する</button>
-        <div id="syncGdriveResult" class="sync-result"></div>
-      </div>
     </div>
   </section>
 
@@ -1539,9 +1525,8 @@
         <div id="netSummary"></div>
         <div class="set-row"><button type="button" class="dz-btn ghost" id="netRefresh">🔄 記録を更新</button></div>
         <details class="ledger-more"><summary>通信先の一覧を見る(このページが行った、外部サイトとの通信)</summary><div id="netDetail" style="margin-top:8px"></div></details>
-        <p class="small" style="margin-top:12px"><b>このアプリは、外部との通信を行いません。</b>文字の読み取りエンジン、日本語の辞書、PDFの部品は、すべてアプリに同梱されています。制度の大きな変更は、「はじめにお読みください」でお知らせします。</p>
+        <p class="small" style="margin-top:12px"><b>書類の読み込みから整理・検索まで、このアプリは外部と通信しません。</b>文字の読み取りエンジン、日本語の辞書、PDFの部品は、すべてアプリに同梱されています。Web版(GitHub Pages)で開いた場合は、ページを開くときに、アプリ本体と部品をこのサイトから受け取ります(書類は含まれません)。開いたあとは、ネットを切っても動きます。オフライン版(zip)では、この通信もありません。制度の大きな変更は、「はじめにお読みください」でお知らせします。</p>
         <p class="small">国税庁などの外部サイトを開くリンクは、押すと「外部のサイトを開きます」という確認が出ます。「開く」を選んだときだけ、ブラウザがそのサイトに接続します。</p>
-        <p class="small">※ ソース内に <code>googleapis.com</code> などの記述がありますが、これは現在、画面に出していない機能のコードで、呼び出されません。</p>
         <details class="ledger-more"><summary>ご自身で確認する方法(3つ)</summary>
           <ol class="small" style="line-height:1.9;margin:8px 0 0 1.3em;padding:0">
             <li><b>通信の一覧を見る</b>:Edge / Chrome で <b>F12</b> キー →「ネットワーク」を開いたまま、書類を整理します。書類を整理している間、外部への通信は表示されません。</li>
@@ -1590,7 +1575,7 @@
 
   <footer>
     本ツールは税務調査への対応を保証するものではありません。制度の詳細は国税庁の資料と税務署・税理士にご確認ください。<br>
-    本デモはサンプルです。画像・PDFの解析処理はすべてお使いのブラウザ内で完結し、<b>証憑データが外部サーバーへ送信されることはありません。</b>(通信は一切行いません。読み取りエンジンの部品は、すべて同梱しています。)
+    本デモはサンプルです。画像・PDFの解析処理はすべてお使いのブラウザ内で完結し、<b>証憑データが外部サーバーへ送信されることはありません。</b>(読み取りエンジンの部品は、すべて同梱しています。書類の処理中に、外部と通信することはありません。)
     ご相談・お問い合わせはサービスページのメッセージ機能よりお願いいたします。<br>
     <span class="brand-sign">電帳DIY ／ A2E Works＠2026</span>
   </footer>
@@ -1748,7 +1733,7 @@ a{color:#2D31A0;font-weight:500;}
     ご購入・ご相談は、ご案内元のサービスページ(メッセージ機能)からお願いします。
   </div>
   <p class="small" style="margin-top:14px;">この画面は、保存した電子取引データの検索・一覧出力用です。税務調査への対応を保証するものではありません。制度の詳細は国税庁の資料と税務署・税理士にご確認ください。</p>
-  <p class="small" style="margin-top:14px;">証憑の読み取りはすべてお使いのブラウザ内で行われ、外部サーバーには送信されません(通信は一切行いません。読み取りエンジンの部品は、すべて同梱しています)。</p>
+  <p class="small" style="margin-top:14px;">証憑の読み取りはすべてお使いのブラウザ内で行われ、外部サーバーには送信されません(読み取りエンジンの部品は、すべて同梱しています。書類の処理中に、外部と通信することはありません)。</p>
 </main>
 <script>/*extlink-guard*/
 (function(){
@@ -6809,7 +6794,7 @@ function showBulkCta(){
     const again = window.__runMode === 'camera';
     cm.innerHTML = '<div style="font-weight:700;font-size:15px;margin-bottom:4px;">📷 ' + (again ? 'もう1枚、撮影して試しますか?' : 'カメラで撮影した書類も試してみますか?') + '</div>' +
       '<div style="font-size:13px;margin-bottom:8px;">手元のレシートや領収書を撮影すると、文字を読み取って、同じ流れ(確認→整理プラン→台帳)で体験できます。' +
-      'スマホで開いていればそのままカメラが起動します(パソコンではファイル選択になります)。撮影した画像はこの端末のブラウザ内だけで処理され、外部には送信されません。体験の回数(3件)には数えません。</div>';
+      'スマホで開いていればそのままカメラが起動します(パソコンではファイル選択になります)。撮影した画像はこの端末のブラウザ内だけで処理され、外部には送信されません。体験の回数には数えません。</div>';
     const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'dz-btn'; yes.textContent = '📷 撮影して試す';
     const no = document.createElement('button'); no.type = 'button'; no.className = 'dz-btn ghost'; no.style.marginLeft = '8px'; no.textContent = 'いまはしない';
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none';
@@ -6963,89 +6948,6 @@ btnSyncLocal.addEventListener('click', async ()=>{
   }
 });
 
-/* ---------- Googleドライブとの同期確認 ---------- */
-const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-let gdriveTokenClient = null;
-let gdriveAccessToken = null;
-
-function getGdriveClientId(){
-  return localStorage.getItem('denshou_demo_gdrive_client_id') || '';
-}
-const gdriveClientIdInput = document.getElementById('gdriveClientId');
-gdriveClientIdInput.value = getGdriveClientId();
-
-const btnGdriveConnect = document.getElementById('btnGdriveConnect');
-btnGdriveConnect.disabled = !getGdriveClientId();
-
-document.getElementById('btnGdriveSetup').addEventListener('click', ()=>{
-  const id = gdriveClientIdInput.value.trim();
-  if(!id){ alert('Client IDを入力してください。'); return; }
-  localStorage.setItem('denshou_demo_gdrive_client_id', id);
-  btnGdriveConnect.disabled = false;
-  alert('保存しました。「Googleにログインして比較する」から実行できます。');
-});
-
-function loadGoogleIdentityScript(){
-  return new Promise((resolve, reject)=>{
-    if(window.google && window.google.accounts && window.google.accounts.oauth2){
-      resolve(); return;
-    }
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.onload = resolve;
-    s.onerror = () => reject(new Error('Google Identity Servicesの読み込みに失敗しました。インターネット接続をご確認ください。'));
-    document.head.appendChild(s);
-  });
-}
-
-const syncGdriveResult = document.getElementById('syncGdriveResult');
-
-btnGdriveConnect.addEventListener('click', async ()=>{
-  const clientId = getGdriveClientId();
-  if(!clientId){ alert('先にClient IDを保存してください。'); return; }
-
-  syncGdriveResult.innerHTML = '<div class="sync-item missing-ledger">Googleへの接続を準備しています…</div>';
-  try{
-    await loadGoogleIdentityScript();
-
-    if(!gdriveTokenClient){
-      gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: GDRIVE_SCOPE,
-        callback: async (resp)=>{
-          if(resp.error){
-            syncGdriveResult.innerHTML = `<div class="sync-item missing-local">認証に失敗しました: ${resp.error}</div>`;
-            return;
-          }
-          gdriveAccessToken = resp.access_token;
-          await fetchDriveFilesAndCompare();
-        }
-      });
-    }
-    gdriveTokenClient.requestAccessToken({ prompt: gdriveAccessToken ? '' : 'consent' });
-  }catch(e){
-    console.error(e);
-    syncGdriveResult.innerHTML = `<div class="sync-item missing-local">${e.message}</div>`;
-  }
-});
-
-async function fetchDriveFilesAndCompare(){
-  syncGdriveResult.innerHTML = '<div class="sync-item missing-ledger">ドライブのファイル一覧を取得しています…</div>';
-  try{
-    // drive.fileスコープでは、このアプリ経由で開いた/作成したファイルのみ一覧取得できます
-    const res = await fetch(
-      'https://www.googleapis.com/drive/v3/files?fields=files(id,name)&pageSize=1000',
-      { headers: { Authorization: `Bearer ${gdriveAccessToken}` } }
-    );
-    if(!res.ok) throw new Error(`Drive APIエラー(${res.status})`);
-    const data = await res.json();
-    const filenames = (data.files || []).map(f=>f.name);
-    renderSyncDiff(syncGdriveResult, filenames, 'Googleドライブ');
-  }catch(e){
-    console.error(e);
-    syncGdriveResult.innerHTML = `<div class="sync-item missing-local">取得に失敗しました: ${e.message}</div>`;
-  }
-}
 
 // 体験版:1枚ずつ撮影・登録したあとの「次にできること」(スマホで、台帳に記録したあとに迷わないように)
 // 体験版:撮影・読み込みの結果画面の先頭に、「体験できる範囲」を明示する
@@ -7268,7 +7170,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       const bin = Uint8Array.from(atob(DEMO_SAMPLES[n]), c => c.charCodeAt(0));
       return {file: new File([bin], n, {type:'application/pdf'}), relSegs: [], sample: true};
     });
-    window.__bulkTotal = 0; // サンプルは体験の回数(3件)に数えない
+    window.__bulkTotal = 0; // サンプルは体験の回数に数えない
     go('btnBulkFolder');
     runBulk(items, {sample:true});
   });
