@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-aq</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-au</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1316,6 +1316,8 @@
       <div class="dz-buttons" style="justify-content:flex-start;">
         <button type="button" class="dz-btn ghost" id="btnMasterSync">🔄 出力フォルダを読み込んで照合</button>
         <button type="button" class="dz-btn ghost" id="btnMasterXlsx">📗 フォルダ内容をExcelに出力</button>
+        <button type="button" class="dz-btn ghost" id="btnMasterReflect">🔁 フォルダの変更を台帳に反映</button>
+        <button type="button" class="dz-btn ghost" id="btnMasterRebuild">🛠 ダッシュボードを作り直す</button>
       </div>
       <div id="masterWarn"></div>
       <details style="margin-top:10px;"><summary style="cursor:pointer;font-size:13px;">作業ログ(<span id="wlCount">0</span> 件・新しい順に最新50件を表示)</summary><div id="wlList" style="margin-top:6px;"></div></details>
@@ -1681,6 +1683,11 @@ a{color:#2D31A0;font-weight:500;}
     正式版では、整理した書類が実際のフォルダに保存され、このダッシュボードもそのフォルダに作られます。
   </div>
 
+  <div class="banner" id="moveNote" style="display:none;background:#FFFBEB;border-color:#FDE68A;">
+    <b>💡 書類の修正・削除は、電帳DIYの「05 台帳」から行うのがおすすめです</b>(「✏ 修正」からも開けます)。
+    エクスプローラーで動かしたり消したりしたときは、電帳DIYの「🔁 フォルダの変更を台帳に反映」を押すと、この画面にも反映されます。
+  </div>
+
   <div class="audit">
     <h2>🧾 検索・一覧出力について</h2>
     <p>電子取引データは<b>「取引年月日・取引金額・取引先」</b>で検索できる状態での保存が求められます。この画面では、<b>日付・金額の範囲指定と取引先の組合せ検索</b>ができ、結果を<b>一覧CSV</b>として保存できます(提出形式は税務職員の指示に従ってください)。原本のファイルは、各行のリンク先(保存フォルダ内)にあります。</p>
@@ -1802,7 +1809,7 @@ const norm = s => String(s == null ? '' : s).replace(/[Ａ-Ｚａ-ｚ０-９]/g,
 const yen = n => (n === '' || n == null || isNaN(Number(n))) ? '' : Number(n).toLocaleString('ja-JP') + '円';
 
 $('sub').textContent = '作成日時:' + (CONFIG.generatedAt || '') + ' / 登録 ' + DATA.length + ' 件';
-if (CONFIG.demo) { $('demoBanner').style.display = 'block'; $('cta').style.display = 'block'; }
+if (CONFIG.demo) { $('demoBanner').style.display = 'block'; $('cta').style.display = 'block'; } else { $('moveNote').style.display = 'block'; }
 if (CONFIG.demo) {   // 最後のご案内(ここまでがお試しです)へ誘導する浮きボタン。見える位置に来たら消える
   (function(){
     var c = $('cta'), b = document.createElement('button'); b.type = 'button';
@@ -4859,6 +4866,13 @@ async function moveSavedFile(before, newFolder, newName){
     const newSegs = (newFolder || '').split('/').filter(Boolean);
     const nd = await getNestedDir(savedDirHandle, newSegs);
     const finalName = await uniqueFileName(nd, newName);
+    if(typeof ofh.move === 'function'){   // その場で移動・名前の変更(途中で止まっても、ファイルが2つになったり消えたりしにくい)
+      try{
+        if(await nd.isSameEntry(od)) await ofh.move(finalName); else await ofh.move(nd, finalName);
+        const st = await statPath(savedDirHandle, newSegs, finalName);
+        return {ok:true, name:finalName, folder:newSegs.join('/'), removed:true, st};
+      }catch(e){ console.warn('move に失敗したため、コピーで移します', e); }
+    }
     const nfh = await nd.getFileHandle(finalName, {create:true});
     const w = await nfh.createWritable_disabled_in_demo();
     await w.write(file); await w.close();
@@ -4916,20 +4930,42 @@ async function updateLedgerEntry(id, newValues){
   const fresh = getLedger(); const j = fresh.findIndex(r => r.id === id);
   if(j === -1){ renderLedgerTable(); return; }
   fresh[j] = updated;
+  syncIndexRows(fresh, updated);
   setLedger(fresh);
   renderLedgerTable();
   if(!SAVE_ENABLED && !fileMsg) fileMsg = '(体験版の記録は、しばらくすると消えます)';
   notify(fileMsg && /変えていません|残っています/.test(fileMsg) ? 'warn' : 'ok', '修正しました(訂正の履歴に残しました)。' + fileMsg);
 }
 
-function deleteLedgerEntry(id){
+// 銀行取引明細の取引(索引)は、明細本体と同じファイルを指す。本体のファイル名・保存先が変わったら、索引もそろえる
+function syncIndexRows(ledger, parent){
+  if(!parent || parent.isIndex) return;
+  ledger.forEach(x => { if(x && x.isIndex && x.parentId === parent.id){ x.newFilename = parent.newFilename; x.folder = parent.folder; } });
+}
+// 正式版:台帳から消すときに、保存先フォルダのファイルも消す(エクスプローラーで消すと、削除の履歴に残らないため)
+async function removeSavedFile(entry){
+  if(!savedDirHandle) return {ok:false, msg:'保存先フォルダが未設定のため'};
+  try{
+    let p = await savedDirHandle.queryPermission({mode:'readwrite'});
+    if(p !== 'granted') p = await savedDirHandle.requestPermission({mode:'readwrite'});
+    if(p !== 'granted') return {ok:false, msg:'保存先フォルダへの書き込みが許可されなかったため'};
+    let d = savedDirHandle; for(const sg of (entry.folder || '').split('/').filter(Boolean)) d = await d.getDirectoryHandle(sg);
+    await d.getFileHandle(entry.newFilename);   // 無ければ NotFoundError
+    await d.removeEntry(entry.newFilename);
+    return {ok:true};
+  }catch(e){
+    if(e && e.name === 'NotFoundError') return {ok:false, notFound:true, msg:'保存先フォルダにファイルが見つからなかったため'};
+    console.error(e); return {ok:false, msg:'ファイルを消せなかったため(' + (e && e.message || e) + ')'};
+  }
+}
+function deleteLedgerEntry(id, fileAction){
   const ledger = getLedger();
   const idx = ledger.findIndex(r => r.id === id);
   if(idx === -1) return;
   const entry = ledger[idx];
   appendAudit('削除', {
     newFilename: entry.newFilename, date: entry.date, vendor: entry.vendor,
-    amount: entry.amount, docType: entry.docType,
+    amount: entry.amount, docType: entry.docType, fileAction: fileAction || '',
     history: Array.isArray(entry.history) ? entry.history : []   // 消した記録の修正履歴も、削除の記録と一緒に残す
   });
   ledger.splice(idx, 1);
@@ -5015,8 +5051,18 @@ function renderLedgerTable(){
     delBtn.className = 'history-toggle';
     delBtn.style.color = '#B45309';
     delBtn.textContent = '🗑削除';
-    delBtn.addEventListener('click', ()=>{
-      if(!confirm(`この記録を削除します(取引先:${r.vendor} / 金額:${r.amount}円)。\n削除したという記録自体は監査ログに残ります。よろしいですか?`)) return;
+    delBtn.addEventListener('click', async ()=>{
+      if(!confirm(`この記録を削除します(取引先:${r.vendor} / 金額:${r.amount}円)。\n削除したという記録自体は、修正・削除の履歴に残ります。よろしいですか?`)) return;
+      if(SAVE_ENABLED && savedDirHandle && !r.isIndex && r.newFilename){
+        const fp = (r.folder ? r.folder + '/' : '') + r.newFilename;
+        if(confirm(`保存先フォルダのファイルも消しますか?\n「${fp}」\n\n[OK] ファイルも消す\n[キャンセル] ファイルは残す(残したファイルは、「台帳にないファイル」として表示されます)`)){
+          const res = await removeSavedFile(r);
+          if(res.ok){ deleteLedgerEntry(r.id, 'ファイルも削除'); notify('ok', '記録とファイルを削除しました(修正・削除の履歴に残しました)。'); }
+          else if(res.notFound){ deleteLedgerEntry(r.id, 'ファイルは見つからず'); notify('warn', '記録を削除しました。' + res.msg + '、ファイルは消していません。'); }
+          else { notify('warn', '記録は削除していません。' + res.msg + '。'); }
+        } else { deleteLedgerEntry(r.id, 'ファイルは残した'); }
+        return;
+      }
       deleteLedgerEntry(r.id);
     });
     opTd.appendChild(editBtn);
@@ -5188,14 +5234,14 @@ document.getElementById('btnCheckGaps').addEventListener('click', ()=>{
 function historyRows(){
   const out = [];
   getLedger().forEach(r => (Array.isArray(r.history) ? r.history : []).forEach(hh => {
-    Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: '修正', file: r.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''}));
+    Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: hh.note ? '修正(' + hh.note + ')' : '修正', file: r.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''}));
   }));
   getLedgerAudit().forEach(x => { const d = (x.detail && typeof x.detail === 'object') ? x.detail : {};
     (Array.isArray(d.history) ? d.history : []).forEach(hh => Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: '修正', file: d.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''})));
-    out.push({ts: x.ts, action: x.action || '削除', file: d.newFilename || '', item: '', from: typeof x.detail === 'string' ? x.detail : ['取引先:' + (d.vendor || ''), '金額:' + (d.amount || '') + '円', '書類:' + (d.docType || '')].join(' / '), to: '', by: x.by || ''}); });
+    out.push({ts: x.ts, action: x.action || '削除', file: d.newFilename || '', item: '', from: typeof x.detail === 'string' ? x.detail : ['取引先:' + (d.vendor || ''), '金額:' + (d.amount || '') + '円', '書類:' + (d.docType || '')].concat(d.fileAction ? ['ファイル:' + d.fileAction] : []).join(' / '), to: '', by: x.by || ''}); });
   // 新しい順。同じ時刻なら、削除を修正より新しいものとして扱う(時刻は分までのため)
   out.forEach((h, i) => h.seq = i);
-  out.sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || ((b.action !== '修正') - (a.action !== '修正')) || (a.seq - b.seq));
+  out.sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || ((!b.action.startsWith('修正')) - (!a.action.startsWith('修正'))) || (a.seq - b.seq));
   return out;
 }
 document.getElementById('btnShowAudit').addEventListener('click', ()=>{
@@ -5204,8 +5250,8 @@ document.getElementById('btnShowAudit').addEventListener('click', ()=>{
   const rows = historyRows();
   panel.innerHTML = '';
   const t = document.createElement('div'); t.style.cssText = 'white-space:pre-wrap;';
-  t.textContent = rows.length ? rows.map(h => h.action === '修正'
-      ? `[${h.ts}] 修正 — ${h.file} / ${h.item}:「${h.from}」→「${h.to}」`
+  t.textContent = rows.length ? rows.map(h => h.action.startsWith('修正')
+      ? `[${h.ts}] ${h.action} — ${h.file} / ${h.item}:「${h.from}」→「${h.to}」`
       : `[${h.ts}] ${h.action} — ${h.file} / ${h.from}`).join('\n')
     : '修正・削除の記録はまだありません。';
   panel.appendChild(t);
@@ -7796,10 +7842,13 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     writing = true;
     try{
       const html = buildDashboardHtml();
+      let created = false; try{ await savedDirHandle.getFileHandle(MASTER_NAME); }catch(e){ created = true; }
       const fh = await savedDirHandle.getFileHandle(MASTER_NAME, {create: true});
       const w = await fh.createWritable_disabled_in_demo(); await w.write(new Blob([html], {type: 'text/html'})); await w.close();
       await learnWrite();
-      dirty = false; lastWritten = nowStr(); renderState(); topBar(); return true;
+      dirty = false; lastWritten = nowStr(); renderState(); topBar();
+      if(created) setTimeout(() => moveNotice(true), 300);
+      return true;
     }catch(e){ console.error(e); renderState('書き出し失敗'); return false; }
     finally{ writing = false; }
   }
@@ -7898,6 +7947,127 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   }
   window.integrityCheck = integrityCheck;
 
+  /* ---------- フォルダの変更を台帳に反映(やってしまったときの受け皿) ----------
+     エクスプローラーでの移動・名前の変更・削除・書き換え・追加を、台帳に合わせる。書類のファイルには触らない(読むだけ)。
+     反映したことは、修正・削除の履歴に「フォルダの外での変更を反映」として残す(記録されるのは「反映した日時」) */
+  const REFLECT_NOTE = 'フォルダの外での変更を反映';
+  const NAME_RE = /^(\d{8}|\d{4}-\d{2}-\d{2})_(.+?)(?:_(\d+)円)?_([^_]+)$/;
+  function parseOwnName(name){
+    const base = name.replace(/\.[^.]+$/, '');
+    const m = base.match(NAME_RE); if(!m) return null;
+    const types = (typeof fDocType !== 'undefined' && fDocType) ? [...fDocType.options].map(o => o.value) : [];
+    if(types.length && !types.includes(m[4])) return null;
+    const d = m[1].length === 8 ? m[1].slice(0,4) + '-' + m[1].slice(4,6) + '-' + m[1].slice(6,8) : m[1];
+    if(isNaN(new Date(d + 'T00:00:00').getTime())) return null;
+    return {date: d, vendor: m[2], amount: m[3] || '', docType: m[4]};
+  }
+  function planReflect(res){
+    const led = getLedger().filter(r => r && !r.isIndex && r.newFilename);
+    const byPath = new Map(led.map(r => [(r.folder ? r.folder + '/' : '') + r.newFilename, r]));
+    const unknown = res.unknown.map(u => res.files.find(f => f.path === u.path) || {path: u.path, name: u.path.split('/').pop(), rel: u.path.split('/').slice(0, -1)});
+    const used = new Set();
+    const moved = [], ambiguous = [], deleted = [];
+    res.missing.forEach(m => {
+      const r = byPath.get(m.path); if(!r) return;
+      // 同じものとみなす:サイズと更新日時が同じ(名前・場所を変えても、更新日時は変わらない)。
+      // 更新日時の控えがない古い記録は同じ名前+同じサイズ、サイズの控えもない記録は同じ名前のファイル
+      const cands = unknown.filter(f => !used.has(f.path) && (
+        r.fsize != null ? (f.size === r.fsize && (r.fmtime ? f.mtime === r.fmtime : f.name === r.newFilename)) : f.name === r.newFilename));
+      if(cands.length === 1){ used.add(cands[0].path); moved.push({r, from: m.path, to: cands[0]}); }
+      else if(cands.length > 1) ambiguous.push({r, from: m.path, cands});
+      else deleted.push({r, from: m.path});
+    });
+    const changed = res.changed.map(c => { const r = byPath.get(c.path); const f = res.files.find(x => x.path === c.path); return r && f ? {r, path: c.path, f, why: c.why} : null; }).filter(Boolean);
+    // 台帳で削除して「ファイルは残した」ものは、追加の候補にしない
+    const kept = new Set(getLedgerAudit().filter(a => a && a.detail && a.detail.fileAction === 'ファイルは残した').map(a => a.detail.newFilename));
+    // 台帳にあって今もある書類と、サイズ・更新日時が同じファイルは、コピーとみなす(台帳に加えると、同じ書類が2件になる)
+    const present = new Set(led.filter(r => r.fsize != null && r.fmtime && !res.missing.some(m => m.path === (r.folder ? r.folder + '/' : '') + r.newFilename)).map(r => r.fsize + ':' + r.fmtime));
+    const added = [], keptFiles = [], others = [], copies = [];
+    unknown.filter(f => !used.has(f.path) && !ambiguous.some(a => a.cands.some(c => c.path === f.path))).forEach(f => {
+      if(kept.has(f.name)){ keptFiles.push(f); return; }
+      if(present.has(f.size + ':' + f.mtime)){ copies.push(f); return; }
+      const pr = parseOwnName(f.name);
+      if(pr) added.push({f, pr}); else others.push(f);
+    });
+    // 多くの記録が一度に「見つからない」ときは、選んだフォルダが違う・外付けのドライブがつながっていない、などの可能性が高い
+    const massDelete = deleted.length >= 5 && deleted.length >= led.length * 0.3;
+    return {moved, ambiguous, deleted, changed, added, keptFiles, others, copies, massDelete};
+  }
+  async function reflectFolder(opts){
+    opts = opts || {};
+    if(!on() || !savedDirHandle){ notify('warn', '保存先フォルダが未設定です。「01 保存先を設定する」で出力フォルダを決めてください。'); return false; }
+    const res = await integrityCheck(true); if(!res) return false;
+    const plan = planReflect(res);
+    const n = plan.moved.length + plan.ambiguous.length + plan.deleted.length + plan.changed.length + plan.added.length;
+    if(!n){
+      if(!opts.quiet) notify('ok', (plan.others.length || plan.keptFiles.length || plan.copies.length) ? '台帳に反映する変更はありません(台帳にないファイルは、下の一覧をご確認ください)。' : '保存先フォルダと台帳は一致しています。反映する変更はありません。');
+      return true;
+    }
+    return await new Promise(done => {
+      const ov = document.createElement('div'); ov.id = 'reflectBox';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
+      const box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      box.style.cssText = 'background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.7;';
+      const items = [];
+      const sec = (title, guide, arr, render) => { if(!arr.length) return ''; return '<div style="margin-top:12px;"><b>' + title + '(' + arr.length + ' 件)</b><div class="small" style="margin:2px 0 4px;color:#475569;">' + guide + '</div>' + arr.map(render).join('') + '</div>'; };
+      const cb = (key, on, label) => { items.push({key, on}); return '<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #EEF2F0;word-break:break-all;font-size:13px;"><input type="checkbox" data-k="' + esc(key) + '"' + (on ? ' checked' : '') + ' style="margin-top:4px;"><span>' + label + '</span></label>'; };
+      let html = '<div style="padding:18px 22px 8px;"><div style="font-weight:700;font-size:16px;">🔁 フォルダの変更を台帳に反映</div>'
+        + '<div class="small" style="color:#475569;">保存先フォルダ「' + esc(savedDirHandle.name) + '」の今の状態に、台帳を合わせます。書類のファイルには触りません。反映したことは「修正・削除の履歴」に残ります(記録されるのは、反映した日時です)。</div></div>'
+        + '<div style="padding:0 22px;overflow:auto;flex:1;">';
+      html += sec('場所・名前が変わったファイル', 'サイズと更新日時が同じファイルを、同じ書類とみなしました。台帳の保存先とファイル名を書き換えます(日付・取引先などの項目は変えません。変えたい場合は、反映後に台帳で修正してください)。', plan.moved,
+        (x, i) => cb('mv' + i, true, esc(x.from) + '<br>→ <b>' + esc(x.to.path) + '</b>'));
+      html += sec('どれか分からないファイル', '同じサイズ・同じ更新日時のファイルが複数あります。どれが元の書類か選んでください(選ばなければ、何もしません)。', plan.ambiguous,
+        (x, i) => '<div style="padding:5px 0;border-bottom:1px solid #EEF2F0;font-size:13px;word-break:break-all;">' + esc(x.from) + '<br><select data-amb="' + i + '" style="margin-top:4px;max-width:100%;"><option value="">(何もしない)</option>' + x.cands.map((c, j) => '<option value="' + j + '">→ ' + esc(c.path) + '</option>').join('') + '</select></div>');
+      if(plan.massDelete) html += '<div style="margin-top:12px;padding:8px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:13px;">⚠ <b>' + plan.deleted.length + ' 件の書類が、まとめて見つかりません。</b>選んでいる保存先フォルダが違う、外付けのドライブやクラウドのフォルダがつながっていない、などの可能性があります。「見つからないファイル」は、最初はチェックを外してあります。フォルダを確かめてから、必要なものだけチェックしてください。</div>';
+      html += sec('見つからないファイル(削除された)', '保存先フォルダにありません。チェックした記録を、台帳から外します(削除の記録は、履歴に残ります)。', plan.deleted,
+        (x, i) => cb('del' + i, !plan.massDelete, esc(x.from) + '<span style="color:#64748B;">(取引先:' + esc(x.r.vendor || '') + ' / ' + esc(x.r.amount || '') + '円)</span>'));
+      html += sec('中身が書き換わったファイル', 'サイズが登録したときと違います。チェックすると、今の中身を正として控え直します(外で編集した記録が、履歴に残ります)。', plan.changed,
+        (x, i) => cb('ch' + i, true, esc(x.path) + '<span style="color:#64748B;">(' + esc(x.why) + ')</span>'));
+      html += sec('名前から読み取れる、台帳にないファイル', '「日付_取引先_金額円_書類の種類」の形の名前です。チェックすると、名前の内容で台帳に加えます(読み取りはしていません。内容は、加えたあと台帳で確かめてください)。', plan.added,
+        (x, i) => cb('add' + i, false, esc(x.f.path) + '<span style="color:#64748B;">(' + esc(x.pr.date) + ' / ' + esc(x.pr.vendor) + ' / ' + (x.pr.amount ? esc(x.pr.amount) + '円' : '金額なし') + ' / ' + esc(x.pr.docType) + ')</span>'));
+      if(plan.copies.length) html += sec('台帳にある書類のコピーらしいファイル', '台帳にある書類と、サイズ・更新日時が同じです。台帳には加えません(同じ書類が2件になるため)。要らなければ、エクスプローラーで消して構いません。', plan.copies, f => '<div style="font-size:12.5px;word-break:break-all;padding:2px 0;">' + esc(f.path) + '</div>');
+      if(plan.others.length) html += sec('名前から読み取れない、台帳にないファイル', 'ここでは台帳に加えません。書類なら「04 過去ファイルをまとめて整理」で、読み取って取り込んでください。', plan.others, f => '<div style="font-size:12.5px;word-break:break-all;padding:2px 0;">' + esc(f.path) + '</div>');
+      if(plan.keptFiles.length) html += sec('台帳で削除して、残してあるファイル', '台帳からは外してあります。要らなければ、エクスプローラーで消して構いません。', plan.keptFiles, f => '<div style="font-size:12.5px;word-break:break-all;padding:2px 0;">' + esc(f.path) + '</div>');
+      html += '</div><div style="padding:12px 22px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #EEF2F0;"><button type="button" class="dz-btn ghost" id="reflectCancel">やめる</button><button type="button" class="btn" id="reflectGo">チェックした内容を反映する</button></div>';
+      box.innerHTML = html; ov.appendChild(box); document.body.appendChild(ov);
+      const onKey = ev => { if(ev.key === 'Escape') close(false); };
+      const close = v => { document.removeEventListener('keydown', onKey); ov.remove(); done(v); };
+      document.addEventListener('keydown', onKey);
+      box.querySelector('#reflectCancel').onclick = () => close(false);
+      box.querySelector('#reflectGo').onclick = async () => {
+        const on = k => { const el = box.querySelector('input[data-k="' + k + '"]'); return !!(el && el.checked); };
+        const ts = formatDateTime(new Date()), by = currentEditor();
+        let led = getLedger(); const idx = id => led.findIndex(x => x.id === id);
+        const cnt = {mv: 0, del: 0, ch: 0, add: 0};
+        const taken = new Set();
+        const mv = (r, to) => { if(taken.has(to.path)) return; taken.add(to.path); const i = idx(r.id); if(i < 0) return; const e = led[i];
+          const from = (e.folder ? e.folder + '/' : '') + e.newFilename;
+          e.folder = to.rel.join('/'); e.newFilename = to.name; e.fsize = to.size; e.fmtime = to.mtime;
+          (e.history = Array.isArray(e.history) ? e.history : []).push({ts, by, note: REFLECT_NOTE, changes: {newFilename: {from, to: to.path}}});
+          syncIndexRows(led, e); cnt.mv++; };
+        plan.moved.forEach((x, i) => { if(on('mv' + i)) mv(x.r, x.to); });
+        plan.ambiguous.forEach((x, i) => { const sel = box.querySelector('select[data-amb="' + i + '"]'); if(sel && sel.value !== '') mv(x.r, x.cands[+sel.value]); });
+        plan.changed.forEach((x, i) => { if(!on('ch' + i)) return; const j = idx(x.r.id); if(j < 0) return; const e = led[j];
+          (e.history = Array.isArray(e.history) ? e.history : []).push({ts, by, note: REFLECT_NOTE, changes: {'ファイルの中身(サイズ)': {from: String(e.fsize) + ' バイト', to: String(x.f.size) + ' バイト'}}});
+          e.fsize = x.f.size; e.fmtime = x.f.mtime; cnt.ch++; });
+        plan.added.forEach((x, i) => { if(!on('add' + i)) return; const now = new Date();
+          const e = {id: newLedgerId(), processedAt: formatDateTime(now), recordedAtTs: now.getTime(), originalFilename: x.f.name, newFilename: x.f.name, folder: x.f.rel.join('/'),
+            date: x.pr.date, vendor: x.pr.vendor, amount: x.pr.amount, docType: x.pr.docType, paymentMethod: '', account: '', invoiceNo: '', editor: by, fsize: x.f.size, fmtime: x.f.mtime, history: [], reflected: true};
+          led.push(e); appendAudit('追加(' + REFLECT_NOTE + ')', {newFilename: e.newFilename, date: e.date, vendor: e.vendor, amount: e.amount, docType: e.docType, folder: e.folder}); cnt.add++; });
+        setLedger(led);
+        plan.deleted.forEach((x, i) => { if(on('del' + i)){ deleteLedgerEntry(x.r.id, 'フォルダから削除されていた(' + REFLECT_NOTE + ')'); cnt.del++; } });
+        const sum = '移動・名前 ' + cnt.mv + ' / 削除 ' + cnt.del + ' / 書き換え ' + cnt.ch + ' / 追加 ' + cnt.add;
+        workLog(REFLECT_NOTE, sum);
+        try{ renderLedgerTable(); }catch(e){}
+        await writeMaster(true);
+        await integrityCheck(false);
+        notify('ok', '保存先フォルダの変更を、台帳に反映しました(' + sum + ')。修正・削除の履歴に残しました。');
+        close(true);
+      };
+    });
+  }
+  window.reflectFolder = reflectFolder;
+
   /* ---------- 起動直後の案内(ホームの上):前回の続きは、出力フォルダのダッシュボードから ---------- */
   function topBox(){
     let t = $m('masterTop');
@@ -7905,12 +8075,56 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     return t;
   }
   // ホームの一番上に、出力フォルダのダッシュボードを開くボタンを置く(フォルダが設定済みのとき)
+  // 保存先フォルダの書類を、エクスプローラーで動かさないようにお願いする(ダッシュボードを作ったとき・開くとき)
+  const MOVE_NOTE_KEY = 'denshou_demo_move_notice_off';
+  function moveNotice(first){
+    return new Promise(done => {
+      if(!first){ try{ if(localStorage.getItem(MOVE_NOTE_KEY) === '1'){ done(); return; } }catch(e){} }
+      if(document.getElementById('moveNoticeBox')){ done(); return; }
+      const ov = document.createElement('div'); ov.id = 'moveNoticeBox';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;border-radius:14px;max-width:560px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.75;">'
+        + '<div style="font-weight:700;font-size:16px;margin-bottom:8px;">' + (first ? '📂 保存先フォルダに「' + esc(MASTER_NAME) + '」を作りました' : '📂 電帳ダッシュボードを開きます') + '</div>'
+        + '<p style="margin:0 0 8px;padding:8px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;">💡 <b>書類を直すときや消すときは、電帳DIYの「05 台帳」から行うのがおすすめです。</b><br>いつ・何を変えたかが、訂正・削除の履歴に正確に残ります(ダッシュボードの「✏ 修正」からも開けます)。台帳で削除すると、ファイルも一緒に消すか選べます。</p>'
+        + '<ul style="margin:0 0 8px 1.2em;padding:0;">'
+        + '<li>エクスプローラーで動かしたり消したりしたときは、電帳DIYが食い違いを見つけてお知らせします。</li>'
+        + '<li>そのときは「05 台帳」の「🔁 フォルダの変更を台帳に反映」を押すと、今のフォルダの状態に台帳を合わせられます(反映した日時が、履歴に残ります)。</li>'
+        + '<li>保存先フォルダごと別の場所へ移したときは、「01 保存先を設定する」で選び直してください。</li>'
+        + '</ul>'
+        + (first ? '' : '<label style="display:flex;gap:6px;align-items:center;font-size:13px;color:#475569;"><input type="checkbox" id="moveNoticeOff"> 今後は表示しない</label>')
+        + '<div style="text-align:right;margin-top:12px;"><button type="button" class="btn" id="moveNoticeOk">わかりました</button></div></div>';
+      document.body.appendChild(ov);
+      const ok = ov.querySelector('#moveNoticeOk');
+      ok.onclick = () => { const c = ov.querySelector('#moveNoticeOff'); if(c && c.checked){ try{ localStorage.setItem(MOVE_NOTE_KEY, '1'); }catch(e){} } ov.remove(); done(); };
+      try{ ok.focus(); }catch(e){}
+    });
+  }
   async function openMasterFile(){
     if(!savedDirHandle){ notify('warn', '保存先フォルダが未設定です。'); return; }
     if(!(await permOk(true))){ notify('warn', '出力フォルダへのアクセスが許可されませんでした。'); return; }
     let f; try{ f = await (await savedDirHandle.getFileHandle(MASTER_NAME)).getFile(); }catch(e){ notify('info', '出力フォルダに「' + MASTER_NAME + '」がまだありません。書類を1件登録すると、自動で作成されます。'); topBar(); return; }
-    const url = URL.createObjectURL(new Blob([await f.text()], {type: 'text/html;charset=utf-8'}));
-    const w = window.open(url, 'denshou_demo_dashboard');   // 同じ名前のタブを使い回す(タブが増えず、いつも最新になる)
+    {
+      const res = await integrityCheck(false);
+      if(res && (res.missing.length + res.changed.length + res.unknown.length)){
+        if(confirm('保存先フォルダの内容が、台帳と一致していません(' + (res.missing.length + res.changed.length + res.unknown.length) + ' 件)。\n先に、フォルダの変更を台帳に反映しますか?\n\n[OK] 反映してから開く\n[キャンセル] このまま開く')){
+          await reflectFolder({quiet: true});
+          try{ f = await (await savedDirHandle.getFileHandle(MASTER_NAME)).getFile(); }catch(e){}
+        }
+      }
+    }
+    const text = await f.text();
+    await moveNotice(false);
+    const url = URL.createObjectURL(new Blob([text], {type: 'text/html;charset=utf-8'}));
+    let w = window.open(url, 'denshou_demo_dashboard');   // 同じ名前のタブを使い回す(タブが増えず、いつも最新になる)
+    if(!w){   // 反映などに時間がかかると、ブラウザがタブを開かせないことがある → ボタンを押してもらって開く
+      await new Promise(go => {
+        const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
+        ov.innerHTML = '<div style="background:#fff;border-radius:14px;padding:18px 22px;max-width:420px;text-align:center;font-size:14px;line-height:1.7;">準備ができました。<br><button type="button" class="btn" style="margin-top:10px;">📊 電帳ダッシュボードを開く</button><div class="small" style="margin-top:6px;"><a href="#" data-x="1">閉じる</a></div></div>';
+        document.body.appendChild(ov);
+        ov.querySelector('button').onclick = () => { w = window.open(url, 'denshou_demo_dashboard'); ov.remove(); go(); };
+        ov.querySelector('[data-x]').onclick = e => { e.preventDefault(); ov.remove(); go(); };
+      });
+    }
     if(!w) notify('warn', 'ポップアップがブロックされました。ブラウザの設定をご確認ください。');
     else { try{ w.focus(); }catch(e){} notify('info', 'リンクから書類が開けない場合は、エクスプローラー(Finder)で、出力フォルダの「' + MASTER_NAME + '」を、ダブルクリックして開いてください。', {toast: false}); }
     setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
@@ -7958,6 +8172,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       banner('warn', '<div style="font-weight:700;font-size:15px;">⚠ 出力フォルダ「' + esc(savedDirHandle.name) + '」の内容が、台帳と一致しなくなりました(' + esc(nowStr()) + ' 確認)</div>' +
         '電帳DIY の外で、ファイルの移動・削除・更新が行われた可能性があります(' + bad + ' 件)。「05 台帳」の「出力フォルダ管理」で、内容を確認してください。',
         [{t: '📒 台帳で内容を確認する', f: () => { try{ const pn = document.getElementById('btnDropMissing') || document.getElementById('masterWarn'); location.hash = '#p05'; setTimeout(() => { try{ (document.getElementById('masterWarn') || pn).scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 200); }catch(e){} }},
+         {t: '🔁 フォルダの変更を台帳に反映', f: () => reflectFolder()},
          {t: '🔄 もう一度確認', ghost: true, f: () => recheckNow(true)}]);
     } else if(l && l.style.display !== 'none' && /一致しなくなりました|一致していません/.test(l.textContent)){
       banner('ok', '<div style="font-weight:700;font-size:15px;">✓ 出力フォルダの内容と台帳は、一致しています(' + esc(nowStr()) + ' 確認)</div>', [{t: '🔄 もう一度確認', ghost: true, f: () => recheckNow(true)}]);
@@ -7999,11 +8214,13 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const sec = (title, guide, arr, f) => arr.length ? '<div style="margin-top:8px;"><b>' + title + '(' + arr.length + ' 件)</b><div class="small" style="margin:2px 0 4px;">' + guide + '</div><ul style="margin:0 0 0 1.2em;padding:0;font-size:12.5px;word-break:break-all;">' + lim(arr, f) + '</ul></div>' : '';
     el.innerHTML = '<div style="margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;font-size:13.5px;line-height:1.7;">' +
       '<b>⚠ 出力フォルダの内容と、台帳が一致していません(' + esc(res.at) + ' 確認)</b><br>電帳DIY の外で、ファイルの移動・削除・更新が行われた可能性があります。検索や、訂正・削除の履歴の整合性に関わるため、下の案内に沿って、元に戻してください。' +
-      sec('見当たらないファイル', '移動・名前の変更・削除された可能性があります。元の場所・元の名前に戻してください。', res.missing, x => '<li>' + esc(x.path) + (x.alt.length ? '(別の場所に同じ名前のファイルがあります:' + esc(x.alt.slice(0, 3).join('、')) + ')' : '') + '</li>') +
+      sec('見当たらないファイル', '移動・名前の変更・削除された可能性があります。元の場所・元の名前に戻すか、下の「フォルダの変更を台帳に反映」を使ってください。', res.missing, x => '<li>' + esc(x.path) + (x.alt.length ? '(別の場所に同じ名前のファイルがあります:' + esc(x.alt.slice(0, 3).join('、')) + ')' : '') + '</li>') +
       sec('内容が変わった可能性があるファイル', 'サイズが、書き出したときと違います。ツールの外で編集・上書きされた可能性があるため、元のファイルに戻してください。意図した訂正の場合は、台帳の「操作」から削除(履歴は残ります)し、取り込み直してください。', res.changed, x => '<li>' + esc(x.path) + '(' + esc(x.why) + ')</li>') +
       sec('台帳にないファイル', 'ツールの外で追加されたファイルです。「過去ファイルをまとめて整理」で取り込むか、不要であれば削除してください。', res.unknown, x => '<li>' + esc(x.path) + '</li>') +
       (res.missing.length ? '<div style="margin-top:10px;"><button type="button" class="btn" id="btnDropMissing">🗑 見当たらない ' + res.missing.length + ' 件を、台帳から外す</button><div class="small" style="margin-top:4px;">元に戻せない(もう存在しない)ファイルの場合に使います。台帳の「訂正・削除の履歴」と作業ログに、記録が残ります。</div></div>' : '') +
+      '<div style="margin-top:10px;"><button type="button" class="btn" id="btnWarnReflect">🔁 フォルダの変更を台帳に反映</button><div class="small" style="margin-top:4px;">エクスプローラーで動かしたり消したりしたときは、元に戻す代わりに、今のフォルダの状態を台帳に反映できます(書類のファイルには触りません)。</div></div>' +
       '<div class="small" style="margin-top:8px;">この結果は、作業ログに記録しています。</div></div>';
+    const br = $m('btnWarnReflect'); if(br) br.onclick = () => reflectFolder();
     const bd = $m('btnDropMissing');
     if(bd) bd.onclick = () => {
       const paths = new Set(res.missing.map(x => x.path));
@@ -8083,6 +8300,15 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     }
   }
   window.masterExportXlsx = exportXlsx;
+  // ダッシュボードを消してしまったときなどに、いまの台帳から作り直す(書類のファイルには触らない)
+  async function rebuildMaster(){
+    if(!on() || !savedDirHandle){ notify('warn', '保存先フォルダが未設定です。「01 保存先を設定する」で出力フォルダを決めてください。'); return; }
+    if(!(await permOk(true))){ notify('warn', '出力フォルダへのアクセスが許可されませんでした。'); return; }
+    if(!getLedger().length && !confirm('台帳に記録がありません。空のダッシュボードを作りますか?')) return;
+    const ok = await writeMaster(true);
+    if(ok){ workLog('ダッシュボードの作り直し', '台帳 ' + getLedger().length + ' 件から「' + MASTER_NAME + '」を作り直しました'); notify('ok', '「' + MASTER_NAME + '」を、いまの台帳から作り直しました(書類のファイルには触れていません)。'); }
+    else notify('warn', 'ダッシュボードを作り直せませんでした。少し待ってから、もう一度お試しください。');
+  }
 
   function init(){
     const card = $m('masterPanel'); if(!card) return;
@@ -8090,6 +8316,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     card.style.display = '';
     $m('btnMasterSync').addEventListener('click', () => masterSync(true));
     $m('btnMasterXlsx').addEventListener('click', exportXlsx);
+    $m('btnMasterRebuild').addEventListener('click', rebuildMaster);
+    $m('btnMasterReflect').addEventListener('click', () => reflectFolder());
     renderWl(); renderState();
     let tries = 0; const t = setInterval(() => { tries++; if(savedDirHandle || tries > 20){ clearInterval(t); if(savedDirHandle){ topBar(); masterSync(false); } else renderState(); } }, 300);
     const sd = $m('btnSetDir'); if(sd) sd.addEventListener('click', () => { let n = 0; const w = setInterval(() => { n++; if(n > 60){ clearInterval(w); return; } if(savedDirHandle && savedDirHandle !== window.__lastDirMaster){ window.__lastDirMaster = savedDirHandle; clearInterval(w); masterSync(false); } }, 500); });
