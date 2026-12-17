@@ -942,7 +942,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-az</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-ba</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -6477,6 +6477,7 @@ function showBulkPlan(analyses, {canWrite, topDirs}){
     if(dup.length) addMsg(`♻ ${dup.length}件は、同じ内容がすでに台帳にあるため、重複として追加しません。`);
     if(missing.length) addMsg(`📅 ${formatMissingMonths(missing)}のファイルが見当たりません。抜けがないかご確認ください。`, true);
     addMsg('📌 元のファイルは変更・削除せず残します(新しい名前のコピーを書き出します)。');
+    if(SAVE_ENABLED) addMsg('📎 会計ソフトに添付済みの書類や、別の場所で保管している書類も、元のファイルはそのままです。会計ソフト側の添付のやり直しや、元のファイルの削除は不要です。');
     addMsg(canWrite ? '💾 「01 保存先」のフォルダの中に書き出します。' : (SAVE_ENABLED ? '🔒 保存先フォルダが未設定(または許可されていない)ため、実際の書き出しは行わず、振り分け結果のプレビューと台帳記録のみ行います。「01 保存先を設定する」で保存先を選ぶと書き出せます。' : '🔒 デモ版のため、実際の書き出しは行わず、振り分け結果のプレビューと台帳記録のみ行います。'), !canWrite);
 
     const opts = document.createElement('div');
