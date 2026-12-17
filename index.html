@@ -680,6 +680,7 @@
   .ledger-more{margin-top:10px;}
   .ledger-more summary{cursor:pointer; font-size:13px; color:#475569; padding:4px 0;}
   .ledger-more .ledger-actions{margin-top:8px;}
+  .ledger-summary > .ledger-more{flex:0 0 100%; width:100%; margin-top:4px;}   /* 開いても閉じても、ボタンの下の段にそろえる */
   .dz-btn.danger{color:var(--stamp); border-color:var(--stamp);}
   .ledger-table-wrap{
     overflow-x:auto;
@@ -941,7 +942,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-aw</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-ay</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1464,7 +1465,8 @@
         <tr><td>名前変更一覧(元の名前→新しい名前のCSV)</td><td class="center no-mark">─</td><td class="center ok-mark">○(書き出し時に自動作成)</td></tr>
         <tr><td>電帳ダッシュボード(日付・金額の範囲と取引先で検索、一覧CSV)</td><td class="center">プレビューのみ</td><td class="center ok-mark">出力先フォルダに自動作成・更新</td></tr>
         <tr><td>台帳CSV(期間を指定できる)、修正・削除の履歴CSV、事務処理規程のひな形</td><td class="center no-mark">─</td><td class="center ok-mark">○</td></tr>
-        <tr><td>台帳(記録・編集・削除履歴)</td><td class="center">しばらくすると自動で消える</td><td class="center ok-mark">ブラウザ内に継続保存(CSVで保管を推奨)</td></tr>
+        <tr><td>台帳(記録・編集・削除履歴)</td><td class="center">しばらくすると自動で消える</td><td class="center ok-mark">保存先フォルダにも保存(同じフォルダを選べば、パソコンを替えても引き継げる)</td></tr>
+        <tr><td>フォルダの変更を台帳に反映(エクスプローラーで動かしたとき)</td><td class="center no-mark">─</td><td class="center ok-mark">○</td></tr>
         <tr><td>スマホでの撮影・共有</td><td class="center ok-mark">○</td><td class="center ok-mark">○</td></tr>
       </table>
       <p class="small" style="margin-top:8px;color:#64748B">※ 税務調査への対応を保証するものではありません。対象は電子データで受け取った書類です。</p>
