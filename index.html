@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-au</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-av</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1902,7 +1902,7 @@ function refreshFilters(){
     const n = rows.filter(r => (r.date || '').startsWith(m)).length;
     const c = document.createElement('span');
     c.className = 'mchip' + (n === 0 ? ' gap' : '') + ($('fMonth').value === m ? ' on' : '');
-    c.textContent = m + (n === 0 ? ' 抜け?' : ' (' + n + ')');
+    c.textContent = m.replace('-', '') + (n === 0 ? ' 抜け?' : ' (' + n + ')');
     c.onclick = () => { $('fMonth').value = ($('fMonth').value === m ? '' : m); render(); };
     $('months').appendChild(c);
   });
@@ -1941,7 +1941,7 @@ function render(){
     if (mn !== '' && !(Number(r.amount) >= Number(mn))) return false;
     if (mx !== '' && !(Number(r.amount) <= Number(mx))) return false;
     if (vq && !norm([r.vendor, r.companyName].join(' ')).includes(vq)) return false;
-    const hay = norm([r.date, r.vendor, r.companyName, r.amount, r.docType, r.paymentMethod, r.account, r.invoiceNo, r.newFilename, r.originalFilename, r.folder].join(' '));
+    const hay = norm([r.date, dd(r.date), r.vendor, r.companyName, r.amount, r.docType, r.paymentMethod, r.account, r.invoiceNo, r.newFilename, r.originalFilename, r.folder].join(' '));
     return q.every(t => hay.includes(t));
   }).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
 
@@ -1956,13 +1956,13 @@ function render(){
   shownList.forEach(r => {
     const tr = document.createElement('tr');
     if (r.added) tr.className = 'added';
-    const cells = [r.date, r.vendor, yen(r.amount), r.docType, r.account, r.invoiceNo];
+    const cells = [dd(r.date), r.vendor, yen(r.amount), r.docType, r.account, r.invoiceNo];
     cells.forEach((v, i) => {
       const td = document.createElement('td');
       if (i === 2) td.className = 'num';
       td.textContent = v || '';
       if (i === 0 && !r.date) { td.textContent = '(未入力)'; td.style.color = '#D97706'; }
-      if (i === 0 && r.docDate) { const sm = document.createElement('div'); sm.style.cssText = 'font-size:11px;color:#6B6E8E;'; sm.textContent = '締め日(参考) ' + r.docDate; td.appendChild(sm); }
+      if (i === 0 && r.docDate) { const sm = document.createElement('div'); sm.style.cssText = 'font-size:11px;color:#6B6E8E;'; sm.textContent = '締め日(参考) ' + dd(r.docDate); td.appendChild(sm); }
       tr.appendChild(td);
     });
     const tdf = document.createElement('td');
@@ -2116,6 +2116,8 @@ function dashParse(text){
   return {date, amount, vendor, invoiceNo: inv ? inv[0].replace(/\s/g, '') : ''};
 }
 const clean = s => String(s || '').replace(/[\\\/:*?"<>|]/g, '').trim() || '未設定';
+const dd = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s.replace(/-/g, '') : (s || '');   // 画面・CSVの日付は8桁
+const ym8 = s => { const m = String(s || '').match(/^(\d{4})-?(\d{2})/); return m ? m[1] + m[2] : ''; };
 function makeName(r, ext){
   const d = clean(r.date).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1$2$3'), v = clean(r.vendor), a = clean(r.amount) + '円';   // ファイル名の日付は8桁
   if (Array.isArray(CONFIG.fields) && CONFIG.fields.length) {
@@ -2148,7 +2150,7 @@ async function addFile(file){
     failed = true;
   }
   const r = {date: p.date, vendor: p.vendor, amount: p.amount, docType: 'レシート', account: suggestAccount(p.vendor + ' ' + text),
-    invoiceNo: p.invoiceNo, originalFilename: file.name, folder: p.date ? p.date.slice(0, 7) : '要確認', added: true, ext: ext};
+    invoiceNo: p.invoiceNo, originalFilename: file.name, folder: p.date ? ym8(p.date) : '要確認', added: true, ext: ext};
   r.newFilename = makeName(r, ext);
   rows.push(r);
   render();
@@ -2166,11 +2168,12 @@ async function addFile(file){
   }
 }
 function editRow(r){
-  const d = prompt('取引年月日(例:2026-06-10)', r.date || ''); if (d === null) return;
+  let d = prompt('取引年月日(例:20260610)', dd(r.date)); if (d === null) return;
+  d = d.trim().replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
   const v = prompt('取引先', r.vendor || ''); if (v === null) return;
   const a = prompt('金額(数字のみ)', r.amount || ''); if (a === null) return;
   r.date = d.trim(); r.vendor = v.trim(); r.amount = a.replace(/[^0-9]/g, '');
-  r.folder = /^\d{4}-\d{2}/.test(r.date) ? r.date.slice(0, 7) : '要確認';
+  r.folder = /^\d{4}-\d{2}/.test(r.date) ? ym8(r.date) : '要確認';
   r.newFilename = makeName(r, r.ext || 'jpg');
   render();
   log('ok', '修正しました → ' + r.folder + '/' + r.newFilename);
@@ -4566,6 +4569,13 @@ function namingState(docType){
 }
 // ファイル名の日付は、ハイフンなしの8桁(国税庁の一問一答の例「20210131_㈱霞商店_110000」と同じ形)。台帳の日付(2026-12-07)はそのまま
 function fnDate(d){ const t = String(d || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t.replace(/-/g, '') : t; }
+// 画面・CSVに出す日付も8桁(20261205)。台帳の中では「2026-12-05」で持つ(日付の計算・入力欄のため)
+function dispDate(d){ return fnDate(d); }
+// 8桁(20261205)で入力された日付を、台帳の形(2026-12-05)に戻す
+function normDate(v){ const t = String(v || '').trim(); const m = t.match(/^(\d{4})(\d{2})(\d{2})$/); return m ? m[1] + '-' + m[2] + '-' + m[3] : t; }
+// 年月フォルダの名前(202612)。以前の「2026-12」の形も、年月フォルダとして扱う
+function ymFolder(d){ const m = String(d || '').match(/^(\d{4})-?(\d{2})/); return m ? m[1] + m[2] : ''; }
+const YM_FOLDER_RE = /^\d{4}-?\d{2}$/;
 // s: 項目ごとに整形済みの文字列({date, vendor, amount(円付き), docType, editor})
 function composeName(st, s, ext){
   const parts = [];
@@ -4672,7 +4682,7 @@ function updatePreview(){
 // 体験版では保存ボタンが無効化されているため、フィールドを確定した時点(blur)で学習させる
 // 自由入力された日付を「YYYY-MM-DD」形式に自動整形する(スラッシュ・全角数字などを許容)
 function normalizeDateInput(el){
-  const raw = el.value.trim();
+  const raw = normDate(el.value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
   if(!raw) return;
   const d = new Date(raw.replace(/[年月]/g, '-').replace(/日/g, ''));
   if(!isNaN(d)){
@@ -4848,8 +4858,8 @@ function nameForEntry(r){
   return composeName(namingState(r.docType), sv, ext);
 }
 function folderForEntry(before, r){
-  // 年月フォルダ(例:2026-03)に入っているものだけ、日付の月に合わせて移す。それ以外(フォルダ直下・元の構成のまま)は、場所を変えない
-  if(/^\d{4}-\d{2}$/.test(before.folder || '') && /^\d{4}-\d{2}/.test(r.date || '')) return r.date.slice(0, 7);
+  // 年月フォルダ(例:202603。以前の 2026-03 も含む)に入っているものだけ、日付の月に合わせて移す。それ以外(フォルダ直下・元の構成のまま)は、場所を変えない
+  if(YM_FOLDER_RE.test(before.folder || '') && /^\d{4}-\d{2}/.test(r.date || '')) return ymFolder(r.date);
   return before.folder || '';
 }
 // 保存先フォルダの中のファイルを、新しい名前・フォルダへ移す(コピーしてから元を消す)。結果を返す
@@ -4889,6 +4899,8 @@ async function updateLedgerEntry(id, newValues){
   const idx = ledger.findIndex(r => r.id === id);
   if(idx === -1){ renderLedgerTable(); notify('warn', 'この記録が見つかりませんでした(別の画面で消された可能性があります)。'); return; }
   const before = ledger[idx];
+  newValues = Object.assign({}, newValues);
+  ['date', 'dueDate', 'docDate'].forEach(k => { if(k in newValues) newValues[k] = normDate(newValues[k]); });
   const changes = {};
   LEDGER_EDIT_FIELDS.forEach(([key])=>{
     const nv = (newValues[key] ?? '').trim();
@@ -5012,7 +5024,7 @@ function renderLedgerTable(){
   shownRows.forEach(r=>{
     const tr = document.createElement('tr');
     tr.dataset.id = r.id || '';
-    [r.processedAt, r.originalFilename, r.newFilename, r.date, r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, r.dueDate, r.docDate]
+    [r.processedAt, r.originalFilename, r.newFilename, dispDate(r.date), r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, dispDate(r.dueDate), dispDate(r.docDate)]
       .forEach(v=>{
         const td = document.createElement('td');
         td.textContent = v || '';
@@ -5094,7 +5106,7 @@ function startLedgerRowEdit(tr, entry){
   const inputs = {};
   Object.entries(editableIdx).forEach(([key, idx])=>{
     const td = cells[idx];
-    const current = key === 'amount' ? String(entry.amount||'') : (entry[key] || '');
+    const current = key === 'amount' ? String(entry.amount||'') : /^(date|dueDate|docDate)$/.test(key) ? dispDate(entry[key]) : (entry[key] || '');
     td.innerHTML = '';
     const input = document.createElement('input');
     input.type = 'text';
@@ -5175,8 +5187,8 @@ document.getElementById('btnExportCSV').addEventListener('click', ()=>{
   // デモ版:実際の台帳は出力しません。出力されるCSVの形(見本)だけをお見せします。
   const head = ['取引年月日','取引先','金額','書類種類','支払い方法','勘定科目','インボイス番号','会社名(正式)','支払予定日','締め日(参考)','新しいファイル名','保存先フォルダ','元のファイル名','元のフォルダ','処理日時','担当者'];
   const rows = [
-    ['2026-09-30','サンプル商店','1980','レシート','現金','消耗品費','','','','','20260930_サンプル商店_1980円_レシート.jpg','2026-09/','IMG_0001.jpg','(選んだフォルダ直下)','2026-10-01 10:00',''],
-    ['2026-10-13','サンプルカード','4436','カード利用明細','カード支払に準拠','','','','2026-10-13','2026-09-15','20261013_サンプルカード_4436円_カード利用明細.pdf','2026-10/','scan_02.pdf','(選んだフォルダ直下)','2026-10-01 10:01',''],
+    ['20260930','サンプル商店','1980','レシート','現金','消耗品費','','','','','20260930_サンプル商店_1980円_レシート.jpg','202609/','IMG_0001.jpg','(選んだフォルダ直下)','2026-10-01 10:00',''],
+    ['20261013','サンプルカード','4436','カード利用明細','カード支払に準拠','','','','20261013','20260915','20261013_サンプルカード_4436円_カード利用明細.pdf','202610/','scan_02.pdf','(選んだフォルダ直下)','2026-10-01 10:01',''],
     ['※ デモ版です。これは出力形式の見本で、実際の台帳は出力されません。正式版では、期間を指定して(または全件を)CSVで出力できます。','','','','','','','','','','','','','','','']
   ];
   const csv = '﻿' + [head, ...rows].map(row => row.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
@@ -5234,7 +5246,7 @@ document.getElementById('btnCheckGaps').addEventListener('click', ()=>{
 function historyRows(){
   const out = [];
   getLedger().forEach(r => (Array.isArray(r.history) ? r.history : []).forEach(hh => {
-    Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: hh.note ? '修正(' + hh.note + ')' : '修正', file: r.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''}));
+    Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: hh.note ? '修正(' + hh.note + ')' : '修正', file: r.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: /^(date|dueDate|docDate)$/.test(k) ? dispDate(hh.changes[k].from) : hh.changes[k].from, to: /^(date|dueDate|docDate)$/.test(k) ? dispDate(hh.changes[k].to) : hh.changes[k].to, by: hh.by || ''}));
   }));
   getLedgerAudit().forEach(x => { const d = (x.detail && typeof x.detail === 'object') ? x.detail : {};
     (Array.isArray(d.history) ? d.history : []).forEach(hh => Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: '修正', file: d.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''})));
@@ -6387,7 +6399,7 @@ function finalizeAnalyses(analyses){
     a.docType = v.docType; a.paymentMethod = normPM(v.paymentMethod, v.docType); a.account = acctFor(a.docType, v.account);
     a.company = v.company || '';
     a.txns = (v.docType === '銀行取引明細' && Array.isArray(v.txns)) ? v.txns : [];
-    a.sub = v.date.slice(0, 7);
+    a.sub = ymFolder(v.date);
     a.dueDate = computeDueDate(a.paymentMethod, a.docType, v.date);
     a.alreadyOk = nameAlreadySearchable(a.file.name, a.parsed);
     a.newFilename = a.alreadyOk ? a.file.name : computeFilenameParts(v.date, v.vendor, v.amount, v.docType, a.ext);
@@ -6478,7 +6490,7 @@ function showBulkPlan(analyses, {canWrite, topDirs}){
       r.addEventListener('change', renderList);
     };
     mk('keep', '今のフォルダ構成を維持し、ファイル名だけ整える(フォルダの外にあるファイルは年月フォルダへ)', hasSub);
-    mk('month', 'すべて「年月」フォルダ(例:2026-09)に再構成する', !hasSub);
+    mk('month', 'すべて「年月」フォルダ(例:202609)に再構成する', !hasSub);
     box.appendChild(opts);
 
     const list = document.createElement('div');
