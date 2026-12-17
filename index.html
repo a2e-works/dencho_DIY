@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-av</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-aw</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2200,7 +2200,9 @@ function goMain(msg, suffix, doneText){
         else if(CONFIG.appUrl){ try{ mw.location.href = CONFIG.appUrl + suffix; sent = true; opened = true; }catch(e){} }
         if(!sent){ try{ mw.close(); }catch(e){} }
       } else {
-        try{ mw.postMessage(msg, '*'); mw.focus(); }catch(e){}
+        var same = false; try{ same = (mw === window.opener); }catch(e){ same = false; }
+        if(!(sent && same)){ try{ mw.postMessage(msg, '*'); }catch(e){} }   // opener と同じタブには、2回送らない
+        try{ mw.focus(); }catch(e){}
         sent = true;
       }
     }
@@ -5112,6 +5114,7 @@ function startLedgerRowEdit(tr, entry){
     input.type = 'text';
     input.value = current;
     input.style.width = '100%';
+    if(/^(date|dueDate|docDate)$/.test(key)) input.style.minWidth = '7.5em';
     input.style.fontSize = '12px';
     td.appendChild(input);
     inputs[key] = input;
@@ -5143,6 +5146,9 @@ renderLedgerTable();
 // 電帳ダッシュボードの「✏ 修正」から:台帳(05)を開き、その行を編集できる状態にする
 function openLedgerEdit(id){
   if(!id) return;
+  const nowT = Date.now();
+  if(openLedgerEdit._last && openLedgerEdit._last.id === id && nowT - openLedgerEdit._last.t < 2000) return;
+  openLedgerEdit._last = {id, t: nowT};
   const entry = getLedger().find(r => r.id === id);
   if(!entry){ notify('warn', '修正する記録が見つかりませんでした(別のパソコン・ブラウザで登録したか、削除された可能性があります)。'); return; }
   try{ if(location.hash !== '#p05') location.hash = 'p05'; }catch(e){}
@@ -5277,6 +5283,10 @@ const reportEmptyEl = document.getElementById('reportEmpty');
 const toastBox = document.getElementById('toastBox');
 // level: 'info' | 'ok' | 'warn'。ログに残し、画面右下にも短く表示する
 function notify(level, message, {toast = true} = {}){
+  // 同じ文を、3秒以内に続けて出さない(同じ処理が2回呼ばれても、通知は1回)
+  const nowT = Date.now();
+  if(notify._last && notify._last.m === message && nowT - notify._last.t < 3000) return;
+  notify._last = {m: message, t: nowT};
   reportEmptyEl.style.display = 'none';
   const item = document.createElement('div');
   item.className = `report-item ${level}`;
@@ -5288,6 +5298,7 @@ function notify(level, message, {toast = true} = {}){
   reportListEl.appendChild(item);
   reportListEl.scrollTop = reportListEl.scrollHeight;
   if(toast){
+    if([...toastBox.children].some(x => x.textContent === message)) return;   // 同じ文が、まだ表示中なら重ねない
     const el = document.createElement('div');
     el.className = `toast ${level}`;
     el.textContent = message;
