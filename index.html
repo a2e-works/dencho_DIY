@@ -941,7 +941,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261217-bb</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261219-bc</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2557,7 +2557,7 @@ function showFolderGuide(kind){
       '「許可しない」を押すと、中身を読めません。その場合は、もう一度ボタンを押してやり直してください。'
     ] : [
       'このあとフォルダの選択画面が開きます。整理したファイルを保存するフォルダを選び、「フォルダーの選択」を押してください。',
-      'つづけて、Chromeが「〇〇に変更を保存しますか?」「このサイトは〇〇内のファイルを編集できるようになります」と表示します。**「変更を保存」**を押してください。',
+      'つづけて、ブラウザ(Chrome・Edge)が「〇〇に変更を保存しますか?」「このサイトは〇〇内のファイルを編集できるようになります」と表示します。**「変更を保存」**を押してください。',
       'この表示は、整理したコピーをこのフォルダに作るためのブラウザ標準の確認です。既存のファイルを書き換えたり消したりはしません。',
       '元の書類のフォルダとは、別のフォルダ(例:「整理済み」)にすることをおすすめします。一度設定すると記憶します。'
     ]).forEach(t=>{ const li = document.createElement('li'); li.innerHTML = t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); ul.appendChild(li); });
@@ -3196,15 +3196,22 @@ function setLearnMap(map){
   try{ localStorage.setItem('denshou_demo_vendor_learn', JSON.stringify(map)); }catch(e){ console.warn('保存できませんでした', e); }
   learnChanged();
 }
-function findLearnedEntry(rawText){
+function findLearnedEntry(rawText, opt){
+  // 学習した表記の中から、書類に当てはまるものを探す。
+  //  ・読み取った取引先と同じ表記があれば、それを優先 ・なければ、書類の中に見つかる表記のうち、いちばん長いもの
+  //  ・通帳・入出金明細には、銀行明細として覚えたものだけを当てる(引落先のカード名などが本文にあるだけで当たらないように)
   const map = getLearnMap();
-  const lowerText = rawText.toLowerCase();
+  const lowerText = String(rawText || '').toLowerCase();
+  const o = opt || {};
+  const okEntry = e => !o.bank || (e && e.docType === '銀行取引明細');
+  if(o.vendor && map[o.vendor] && okEntry(map[o.vendor])) return { key: o.vendor, entry: map[o.vendor] };
+  let best = null;
   for(const key in map){
-    if(key && lowerText.includes(key.toLowerCase())){
-      return { key, entry: map[key] };
+    if(key && lowerText.includes(key.toLowerCase()) && okEntry(map[key])){
+      if(!best || key.length > best.key.length) best = { key, entry: map[key] };
     }
   }
-  return null;
+  return best;
 }
 
 function learnStmtAnchor(){
@@ -3676,7 +3683,7 @@ function refreshPaymentUI(){
   if(validCard){
     withdrawalLabel.style.display = '';
     fWithdrawal.style.display = '';
-    withdrawalLabel.textContent = stmt ? '引落日(取引年月日として使用)' : '引落(予定)日';
+    withdrawalLabel.textContent = stmt ? '引落日(取引年月日・ファイル名の日付)' : '引落(予定)日';
     const basis = [stmt ? 's' : 'r', cardName, fDate.value].join('|');
     if(fWithdrawal.dataset.manual === '1' && fWithdrawal.dataset.basis === basis){
       // 手で直した引落日は、日付・カードを変えるまで、そのまま使う
@@ -3701,6 +3708,25 @@ fDocType.addEventListener('change', ()=>{
   if(isStatementDoc() && !includeDocType.checked){
     includeDocType.checked = true;
   }
+  // カード利用明細 ⇄ ほかの種類 を行き来したとき、取引年月日(明細では引落日)と締め日が入れ替わらないようにする
+  try{
+    const nowStmt = isStatementDoc();
+    if(typeof window.__prevStmt === 'boolean' && window.__prevStmt !== nowStmt){
+      if(!nowStmt){   // 明細 → ほかの種類:締め日と引落日を覚えておき、取引年月日には引落日を入れる
+        window.__stmtSaved = { closing: fDate.value, wd: fWithdrawal.value, manual: fWithdrawal.dataset.manual === '1' };
+        if(fWithdrawal.value) fDate.value = fWithdrawal.value;
+      } else if(window.__stmtSaved){   // ほかの種類 → 明細:締め日を戻し、手で直した引落日はそのまま使う
+        const sv = window.__stmtSaved, tx = fDate.value;
+        fDate.value = sv.closing || fDate.value;
+        if(sv.manual || (tx && tx !== sv.wd)){
+          fWithdrawal.value = tx || sv.wd;
+          fWithdrawal.dataset.manual = '1';
+          fWithdrawal.dataset.basis = ['s', fCardSelect.value, fDate.value].join('|');
+        }
+      }
+    }
+    window.__prevStmt = nowStmt;
+  }catch(e){}
   refreshPaymentUI();
   learnFromSave();
 });
@@ -3818,7 +3844,7 @@ async function handleFile(file, opts){
     dupAck = false;
     btnSave.textContent = 'この内容で確定・台帳に記録する';
     {
-      const rmatch = findRuleFor(text, file.name);
+      const rmatch = (parsed.docKind === '銀行取引明細') ? null : findRuleFor(text, file.name);   // 通帳・入出金明細には登録済みのルールを当てない(引落先のカード名などが本文にあるだけで当たってしまうため。一括整理と同じ扱い)
       if(rmatch && rmatch.ready){
         parsed.date = rmatch.date; parsed.amount = rmatch.amount; parsed.vendor = rmatch.rule.vendor; parsed.dateNote = '';
         if(rmatch.invoiceNo) parsed.invoiceNo = rmatch.invoiceNo;
@@ -3879,11 +3905,12 @@ async function handleFile(file, opts){
         fCardSelect.value = '';
       }
     } else {
-      fDocType.value = parsed.docKind || 'レシート';
+      fDocType.value = parsed.docKind || guessDocType(text) || 'レシート';
       if(parsed.docKind && !includeDocType.checked) includeDocType.checked = true;
       fPaymentMethod.value = '現金';
       fCardSelect.value = '';
     }
+    window.__stmtSaved = null; try{ window.__prevStmt = isStatementDoc(); }catch(e){}
     if(parsed.dateNote){
       notify('info', `${file.name}:日付は「${parsed.dateNote}」しました。内容をご確認ください。`, {toast:false});
     }
@@ -4408,6 +4435,7 @@ function isBadVendorLine(l){
   if(/登録番号|^T\d{10,}|^円|税込|税抜|^\d+\s?%|^[\(（\)）\s]+$/.test(l)) return true;
   if(/〒|@|https?:|www\.|電話|TEL|FAX|Email|\d{2,4}-\d{2,4}-\d{3,4}|[都道府県].{1,6}[市区町村郡]/i.test(l)) return true;
   if(/[¥￥]|金額|\d{1,3},\d{3}|\d{4,}円/.test(l)) return true;
+  if(/^但し|^但\s|として$|上記正に|領収(いた)?しました/.test(l.replace(/[\s　]+/g, ''))) return true;   // 「但し ○○代として」「上記正に領収いたしました」は取引先ではない
   if(/^[ぁ-ん一-龥]{2,4}証$/.test(l)) return true;   // 「領収証」の誤読(古用証など)
   return false;
 }
@@ -4421,7 +4449,8 @@ function parseText(text, fileName){
   let vendor = cand.vendors[0] ? cand.vendors[0].value : '';
 
   lastRawVendor = vendor;
-  const learned = findLearnedEntry(text) || findLearnedEntry(t);
+  const lopt = { vendor, bank: cand.kind === '銀行取引明細' };
+  const learned = findLearnedEntry(text, lopt) || findLearnedEntry(t, lopt);
   let learnedEntry = learned ? learned.entry : null;
   if(!learnedEntry && vendor && /店$/.test(vendor)){
     // ロゴの読み違い(例:FRERES)で学習キーが合わないとき:「馬橋駅西口店」のような店名部分が、学習済みの正式名(ウェルシア馬橋駅西口店)の末尾と一致すれば、それを使う
@@ -6983,6 +7012,11 @@ function showSingleNext(){
 }
 btnSave.addEventListener('click', async ()=>{
   if(!currentFile) return;
+  if(!ledgerDateNow()){
+    notify('warn', STATEMENT_DOC_TYPES.includes(fDocType.value) ? '引落日(取引年月日)を入力してください。取引年月日は、日付で探すための項目です。' : '取引年月日を入力してください。取引年月日は、日付で探すための項目です(📅 ボタンから選べます)。');
+    try{ (STATEMENT_DOC_TYPES.includes(fDocType.value) && fWithdrawal.style.display !== 'none' ? fWithdrawal : fDate).focus(); }catch(e){}
+    return;
+  }
   { const amtNow = String(fAmount.value || '').replace(/[^0-9]/g, '');
     if(!amtNow || !(parseInt(amtNow, 10) > 0)){
       if(fDocType.value === '銀行取引明細'){
@@ -7033,12 +7067,14 @@ btnSave.addEventListener('click', async ()=>{
     try{
       const perm = await savedDirHandle.queryPermission({mode:'readwrite'});
       if(perm === 'granted' || (await savedDirHandle.requestPermission({mode:'readwrite'})) === 'granted'){
-        const fh = await savedDirHandle.getFileHandle(filename, {create:true});
+        const ymSub = ymFolder(ledgerDateNow());   // 年月フォルダ(例:202612)に入れる。一括整理と同じ置き場所
+        const tdir = ymSub ? await savedDirHandle.getDirectoryHandle(ymSub, {create:true}) : savedDirHandle;
+        const fh = await tdir.getFileHandle(filename, {create:true});
         const writable = await fh.createWritable_disabled_in_demo();
         await writable.write(currentFile);
         await writable.close();
-        try{ if(typeof masterStatLast === 'function') await masterStatLast(filename); }catch(e){}
-        setStatus(`「${savedDirHandle.name}」フォルダへ保存しました。${recorded ? '' : '(台帳は重複のため未追加)'}`, false);
+        try{ if(typeof masterStatLast === 'function') await masterStatLast(filename, ymSub); }catch(e){}
+        setStatus(`「${savedDirHandle.name}${ymSub ? '\\' + ymSub : ''}」フォルダへ保存しました。${recorded ? '' : '(台帳は重複のため未追加)'}`, false);
         return;
       }
     }catch(e){
@@ -7769,9 +7805,9 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     finally{ writing = false; }
   }
   window.masterWriteNow = writeMaster;
-  window.masterStatLast = async function(filename){   // 個別保存:直前に台帳へ入れた分に、サイズ・更新日時を足す
-    const st = await statPath(savedDirHandle, [], filename); if(!st) return;
-    const a = getLedger(); for(let i = a.length - 1; i >= 0; i--){ if(a[i].newFilename === filename && !a[i].isIndex){ a[i].fsize = st.size; a[i].fmtime = st.mtime; a[i].folder = a[i].folder || ''; origSetLedger(a); lastMap = snap(a); break; } }
+  window.masterStatLast = async function(filename, folder){   // 個別保存:直前に台帳へ入れた分に、サイズ・更新日時(と年月フォルダ)を足す
+    const st = await statPath(savedDirHandle, folder ? [folder] : [], filename); if(!st) return;
+    const a = getLedger(); for(let i = a.length - 1; i >= 0; i--){ if(a[i].newFilename === filename && !a[i].isIndex){ a[i].fsize = st.size; a[i].fmtime = st.mtime; a[i].folder = folder || a[i].folder || ''; origSetLedger(a); lastMap = snap(a); break; } }
     masterSoon();
   };
 
