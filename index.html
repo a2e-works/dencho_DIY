@@ -583,8 +583,6 @@
   .pv-scroll.grab{cursor:grabbing; user-select:none;}
   .pv-scroll img,.pv-scroll canvas{display:block; width:100%; height:auto; max-width:none; user-select:none;}
   #inlinePreview .pv-scroll{max-height:56vh;}
-  .ledger-edit-preview .pv-scroll{max-height:60vh;}
-  .ledger-edit-preview td{background:#F8FAFC;}
   .pv-hint{margin-top:5px; font-size:11.5px; color:#475569; text-align:left;}
   .rv-preview.pv-full{position:fixed; inset:0; z-index:10050; max-height:none; border-radius:0; padding:10px; background:#F8FAFC; display:flex; flex-direction:column;}
   .rv-preview.pv-full .pv-scroll{max-height:none; flex:1;}
@@ -705,7 +703,14 @@
     background:var(--stamp); color:#fff; font-weight:700; font-size:11px;
     position:sticky; top:0;
   }
+  .ledger-table tbody tr{background:#fff;}
   .ledger-table tbody tr:nth-child(even){background:#F5FAF7;}
+  /* No. と操作は、表を横に動かしても左に残す */
+  .ledger-table th:nth-child(1), .ledger-table td.lg-no{position:sticky; left:0; z-index:2; width:64px; min-width:64px; max-width:64px; box-sizing:border-box;}
+  .ledger-table th:nth-child(2), .ledger-table td.lg-op{position:sticky; left:64px; z-index:2; box-shadow:2px 0 0 var(--paper-line);}
+  .ledger-table td.lg-no, .ledger-table td.lg-op{background:inherit; font-weight:700;}
+  .ledger-table td.lg-op{font-weight:400;}
+  .ledger-table th:nth-child(1), .ledger-table th:nth-child(2){z-index:3;}
   .ledger-empty{
     padding:20px; text-align:center; font-size:12.5px; color:var(--gray); margin:0;
   }
@@ -949,7 +954,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261220-be</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261220-bm</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1365,9 +1370,9 @@
         <table class="ledger-table" id="ledgerTable">
           <thead>
             <tr>
-              <th>No.</th><th>処理日時</th><th>元のファイル名</th><th>新しいファイル名</th>
+              <th>No.</th><th>操作</th><th>処理日時</th><th>元のファイル名</th><th>新しいファイル名</th>
               <th>取引年月日</th><th>取引先</th><th>金額</th><th>書類種類</th><th>支払い方法</th>
-              <th>勘定科目</th><th>インボイス番号</th><th>支払予定日</th><th>締め日(参考)</th><th>履歴</th><th>操作</th>
+              <th>勘定科目</th><th>インボイス番号</th><th>支払予定日</th><th>締め日(参考)</th><th>履歴</th>
             </tr>
           </thead>
           <tbody id="ledgerTbody"></tbody>
@@ -1565,7 +1570,9 @@
       <p class="learn-desc" style="margin:0 0 10px;">学習済み:取引先の表記 <b id="learnCountVendor">0</b> 件 / 書類ルール <b id="learnCountRule">0</b> 件</p>
       <button type="button" class="dz-btn ghost" id="learnClearBtn" style="padding:4px 14px;font-size:12.5px;">学習内容をすべて消去</button>
       <div id="learnExportBox" style="display:none;margin-top:12px;padding:10px 12px;border:1px solid var(--paper-line);border-radius:8px;background:#F8FAF9;">
-        <p class="small" style="margin:0 0 6px;"><b>読み取れない書式の、対応を依頼する(任意)</b><br>うまく読み取れない書式があるときは、学習した内容を、ファイル(JSON)として書き出し、サポートに送って対応を依頼できます。<b>自動では送信されません。</b>ご自身で、メールかココナラのメッセージにファイルを添付した場合のみ、届きます。対応できた書式は、次の更新に組み込みます(改善することをお約束するものではありません)。内容は、書式の追加にのみ使用します。無料更新の条件ではありません。</p>
+        <p class="small" style="margin:0 0 6px;"><b>読み取れない書式の、対応を依頼する(任意)</b><br>うまく読み取れない書式があるときは、学習した内容を、ファイル(JSON)として書き出し、サポートに送って対応を依頼できます。<b>自動では送信されません。</b>ご自身で、メールかココナラのメッセージにファイルを添付した場合のみ、届きます。
+対応できた書式は、製品版の更新パッチと、この体験版の公開ページに組み込みます(改善することをお約束するものではありません)。<b>依頼した方のパソコンでは、学習した内容がすでに当てはまっているので、更新を待たずに、これまでどおり使えます。</b>内容は、書式の追加にのみ使用します。
+</p>
         <p class="small" style="margin:0 0 8px;">書き出し前に、中身を確認できます。台帳・金額・書類の画像・ファイルの保存先は、含まれません。<br><b style="color:#B45309;">⚠ 送る前に、個人名・住所・電話番号などが含まれていないか、中身を必ずご確認ください。</b>取引先名やカード名に、個人のお名前が入っていることがあります。いただいたファイルは、書式の対応にだけ使い、対応が済んだら削除します。</p>
         <button type="button" class="dz-btn ghost" id="learnExportBtn" style="padding:4px 14px;font-size:12.5px;">対応依頼用ファイルを書き出す</button>
       </div>
@@ -1597,6 +1604,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>電帳ダッシュボード</title>
 <style>
+th.sortable{cursor:pointer;user-select:none;white-space:nowrap;} th.sortable:hover{text-decoration:underline;} th.sortable::after{content:attr(data-mark);color:#4338CA;} th.sortable[data-mark='']::after{content:' ⇅';color:#CBD5E1;}
 :root{--g:#3B3FB8;--gs:#E4E6FA;--ink:#1B1D3A;--soft:#4B4E73;--line:#DCDEF0;--bg:#F3F4FB;--warn:#D97706;--gray:#6B6E8E;}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic',Meiryo,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;}
@@ -1706,7 +1714,7 @@ a{color:#2D31A0;font-weight:500;}
     <div class="stats" id="stats"></div>
     <div style="overflow-x:auto;">
       <table>
-        <thead><tr><th>No.</th><th>取引年月日</th><th>取引先</th><th>金額</th><th>書類</th><th>勘定科目</th><th>インボイス番号</th><th>ファイル(フォルダ名=フォルダを開く / ファイル名=ファイルを開く)</th><th></th></tr></thead>
+        <thead><tr><th class="sortable" data-sort="no">No.</th><th class="sortable" data-sort="date">取引年月日</th><th class="sortable" data-sort="vendor">取引先</th><th class="sortable" data-sort="amount">金額</th><th class="sortable" data-sort="docType">書類</th><th class="sortable" data-sort="account">勘定科目</th><th class="sortable" data-sort="invoiceNo">インボイス番号</th><th>ファイル(フォルダ名=フォルダを開く / ファイル名=ファイルを開く)</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
@@ -1911,6 +1919,21 @@ function demoOpenNote(kind){
   x.onclick = function(){ d.remove(); }; d.appendChild(x); document.body.appendChild(d);
   setTimeout(function(){ if(d.parentNode) d.remove(); }, 12000);
 }
+// 並べ替え:見出しを押すと、その列で並べ替え(もう一度押すと逆順)。最初は取引年月日の新しい順
+const SORT = { key: 'date', dir: -1 };
+function sortCmp(x, y){
+  const k = SORT.key; let a = x[k], b = y[k];
+  if (k === 'amount'){ a = Number(a) || 0; b = Number(b) || 0; return (a - b) * SORT.dir || (y.date || '').localeCompare(x.date || ''); }
+  if (k === 'no'){ a = noStr(x); b = noStr(y); }
+  a = String(a || ''); b = String(b || '');
+  if (!a && b) return 1; if (a && !b) return -1;   // 空欄は、どちらの向きでも下に
+  return a.localeCompare(b, 'ja') * SORT.dir || (y.date || '').localeCompare(x.date || '');
+}
+document.addEventListener('click', ev => {
+  const th = ev.target.closest && ev.target.closest('th.sortable'); if (!th) return;
+  const k = th.dataset.sort; if (SORT.key === k) SORT.dir = -SORT.dir; else { SORT.key = k; SORT.dir = (k === 'date' || k === 'no' || k === 'amount') ? -1 : 1; }
+  render();
+});
 function noStr(r){ if(!r) return ''; if(r.isIndex) return r.no ? (r.no + '-' + (r.subNo || '')) : ''; return r.no ? String(r.no) : ''; }
 function render(){
   refreshFilters();
@@ -1927,12 +1950,13 @@ function render(){
     if (vq && !norm([r.vendor, r.companyName].join(' ')).includes(vq)) return false;
     const hay = norm([noStr(r), 'no' + noStr(r), 'no.' + noStr(r), r.date, dd(r.date), r.vendor, r.companyName, r.amount, r.docType, r.paymentMethod, r.account, r.invoiceNo, r.newFilename, r.originalFilename, r.folder].join(' '));
     return q.every(t => hay.includes(t));
-  }).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  }).sort(sortCmp);
 
   window.__list = list;
+  document.querySelectorAll('th.sortable').forEach(th => { const k = th.dataset.sort; th.dataset.mark = (k === SORT.key) ? (SORT.dir > 0 ? ' ▲' : ' ▼') : ''; });
   const shownList = PAGE ? list.slice(0, PAGE) : list;
   const total = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  $('stats').textContent = list.length + ' 件 / 合計 ' + total.toLocaleString('ja-JP') + '円(全 ' + rows.length + ' 件中)';
+  $('stats').textContent = list.length + ' 件 / 合計 ' + total.toLocaleString('ja-JP') + '円(全 ' + rows.length + ' 件中)・表の見出しを押すと並べ替えできます';
   $('empty').style.display = list.length ? 'none' : 'block';
 
   const tb = $('tbody');
@@ -4796,25 +4820,33 @@ function getLedger(){
   try{
     const a = JSON.parse(localStorage.getItem('denshou_demo_ledger') || '[]');
     a.forEach(r => { if(r && NO_ACCOUNT_TYPES.includes(r.docType) && r.account) r.account = ''; });
+    // 項番(No.)がまだ付いていない記録(前の版で登録した分など)があれば、ここで付けて保存する
+    const n0 = a.filter(r => r && !r.isIndex && !LEDGER_NO_RE.test(String(r.no || ''))).length;
+    if(n0){ try{ assignLedgerNos(a); localStorage.setItem('denshou_demo_ledger', JSON.stringify(a)); window.__ledgerNoAssigned = (window.__ledgerNoAssigned || 0) + n0; }catch(e){} }
     return a;
   }
   catch(e){ return []; }
 }
 // 台帳の項番(No.)。登録した順の通し番号で、一度付けた番号は変えず、使い回さない(削除した番号は欠番。理由は修正・削除の履歴で分かる)
 // 取引明細(索引)の行は、親の書類の番号+枝番(例:12-1)
-function ledgerNoStr(r){ if(!r) return ''; if(r.isIndex) return r.no ? (r.no + '-' + (r.subNo || '')) : ''; return r.no ? String(r.no) : ''; }
+// 項番は「D+6桁の通し番号」(例:D000001)。登録した順に1つずつ増やし、変えない・使い回さない(削除した番号は欠番)
+// 先頭を英字にしているのは、CSVをExcelで開いても先頭の0が消えたり日付に変わったりしないため。取引明細(索引)の行は親の番号+枝番(例:D000012-1)
+const LEDGER_NO_RE = /^D(\d{6,})$/;
+function ledgerNoStr(r){ if(!r || !r.no) return ''; return r.isIndex ? (r.no + '-' + (r.subNo || '')) : String(r.no); }
 function assignLedgerNos(arr){
   if(!arr || !arr.length) return;
-  let max = 0;
-  arr.forEach(r => { if(r && !r.isIndex && r.no > max) max = r.no; });
-  try{ getLedgerAudit().forEach(x => { const n = x && x.detail && Number(x.detail.no); if(n > max) max = n; }); }catch(e){}
+  let max = 0;   // 今までで一番大きい番号(台帳と、削除の記録の両方から。番号を使い回さないため)
+  const see = v => { const m = String(v || '').match(LEDGER_NO_RE); if(m && Number(m[1]) > max) max = Number(m[1]); };
+  arr.forEach(r => { if(r && !r.isIndex) see(r.no); });
+  try{ getLedgerAudit().forEach(x => see(x && x.detail && x.detail.no)); }catch(e){}
+  arr.forEach(r => { if(r && !r.isIndex && r.no && !LEDGER_NO_RE.test(String(r.no))) delete r.no; });   // 前の形の番号は、新しい形に付け直す
   const need = arr.map((r, i) => ({r, i})).filter(x => x.r && !x.r.isIndex && !x.r.no);
   need.sort((a, b) => ((a.r.recordedAtTs || 0) - (b.r.recordedAtTs || 0)) || (a.i - b.i));
-  need.forEach(x => { x.r.no = ++max; });
+  need.forEach(x => { max += 1; x.r.no = 'D' + String(max).padStart(6, '0'); });
   const byId = new Map(arr.filter(r => r && !r.isIndex).map(r => [r.id, r]));
   const subMax = new Map();
-  arr.forEach(r => { if(r && r.isIndex && r.subNo){ subMax.set(r.parentId, Math.max(subMax.get(r.parentId) || 0, r.subNo)); } });
-  arr.forEach(r => { if(!r || !r.isIndex) return; const pa = byId.get(r.parentId); if(!pa || !pa.no) return; r.no = pa.no; if(!r.subNo){ const k = (subMax.get(r.parentId) || 0) + 1; subMax.set(r.parentId, k); r.subNo = k; } });
+  arr.forEach(r => { if(r && r.isIndex && r.subNo && r.no === (byId.get(r.parentId) || {}).no){ subMax.set(r.parentId, Math.max(subMax.get(r.parentId) || 0, r.subNo)); } });
+  arr.forEach(r => { if(!r || !r.isIndex) return; const pa = byId.get(r.parentId); if(!pa || !pa.no) return; if(r.no !== pa.no){ r.no = pa.no; delete r.subNo; } if(!r.subNo){ const k = (subMax.get(r.parentId) || 0) + 1; subMax.set(r.parentId, k); r.subNo = k; } });
 }
 function setLedger(arr){
   (arr || []).forEach(r => { if(r && NO_ACCOUNT_TYPES.includes(r.docType) && r.account) r.account = ''; });
@@ -5192,6 +5224,8 @@ function describeChanges(changes){
 }
 
 function renderLedgerTable(){
+  // 項番(No.)がまだ付いていない記録(前の版で登録した分など)があれば、ここで1回だけ付ける
+  try{ const L0 = getLedger(), n0 = window.__ledgerNoAssigned || 0; if(n0 && window.workLog){ window.__ledgerNoAssigned = 0; setLedger(L0); window.workLog('項番の付与', n0 + '件の記録に、項番(No.)を付けました(「D+6桁の通し番号」の形。登録した順)'); } }catch(e){ console.warn('ledger no', e); }
   const ledgerAll = getLedger();
   const rf = window.__ledgerRuleFilter;
   const ledger = rf ? ledgerAll.filter(x => !x.isIndex && (rf.ids ? rf.ids.includes(x.id) : (x.ruleId === rf.id || x.learnedRuleId === rf.id))) : ledgerAll;
@@ -5212,7 +5246,9 @@ function renderLedgerTable(){
   shownRows.forEach(r=>{
     const tr = document.createElement('tr');
     tr.dataset.id = r.id || '';
-    [ledgerNoStr(r), r.processedAt, r.originalFilename, r.newFilename, dispDate(r.date), r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, dispDate(r.dueDate), dispDate(r.docDate)]
+    const noTd = document.createElement('td'); noTd.textContent = ledgerNoStr(r); noTd.className = 'lg-no'; tr.appendChild(noTd);
+    const opTd = document.createElement('td'); opTd.className = 'lg-op'; tr.appendChild(opTd);   // 操作(見る・編集・削除)は No. のすぐ右。横に動かしても、No. と一緒に左に残る
+    [r.processedAt, r.originalFilename, r.newFilename, dispDate(r.date), r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, dispDate(r.dueDate), dispDate(r.docDate)]
       .forEach(v=>{
         const td = document.createElement('td');
         td.textContent = v || '';
@@ -5237,18 +5273,18 @@ function renderLedgerTable(){
       });
     }
     historyTd.appendChild(histBtn);
+    let flagEl = null;
     if(r.reviewFlag && !r.isIndex){   // 「要見直し」の印(同じ書式の書類の間違いに気づいたときに付く)。直すか「問題なし」で消える
       const fl = document.createElement('div'); fl.style.cssText = 'margin-top:3px;font-size:11.5px;color:#B45309;font-weight:700;white-space:nowrap;';
       fl.textContent = '⚠要見直し'; fl.title = r.reviewFlag.reason || '';
       const okb = document.createElement('button'); okb.type = 'button'; okb.className = 'history-toggle'; okb.textContent = '問題なし'; okb.style.marginLeft = '4px';
       okb.addEventListener('click', () => clearReviewFlag(r.id, '問題なし'));
-      fl.appendChild(okb); historyTd.appendChild(fl);
+      fl.appendChild(okb); flagEl = fl;   // 印と「問題なし」は、左の操作列に出す(右端だと、どの行か分かりにくいため)
       tr.style.background = '#FFFBEB';
     }
     tr.appendChild(historyTd);
 
-    // 操作列:編集・削除
-    const opTd = document.createElement('td');
+    // 操作列:編集・削除(セルは No. の右に作ってある)
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
     editBtn.className = 'history-toggle';
@@ -5292,7 +5328,7 @@ function renderLedgerTable(){
     opTd.appendChild(editBtn);
     opTd.appendChild(document.createTextNode(' '));
     opTd.appendChild(delBtn);
-    tr.appendChild(opTd);
+    if(flagEl) opTd.appendChild(flagEl);
 
     ledgerTbody.appendChild(tr);
   });
@@ -5326,55 +5362,49 @@ async function openLedgerFile(r){
     return null;
   }
 }
+// 台帳の1件を直す画面。左に書類、右に入力欄(1件ずつの確認画面と同じ並び)。表の横スクロールなしで見比べられる
 function startLedgerRowEdit(tr, entry){
-  // 編集中は、行のすぐ下に書類を出して、見比べながら直せるようにする
+  const ov = h('div', {class:'rv-overlay'});
+  const card = h('div', {class:'rv-card'});
+  const left = h('div', {class:'rv-left'});
+  const fileLabel = (entry.folder ? entry.folder + '/' : '') + (entry.newFilename || '');
+  left.appendChild(h('div', {class:'rv-file', text: fileLabel}));
+  const box = h('div', {class:'rv-preview'});
+  left.appendChild(box);
   if(SAVE_ENABLED && !entry.isIndex && entry.newFilename){
-    try{
-      const old = tr.parentNode && tr.parentNode.querySelector('.ledger-edit-preview'); if(old) old.remove();
-      const pr = document.createElement('tr'); pr.className = 'ledger-edit-preview';
-      const td = document.createElement('td'); td.colSpan = tr.children.length || 15;
-      const box = document.createElement('div'); box.className = 'rv-preview'; box.textContent = '書類を読み込んでいます…';
-      td.appendChild(box); pr.appendChild(td); tr.after(pr);
-      openLedgerFile(entry).then(f => { if(f) fillPreview(box, f); else box.textContent = '書類のファイルが見つかりませんでした(台帳の内容だけ直せます)。'; });
-    }catch(e){ console.warn(e); }
+    box.textContent = '書類を読み込んでいます…';
+    openLedgerFile(entry).then(f => { if(!document.body.contains(box)) return; if(f) fillPreview(box, f); else box.textContent = '書類のファイルが見つかりませんでした(台帳の内容だけ直せます)。'; });
+  } else {
+    box.textContent = SAVE_ENABLED ? '(この行には、見られる書類のファイルがありません)' : '(体験版では、保存先に書類を保存しないため、ここに書類は出ません)';
   }
-  const cells = tr.querySelectorAll('td');
-  // 列構成:0項番 1処理日時 2元ファイル名 3新ファイル名 4日付 5取引先 6金額 7書類種類 8支払い方法 9勘定科目 10インボイス番号 11支払予定日 12締め日(参考) 12履歴 13操作
-  const editableIdx = { date:4, vendor:5, amount:6, docType:7, paymentMethod:8, account:9, invoiceNo:10, dueDate:11, docDate:12 };
   const inputs = {};
-  Object.entries(editableIdx).forEach(([key, idx])=>{
-    const td = cells[idx];
-    const current = key === 'amount' ? String(entry.amount||'') : /^(date|dueDate|docDate)$/.test(key) ? dispDate(entry[key]) : (entry[key] || '');
-    td.innerHTML = '';
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = current;
-    input.style.width = '100%';
-    if(/^(date|dueDate|docDate)$/.test(key)) input.style.minWidth = '7.5em';
-    input.style.fontSize = '12px';
-    td.appendChild(input);
-    inputs[key] = input;
+  const fieldsBox = h('div', {});
+  LEDGER_EDIT_FIELDS.forEach(([key, label]) => {
+    const isDate = /^(date|dueDate|docDate)$/.test(key);
+    const cur = key === 'amount' ? String(entry.amount || '') : isDate ? dispDate(entry[key]) : (entry[key] || '');
+    const inp = h('input', {type:'text', class:'rv-in'}); inp.value = cur;
+    if(isDate) inp.placeholder = '例:20261127';
+    inputs[key] = inp;
+    fieldsBox.appendChild(h('div', {class:'rv-field'}, h('label', {text: label}), inp));
   });
-  const opTd = cells[13];
-  opTd.innerHTML = '';
-  const saveBtn = document.createElement('button');
-  saveBtn.type = 'button';
-  saveBtn.className = 'history-toggle';
-  saveBtn.textContent = '✓保存';
-  saveBtn.addEventListener('click', ()=>{
-    const newValues = {};
-    Object.entries(inputs).forEach(([key, input])=>{ newValues[key] = input.value; });
-    saveBtn.disabled = true; saveBtn.textContent = '保存中…';
-    updateLedgerEntry(entry.id, newValues).catch(err => { console.error(err); saveBtn.disabled = false; saveBtn.textContent = '✓保存'; });
-  });
-  const cancelBtn = document.createElement('button');
-  cancelBtn.type = 'button';
-  cancelBtn.className = 'history-toggle';
-  cancelBtn.textContent = '✕キャンセル';
-  cancelBtn.addEventListener('click', renderLedgerTable);
-  opTd.appendChild(saveBtn);
-  opTd.appendChild(document.createTextNode(' '));
-  opTd.appendChild(cancelBtn);
+  const close = () => { ov.remove(); lockScroll(false); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if(e.key === 'Escape' && !document.querySelector('.pv-full')) close(); };
+  document.addEventListener('keydown', onKey);
+  const saveBtn = h('button', {type:'button', class:'rv-btn primary', text:'✓ 保存', onclick: () => {
+    const nv = {}; Object.entries(inputs).forEach(([k, inp]) => { nv[k] = inp.value; });
+    close();
+    updateLedgerEntry(entry.id, nv).catch(err => { console.error(err); notify('error', '保存できませんでした:' + (err && err.message || err)); });
+  }});
+  const cancelBtn = h('button', {type:'button', class:'rv-btn', text:'キャンセル(何も変えません)', onclick: () => { close(); renderLedgerTable(); }});
+  const right = h('div', {class:'rv-right'},
+    h('div', {class:'rv-head', text: `${entry.no ? entry.no + ' の' : ''}修正`}),
+    h('div', {class:'rv-banner new', text: '左の書類と見比べて直し、「保存」を押してください。ファイル名と年月フォルダも合わせて直り、修正の履歴に残ります。日付は「20261127」の形で入れてください。'}),
+    fieldsBox,
+    h('div', {class:'rv-actions'}, saveBtn, cancelBtn));
+  card.appendChild(left); card.appendChild(right); ov.appendChild(card);
+  document.body.appendChild(ov); lockScroll(true);
+  setTimeout(() => { try{ inputs.date.focus(); }catch(e){} }, 50);
+  try{ if(tr){ tr.style.boxShadow = '0 0 0 3px #F59E0B'; } }catch(e){}
 }
 pruneExpiredLedgerEntries();
 renderLedgerTable();
@@ -5398,8 +5428,8 @@ function openLedgerEdit(id){
     setTimeout(() => { tr.style.boxShadow = ''; }, 3000);
     const f = tr.querySelector('input'); if(f) try{ f.focus(); }catch(e){}
     notify('info', SAVE_ENABLED
-      ? '枠で囲んだ行を修正して、「✓保存」を押してください。ファイル名と年月フォルダも合わせて直ります。'
-      : '枠で囲んだ行を修正して、「✓保存」を押してください(体験版では、ファイル名は変わりません)。');
+      ? '修正の画面で直して、「保存」を押してください。ファイル名と年月フォルダも合わせて直ります。'
+      : '修正の画面で直して、「保存」を押してください(体験版では、ファイル名は変わりません)。');
   }, 300);
 }
 try{
@@ -8210,8 +8240,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     }
     return out;
   }
-  const isOwnFile = p => /\.crswap$/i.test(p) || p === MASTER_NAME || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || p.startsWith((typeof BULK_REVIEW_FOLDER !== 'undefined' ? BULK_REVIEW_FOLDER : '要確認') + '/');
-  const ownOut = p => p === MASTER_NAME || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || /\.crswap$/i.test(p) || /\.tmp$/i.test(p);
+  const isOwnFile = p => /\.crswap$/i.test(p) || p === MASTER_NAME || p === '会計ソフト確認リスト.csv' || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || p.startsWith((typeof BULK_REVIEW_FOLDER !== 'undefined' ? BULK_REVIEW_FOLDER : '要確認') + '/');
+  const ownOut = p => p === MASTER_NAME || p === '会計ソフト確認リスト.csv' || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || /\.crswap$/i.test(p) || /\.tmp$/i.test(p);
   let lastCheck = null;
   const fmtSec = t => { const d = new Date(t); return formatDateTime(d) + ':' + String(d.getSeconds()).padStart(2, '0'); };
   async function integrityCheck(interactive){
@@ -8231,9 +8261,12 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       if(r.fsize != null && r.fsize !== f.size) why.push('サイズ ' + r.fsize + ' → ' + f.size + ' バイト');
       if(why.length) changed.push({path, why: why.join('、')});
     });
-    const unknown = files.filter(f => !known.has(f.path) && !isOwnFile(f.path)).map(f => ({path: f.path}));
+    // 台帳で削除して「ファイルは残した」ものは、わざと残したファイルなので、不一致に数えない(反映の画面には「残してあるファイル」として出る)
+    const keptNames = new Set(getLedgerAudit().filter(a => a && a.detail && String(a.detail.fileAction || '').includes('ファイルは残した')).map(a => a.detail.newFilename));
+    const unknown = files.filter(f => !known.has(f.path) && !isOwnFile(f.path) && !keptNames.has(f.name)).map(f => ({path: f.path}));
+    const keptFound = files.filter(f => !known.has(f.path) && !isOwnFile(f.path) && keptNames.has(f.name)).map(f => ({path: f.path}));
     const evid = files.filter(f => !ownOut(f.path));   // 電帳DIYが作った管理用ファイル(ダッシュボード・一覧CSV・Excel)は、書類として数えない
-    const res = {at: nowStr(), total: evid.length, ledger: led.length, missing, changed, unknown, files: evid};
+    const res = {at: nowStr(), total: evid.length, ledger: led.length, missing, changed, unknown, kept: keptFound, files: evid};
     lastCheck = res;
     const bad = missing.length + changed.length + unknown.length;
     const L = getWorkLog();
@@ -8261,7 +8294,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   function planReflect(res){
     const led = getLedger().filter(r => r && !r.isIndex && r.newFilename);
     const byPath = new Map(led.map(r => [(r.folder ? r.folder + '/' : '') + r.newFilename, r]));
-    const unknown = res.unknown.map(u => res.files.find(f => f.path === u.path) || {path: u.path, name: u.path.split('/').pop(), rel: u.path.split('/').slice(0, -1)});
+    const unknown = res.unknown.concat(res.kept || []).map(u => res.files.find(f => f.path === u.path) || {path: u.path, name: u.path.split('/').pop(), rel: u.path.split('/').slice(0, -1)});
     const used = new Set();
     const moved = [], ambiguous = [], deleted = [];
     res.missing.forEach(m => {
@@ -8297,6 +8330,15 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const plan = planReflect(res);
     const n = plan.moved.length + plan.ambiguous.length + plan.deleted.length + plan.changed.length + plan.added.length;
     if(!n){
+      if(!opts.quiet && plan.keptFiles.length && !plan.others.length && !plan.copies.length){
+        const ul = h('ul'); ul.style.cssText = 'margin:4px 0 0 1.2em;padding:0;font-size:13px;word-break:break-all;';
+        plan.keptFiles.slice(0, 30).forEach(f => ul.appendChild(h('li', {text: f.path})));
+        if(plan.keptFiles.length > 30) ul.appendChild(h('li', {text: '…ほか ' + (plan.keptFiles.length - 30) + ' 件'}));
+        await modalChoice('✓ 保存先フォルダと台帳は一致しています',
+          ['台帳に反映する変更はありません。', '台帳で削除して、残してあるファイル(' + plan.keptFiles.length + ' 件)は、次のとおりです。台帳には戻しません。要らなければ、エクスプローラーで消して構いません。'],
+          [['ok', '閉じる', 'primary']], ul);
+        return true;
+      }
       if(!opts.quiet) notify('ok', (plan.others.length || plan.keptFiles.length || plan.copies.length) ? '台帳に反映する変更はありません(台帳にないファイルは、下の一覧をご確認ください)。' : '保存先フォルダと台帳は一致しています。反映する変更はありません。');
       return true;
     }
@@ -8382,7 +8424,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
       ov.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;border-radius:14px;max-width:560px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.75;">'
         + '<div style="font-weight:700;font-size:16px;margin-bottom:8px;">' + (first ? '📂 保存先フォルダに「' + esc(MASTER_NAME) + '」を作りました' : '📂 電帳ダッシュボードを開きます') + '</div>'
-        + '<p style="margin:0 0 8px;padding:8px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;">💡 <b>書類を直すときや消すときは、電帳DIYの「05 台帳」から行うのがおすすめです。</b><br>いつ・何を変えたかが、訂正・削除の履歴に正確に残ります(ダッシュボードの「✏ 修正」からも開けます)。台帳で削除すると、ファイルも一緒に消すか選べます。</p>'
+        + '<p style="margin:0 0 8px;padding:8px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;">💡 <b>書類を直すときや消すときは、電帳DIYの「05 台帳」から行うのがおすすめです。</b><br>いつ・何を変えたかが、訂正・削除の履歴に正確に残ります(ダッシュボードの「✏ 修正」からも開けます)。台帳で削除しても、書類のファイルは保存先フォルダに残ります(不要ならエクスプローラーで消してください)。</p>'
         + '<ul style="margin:0 0 8px 1.2em;padding:0;">'
         + '<li>エクスプローラーで動かしたり消したりしたときは、電帳DIYが食い違いを見つけてお知らせします。</li>'
         + '<li>そのときは「05 台帳」の「🔁 フォルダの変更を台帳に反映」を押すと、今のフォルダの状態に台帳を合わせられます(反映した日時が、履歴に残ります)。</li>'
