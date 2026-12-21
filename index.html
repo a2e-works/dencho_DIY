@@ -620,6 +620,7 @@
   .rv-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
   .rv-btn:disabled{opacity:.45; cursor:not-allowed;}
   .rv-in.need{border-color:#DC2626; background:#FEF2F2;}
+  .card-rule input.need{border-color:#F59E0B; background:#FFFBEB;}
   .rv-in.weak{background:#FFFBEB; border-color:#F59E0B;}
   .rv-need-msg{color:#B91C1C; font-size:12px; margin-top:2px;}
   .rv-weak-msg{color:#92400E; font-size:12px; margin-top:2px;}
@@ -954,7 +955,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261220-bm</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-bo</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1499,7 +1500,7 @@
       <div class="card-head">
         <span id="cardToggleLabel">支払いカード情報登録 0件</span>
         <span class="card-head-btns">
-          <button type="button" class="dz-btn ghost" id="btnAddCardManual">✎ 自分で入力</button>
+          <button type="button" class="dz-btn ghost" id="btnAddCardManual">＋ 自分で入力して登録</button>
           <button type="button" class="dz-btn" id="btnAddCard" style="background:var(--stamp);color:#fff;border-color:var(--stamp);">+ 新規登録</button>
         </span>
       </div>
@@ -1529,7 +1530,7 @@
           <button type="button" class="dz-btn ghost" id="setGoogleClear">消去</button>
         </div>
         <div class="small" id="setGoogleMsg"></div>
-        <p class="small" style="margin-top:14px;"><b>複数人で使うとき</b>:台帳はブラウザごとに別々に保存されるため、別のパソコンで使うと台帳は合流しません。また、このツールにはログインや権限の仕組みがありません。書類フォルダを「誰が見られる・変えられるか」は、Googleドライブのフォルダの共有設定で決めてください。</p>
+        <p class="small" style="margin-top:14px;"><b>複数人で使うとき</b>:台帳は、出力先フォルダの「電帳ダッシュボード.html」で引き継ぎます。同じ出力先フォルダを、2台以上のパソコンで同時に使わないでください(記録が食い違うことがあります)。また、このツールにはログインや権限の仕組みがありません。書類フォルダを「誰が見られる・変えられるか」は、フォルダの共有設定(OneDrive・Googleドライブなどを使う場合は、その共有設定)で決めてください。</p>
       </div>
 
       <div class="set-item" id="netCheck">
@@ -1714,7 +1715,7 @@ a{color:#2D31A0;font-weight:500;}
     <div class="stats" id="stats"></div>
     <div style="overflow-x:auto;">
       <table>
-        <thead><tr><th class="sortable" data-sort="no">No.</th><th class="sortable" data-sort="date">取引年月日</th><th class="sortable" data-sort="vendor">取引先</th><th class="sortable" data-sort="amount">金額</th><th class="sortable" data-sort="docType">書類</th><th class="sortable" data-sort="account">勘定科目</th><th class="sortable" data-sort="invoiceNo">インボイス番号</th><th>ファイル(フォルダ名=フォルダを開く / ファイル名=ファイルを開く)</th><th></th></tr></thead>
+        <thead><tr><th class="sortable" data-sort="no">No.</th><th class="sortable" data-sort="date">取引年月日</th><th class="sortable" data-sort="vendor">取引先</th><th class="sortable" data-sort="amount">金額</th><th class="sortable" data-sort="docType">書類</th><th class="sortable" data-sort="account">勘定科目</th><th class="sortable" data-sort="invoiceNo">インボイス番号</th><th class="sortable" data-sort="updated">更新日時</th><th>ファイル(フォルダ名=フォルダを開く / ファイル名=ファイルを開く)</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
@@ -1931,7 +1932,7 @@ function sortCmp(x, y){
 }
 document.addEventListener('click', ev => {
   const th = ev.target.closest && ev.target.closest('th.sortable'); if (!th) return;
-  const k = th.dataset.sort; if (SORT.key === k) SORT.dir = -SORT.dir; else { SORT.key = k; SORT.dir = (k === 'date' || k === 'no' || k === 'amount') ? -1 : 1; }
+  const k = th.dataset.sort; if (SORT.key === k) SORT.dir = -SORT.dir; else { SORT.key = k; SORT.dir = (k === 'date' || k === 'no' || k === 'amount' || k === 'updated') ? -1 : 1; }
   render();
 });
 function noStr(r){ if(!r) return ''; if(r.isIndex) return r.no ? (r.no + '-' + (r.subNo || '')) : ''; return r.no ? String(r.no) : ''; }
@@ -1956,7 +1957,7 @@ function render(){
   document.querySelectorAll('th.sortable').forEach(th => { const k = th.dataset.sort; th.dataset.mark = (k === SORT.key) ? (SORT.dir > 0 ? ' ▲' : ' ▼') : ''; });
   const shownList = PAGE ? list.slice(0, PAGE) : list;
   const total = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  $('stats').textContent = list.length + ' 件 / 合計 ' + total.toLocaleString('ja-JP') + '円(全 ' + rows.length + ' 件中)・表の見出しを押すと並べ替えできます';
+  $('stats').textContent = list.length + ' 件 / 合計 ' + total.toLocaleString('ja-JP') + '円(全 ' + rows.length + ' 件中)・表の見出しを押すと並べ替えできます(「更新日時」で並べると、最近直した書類が上に来ます)';
   $('empty').style.display = list.length ? 'none' : 'block';
 
   const tb = $('tbody');
@@ -1974,6 +1975,10 @@ function render(){
       if (i === 0 && r.docDate) { const sm = document.createElement('div'); sm.style.cssText = 'font-size:11px;color:#6B6E8E;'; sm.textContent = '締め日(参考) ' + dd(r.docDate); td.appendChild(sm); }
       tr.appendChild(td);
     });
+    { const tdU = document.createElement('td'); tdU.style.cssText = 'white-space:nowrap;font-size:12px;color:#55597A;';
+      const u = String(r.updated || ''); tdU.textContent = u.slice(0, 16);
+      if (r.edited) { const b = document.createElement('div'); b.textContent = '修正あり'; b.style.cssText = 'font-size:11px;color:#B45309;font-weight:700;'; tdU.appendChild(b); }
+      tr.appendChild(tdU); }
     const tdf = document.createElement('td');
     const path = (r.folder ? r.folder + '/' : '') + (r.newFilename || r.originalFilename || '');
     const enc = x => x.split('/').map(encodeURIComponent).join('/');
@@ -2614,7 +2619,7 @@ window.denshouOpenPath = async function(segs, isDir){
     let d = savedDirHandle; const list = segs.filter(Boolean);
     const last = isDir ? null : list.pop();
     for(const sg of list) d = await d.getDirectoryHandle(sg);
-    if(isDir){ notify('info', `フォルダ「${segs.join('/')}」は、保存先「${savedDirHandle.name}」の中にあります。エクスプローラー(Finder)で開いてください。`); return; }
+    if(isDir){ notify('info', `フォルダ「${segs.join('/')}」は、保存先「${savedDirHandle.name}」の中にあります。エクスプローラーで開いてください。`); return; }
     const f = await (await d.getFileHandle(last)).getFile();
     const url = URL.createObjectURL(f);
     if(w) w.location.href = url; else window.open(url, '_blank');
@@ -2903,6 +2908,14 @@ function renderCardList(){
     ruleWrap.appendChild(monthSelect);
     ruleWrap.appendChild(paymentInput);
     ruleWrap.appendChild(paymentSuffix);
+    // 締め日・支払日が空のカードは、ここで入力することが分かるようにする(空のままだと引落日を計算できない)
+    const needWarn = document.createElement('div');
+    needWarn.style.cssText = 'flex-basis:100%;font-size:12px;color:#B45309;margin-top:2px;';
+    const updNeed = ()=>{ const r = getCardRegistry()[name] || {}; const miss = r.closingDay == null || r.paymentDay == null;
+      needWarn.textContent = miss ? '⚠ 締め日と支払日を、この行の欄に入力してください(空のままだと、引落日を計算できません)' : '';
+      closingInput.classList.toggle('need', r.closingDay == null && !closingLastDayCheckbox.checked); paymentInput.classList.toggle('need', r.paymentDay == null); };
+    [closingInput, paymentInput, monthSelect, closingLastDayCheckbox].forEach(x => x.addEventListener('change', ()=> setTimeout(updNeed, 0)));
+    ruleWrap.appendChild(needWarn); updNeed();
 
     const del = document.createElement('button');
     del.className = 'learn-del';
@@ -3146,7 +3159,7 @@ function openCardPresetModal(opts){
   const ordered = opts
     ? pool.filter(matches).map(p => Object.assign({}, p, { group: '👉 検出したカードの候補' })).concat(pool.filter(p => !matches(p)))
     : pool;
-  if(!ordered.length){ const e = document.createElement('div'); e.className = 'cp-note'; e.style.padding = '8px 2px'; e.textContent = '候補のカードはすべて登録済みです。「自分で入力」から登録できます。'; cardPresetList.appendChild(e); }
+  if(!ordered.length){ const e = document.createElement('div'); e.className = 'cp-note'; e.style.padding = '8px 2px'; e.textContent = '候補のカードはすべて登録済みです。「＋ 自分で入力して登録」から登録できます。'; cardPresetList.appendChild(e); }
   const items = [];
   let lastGroup = '';
   ordered.forEach(preset=>{
@@ -3276,6 +3289,7 @@ function learnFromSave(){
   const raw = (lastRawVendor || '').trim();
   const editedVendor = fVendor.value.trim();
   if(!raw || !editedVendor) return;
+  if(/^\s*(但し|但|ただし)/.test(raw.normalize('NFKC'))) return;   // 但し書き(但し〇〇代として)は取引先ではないので、取引先の学習に使わない
 
   // 宛名・個人名らしい文字列は、そのままでは学習しない。保存するなら、ブラウザ内のみで外に出ない旨を示して承認を得る
   const nr = raw.normalize('NFKC');
@@ -3292,7 +3306,8 @@ function learnFromSave(){
 
   existing.vendor = editedVendor;
   existing.docType = fDocType.value;
-  existing.paymentMethod = (fPaymentMethod.value === 'カード' && fCardSelect.value && fCardSelect.value !== '__new__')
+  existing.paymentMethod = fDocType.value === '銀行取引明細' ? PM_BANK
+    : (fPaymentMethod.value === 'カード' && fCardSelect.value && fCardSelect.value !== '__new__')
     ? fCardSelect.value
     : '現金';
   if(fAccount.value.trim()) existing.account = fAccount.value.trim();
@@ -5738,6 +5753,7 @@ function computeDueDate(pm, docType, date){
   try{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return '';
     if(docType === 'カード利用明細') return date;
+    if(docType === '銀行取引明細') return '';   // 銀行明細は、支払予定日を持たない(覚えた支払い方法がカードでも計算しない)
     if(!pm || pm === '現金' || pm === 'その他') return '';
     const reg = getCardRegistry();
     return reg[pm] ? (computeWithdrawalForReceipt(reg[pm], date) || '') : '';
@@ -7137,7 +7153,7 @@ window.addEventListener('message', async e => {   // ダッシュボード(プ�
       if(!savedDirHandle) return reply({ok:false, msg:'保存先フォルダが未設定です。メイン画面(電帳DIY)で、保存先を設定してください。'});
       if((await savedDirHandle.queryPermission({mode:'read'})) !== 'granted') return reply({ok:false, msg:'保存先フォルダへのアクセス許可が必要です。メイン画面(電帳DIY)に戻り、「出力フォルダを読み込んで続ける」(または「電帳ダッシュボードを開く」)を押してから、もう一度お試しください。'});
       const list = (q.segs || []).filter(Boolean);
-      if(q.isDir) return reply({ok:false, msg:'フォルダ「' + list.join('/') + '」は、保存先「' + savedDirHandle.name + '」の中にあります。エクスプローラー(Finder)で開いてください。'});
+      if(q.isDir) return reply({ok:false, msg:'フォルダ「' + list.join('/') + '」は、保存先「' + savedDirHandle.name + '」の中にあります。エクスプローラーで開いてください。'});
       const last = list.pop(); let d = savedDirHandle;
       for(const sg of list) d = await d.getDirectoryHandle(sg);
       const f = await (await d.getFileHandle(last)).getFile();
@@ -7221,7 +7237,9 @@ function buildDashboardHtml(){
     date:r.date, vendor:r.vendor, amount:r.amount, docType:r.docType, account:r.account||'',
     invoiceNo:r.invoiceNo||'', newFilename:r.newFilename, originalFilename:r.originalFilename, folder:r.folder||'',
     paymentMethod:r.paymentMethod||'', companyName:r.companyName||'', dueDate:r.dueDate||'', docDate:r.docDate||'', id:r.id||'',
-    no:r.no||'', subNo:r.subNo||'', isIndex:!!r.isIndex, reviewFlag:r.reviewFlag||null
+    no:r.no||'', subNo:r.subNo||'', isIndex:!!r.isIndex, reviewFlag:r.reviewFlag||null,
+    updated:(Array.isArray(r.history) && r.history.length ? String(r.history[r.history.length-1].ts||'') : '') || r.processedAt || '',   // 最後に直した日時(直していなければ、登録した日時)
+    edited:!!(Array.isArray(r.history) && r.history.length)
   }));
   const naming = getNamingSettings();
   const config = {
@@ -7275,7 +7293,7 @@ $id('btnDashboard').addEventListener('click', async ()=>{
     notify('warn', '保存先フォルダが未設定のため、プレビューのみ表示します。');
   }
   if(dashWritten){   // 正式版:保存先に書き出せたら、ブラウザ内のプレビューは開かない(リンクが効かないため)。エクスプローラーから開いてもらう
-    notify('info', `保存先フォルダ「${savedDirHandle.name}」の「${DASHBOARD_FILENAME}」を、エクスプローラー(Finder)でダブルクリックして開いてください。ファイル名のクリックで書類が開きます。`, {toast:false});
+    notify('info', `保存先フォルダ「${savedDirHandle.name}」の「${DASHBOARD_FILENAME}」を、エクスプローラーでダブルクリックして開いてください。ファイル名のクリックで書類が開きます。`, {toast:false});
     return;
   }
   const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
@@ -7845,7 +7863,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       const vm=getLearnMap(), dr=getDocRules();
       const items=[];
       Object.keys(vm).forEach(k=>items.push({t:'v', k, d:vm[k], show:[['取引先',vm[k].vendor],['書類種類',vm[k].docType],['照合文字',k]]}));
-      dr.forEach(r=>items.push({t:'r', k:r.id, d:r, show:[['取引先',r.vendor],['書類種類',r.docType],['照合文字',r.key||''],['ファイル名の型',r.fnKey||'']]}));
+      dr.forEach(r=>items.push({t:'r', k:r.id, d:r, show:[['取引先',r.vendor],['書類種類',r.docType],['照合文字',r.key||'']]}));   // ファイル名の型(fnKey)は、元のファイル名に人名が入ることがあり、書式の対応にも使わないので書き出さない
       // 登録したカード(カード名・締め日・支払日だけ。カード番号は、もともと保存していない)
       { const reg=getCardRegistry(); Object.keys(reg).forEach(name=>{ const c=reg[name]||{}; const d={closingDay:c.closingDay??'', paymentDay:c.paymentDay??'', monthOffset:c.monthOffset??''};
         items.push({t:'c', k:name, d, show:[['カード名',name],['締め日',d.closingDay===''?'':(d.closingDay===31||d.closingDay==='末'?'末日':d.closingDay+'日')],['支払日',d.paymentDay===''?'':d.paymentDay+'日']]}); }); }
@@ -7877,6 +7895,12 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         it.show.forEach(f=>{ if(!it.flag) it.flag=sus(f[1], true); });
         if(!it.flag){ it.show.forEach(f=>{ if(!it.flag){ const x=sus(f[1], false); if(x){ if(hidden(it)) it.flag=x+'(明細・カード名の名義かもしれません)'; else it.soft=x; } } }); }
         it.on=!it.flag; });
+      // 外した項目と同じ取引先の項目も、外す(書類ルールを外しても、取引先の学習に同じ名前が残らないように)
+      { const vn=x=>String(x||'').normalize('NFKC').replace(/\s/g,''); const bad=new Set(items.filter(it=>it.flag && it.t!=='c').map(it=>vn(it.d&&it.d.vendor)).filter(Boolean));
+        items.forEach(it=>{ if(!it.flag && it.t!=='c' && bad.has(vn(it.d&&it.d.vendor))){ it.flag='外した項目と同じ取引先'; it.soft=''; it.on=false; } }); }
+      // 空白のないカタカナだけの取引先(ヤマダタロウ など)は、個人名のこともあるので⚠で目立たせる
+      items.forEach(it=>{ if(it.flag||it.soft||it.t==='c') return; const v=String((it.d&&it.d.vendor)||'').normalize('NFKC').trim();
+        if(/^[ァ-ヶー]{4,10}$/.test(v) && !/カブシキ|ストア|ショップ|マート|センター|サービス|カード|ギンコウ|バンク|ホテル|カンパニー|ドラッグ|デンキ|コーヒー|カフェ|ベーカリー|クリニック|タクシー/.test(v)) it.soft='カタカナだけの取引先(個人名かもしれません)'; });
       const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const ov=document.createElement('div');
       ov.style.cssText='position:fixed;inset:0;z-index:10100;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
@@ -7889,7 +7913,12 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         const row=document.createElement('label');
         row.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #EEF2F0;cursor:pointer;'+(it.soft?'background:#FFFBEB;':'');
         row.innerHTML='<input type="checkbox" '+(it.on?'checked':'')+' style="margin-top:5px;"><div style="flex:1;min-width:0;word-break:break-all;">'+(it.flag?'<span style="color:#B45309;font-weight:700;">⚠ '+esc(it.flag)+'</span><br>':'')+(it.soft?'<span style="background:#FEF3C7;color:#92400E;font-weight:700;padding:0 4px;border-radius:4px;">⚠ '+esc(it.soft)+':店名ですか、人名ですか?人名なら外してください</span><br>':'')+it.show.filter(f=>f[1]).map(f=>'<span style="color:#64748B;">'+esc(f[0])+':</span> '+esc(f[1])).join(' ／ ')+'</div>';
-        row.querySelector('input').addEventListener('change',e=>{ if(e.target.checked && it.flag && !window.confirm('【確認】この項目には「'+it.flag+'」が含まれている可能性があります。\n\nファイルに含めると、その文字が、サポートに送るファイルに入ります。含めてよいですか。\n(このアプリは、ファイルを自動では送信しません。送るかどうかは、あなたが決めます。)')){ e.target.checked=false; return; } it.on=e.target.checked; upd(); });
+        row.querySelector('input').addEventListener('change',e=>{ if(e.target.checked && it.flag && !window.confirm('【確認】この項目には「'+it.flag+'」が含まれている可能性があります。\n\nファイルに含めると、その文字が、サポートに送るファイルに入ります。含めてよいですか。\n(このアプリは、ファイルを自動では送信しません。送るかどうかは、あなたが決めます。)')){ e.target.checked=false; return; } it.on=e.target.checked;
+          // 外したときは、同じ取引先のほかの項目(書類ルール⇔取引先の学習)も、まとめて外す
+          if(!it.on && it.t!=='c'){ const vn=x=>String(x||'').normalize('NFKC').replace(/\s/g,''); const v=vn(it.d&&it.d.vendor);
+            if(v) items.forEach(o=>{ if(o!==it && o.on && o.t!=='c' && vn(o.d&&o.d.vendor)===v){ o.on=false; if(o.cb) o.cb.checked=false; } }); }
+          upd(); });
+        it.cb=row.querySelector('input');
         list.appendChild(row);
       });
       function upd(){ const n=items.filter(x=>x.on).length; cnt.textContent='含める:'+n+' / '+items.length+' 件'; go.disabled=!(ok.checked && n>0); }
@@ -7903,7 +7932,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       box.querySelector('#lxCancel').onclick=()=>ov.remove();
       go.onclick=()=>{
         const vo={}, ro=[], co={};
-        items.filter(x=>x.on).forEach(x=>{ if(x.t==='v') vo[x.k]=x.d; else if(x.t==='c') co[x.k]=x.d; else { const r=Object.assign({},x.d); delete r.id; delete r.createdAt; delete r.lastUsed; ro.push(r); } });
+        items.filter(x=>x.on).forEach(x=>{ if(x.t==='v') vo[x.k]=x.d; else if(x.t==='c') co[x.k]=x.d; else { const r=Object.assign({},x.d); delete r.id; delete r.createdAt; delete r.lastUsed; delete r.fnKey; ro.push(r); } });
         const d=new Date(), ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
         const name='電帳DIY_学習データ_'+ymd+'.json';
         const text=JSON.stringify({format:'denchodiy-learn-2', exportedAt:d.toISOString(), vendor_learn:vo, doc_rules:ro, cards:co},null,2);
@@ -8211,7 +8240,12 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         const localOnly = local.filter(r => r && r.id && !ids.has(r.id));
         let take = m.ledger.filter(r => !(r && r.preview));
         if(localOnly.length){
-          const merge = confirm('この端末のブラウザにだけある記録が ' + localOnly.length + ' 件あります。\n\n[OK] 出力フォルダのダッシュボードに統合する(合計 ' + (m.ledger.length + localOnly.length) + ' 件)\n[キャンセル] ダッシュボードの内容(' + m.ledger.length + ' 件)だけにする(この端末の ' + localOnly.length + ' 件は使われません)');
+          try{ busyBar(false); }catch(e){}
+          const merge = (await modalChoice('この端末のブラウザにだけある記録が ' + localOnly.length + ' 件あります',
+            ['出力フォルダのダッシュボード(' + m.ledger.length + ' 件)に入っていない記録が、このブラウザに ' + localOnly.length + ' 件あります。',
+             '整理の途中でタブを閉じたときなどに起きます。ふつうは「統合する」を選んでください(合計 ' + (m.ledger.length + localOnly.length) + ' 件になります)。',
+             '「ダッシュボードの ' + m.ledger.length + ' 件だけにする」を選ぶと、この端末の ' + localOnly.length + ' 件は使われません。'],
+            [['merge', 'ダッシュボードに統合する(合計 ' + (m.ledger.length + localOnly.length) + ' 件)', 'primary'], ['dash', 'ダッシュボードの ' + m.ledger.length + ' 件だけにする', '']])) !== 'dash';
           if(merge) take = take.concat(localOnly);
           workLog('台帳の引き継ぎ', merge ? 'ダッシュボード ' + m.ledger.length + ' 件+この端末 ' + localOnly.length + ' 件を統合' : 'ダッシュボードの ' + m.ledger.length + ' 件を採用(この端末の ' + localOnly.length + ' 件は不採用)');
         }
@@ -8323,23 +8357,32 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const massDelete = deleted.length >= 5 && deleted.length >= led.length * 0.3;
     return {moved, ambiguous, deleted, changed, added, keptFiles, others, copies, massDelete};
   }
+  let reflectBusy = false;
   async function reflectFolder(opts){
     opts = opts || {};
     if(!on() || !savedDirHandle){ notify('warn', '保存先フォルダが未設定です。「01 保存先を設定する」で出力フォルダを決めてください。'); return false; }
-    const res = await integrityCheck(true); if(!res) return false;
-    const plan = planReflect(res);
+    if(reflectBusy || document.getElementById('reflectBox')) return false;   // 2回押しても、反映の画面は1つだけ
+    reflectBusy = true; busyBar(true, 'フォルダを確認しています');
+    let res, plan;
+    try{ res = await integrityCheck(true); if(res) plan = planReflect(res); }
+    finally{ busyBar(false); reflectBusy = false; }
+    if(!res) return false;
     const n = plan.moved.length + plan.ambiguous.length + plan.deleted.length + plan.changed.length + plan.added.length;
     if(!n){
-      if(!opts.quiet && plan.keptFiles.length && !plan.others.length && !plan.copies.length){
-        const ul = h('ul'); ul.style.cssText = 'margin:4px 0 0 1.2em;padding:0;font-size:13px;word-break:break-all;';
-        plan.keptFiles.slice(0, 30).forEach(f => ul.appendChild(h('li', {text: f.path})));
-        if(plan.keptFiles.length > 30) ul.appendChild(h('li', {text: '…ほか ' + (plan.keptFiles.length - 30) + ' 件'}));
-        await modalChoice('✓ 保存先フォルダと台帳は一致しています',
-          ['台帳に反映する変更はありません。', '台帳で削除して、残してあるファイル(' + plan.keptFiles.length + ' 件)は、次のとおりです。台帳には戻しません。要らなければ、エクスプローラーで消して構いません。'],
-          [['ok', '閉じる', 'primary']], ul);
+      if(!opts.quiet && (plan.keptFiles.length || plan.others.length || plan.copies.length)){
+        const wrap = h('div'); wrap.style.cssText = 'font-size:13px;word-break:break-all;';
+        const part = (title, guide, arr) => { if(!arr.length) return; wrap.appendChild(h('div', {text: title + '(' + arr.length + ' 件)'})).style.cssText = 'font-weight:700;margin-top:8px;'; wrap.appendChild(h('div', {text: guide})).style.cssText = 'color:#475569;font-size:12.5px;';
+          const ul = h('ul'); ul.style.cssText = 'margin:2px 0 0 1.2em;padding:0;'; arr.slice(0, 30).forEach(f => ul.appendChild(h('li', {text: f.path}))); if(arr.length > 30) ul.appendChild(h('li', {text: '…ほか ' + (arr.length - 30) + ' 件'})); wrap.appendChild(ul); };
+        part('コピーらしいファイル', '台帳にある書類と、サイズと更新日時が同じです。台帳には加えません。要らなければ、エクスプローラーで消してください。', plan.copies);
+        part('名前から読み取れないファイル', '反映では加えられません。04「過去ファイルをまとめて整理」で取り込むか、要らなければエクスプローラーで消してください。', plan.others);
+        part('台帳で削除して、残してあるファイル', '台帳には戻しません。要らなければ、エクスプローラーで消して構いません。', plan.keptFiles);
+        const only = !plan.others.length && !plan.copies.length;
+        await modalChoice(only ? '✓ 保存先フォルダと台帳は一致しています' : '台帳に反映する変更はありません',
+          only ? ['台帳に反映する変更はありません。'] : ['台帳に加える・外す記録はありません。台帳にないファイルは、次のとおりです。'],
+          [['ok', '閉じる', 'primary']], wrap);
         return true;
       }
-      if(!opts.quiet) notify('ok', (plan.others.length || plan.keptFiles.length || plan.copies.length) ? '台帳に反映する変更はありません(台帳にないファイルは、下の一覧をご確認ください)。' : '保存先フォルダと台帳は一致しています。反映する変更はありません。');
+      if(!opts.quiet) notify('ok', '保存先フォルダと台帳は一致しています。反映する変更はありません。');
       return true;
     }
     return await new Promise(done => {
@@ -8465,7 +8508,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       });
     }
     if(!w) notify('warn', 'ポップアップがブロックされました。ブラウザの設定をご確認ください。');
-    else { try{ w.focus(); }catch(e){} notify('info', 'リンクから書類が開けない場合は、エクスプローラー(Finder)で、出力フォルダの「' + MASTER_NAME + '」を、ダブルクリックして開いてください。', {toast: false}); }
+    else { try{ w.focus(); }catch(e){} notify('info', 'リンクから書類が開けない場合は、エクスプローラーで、出力フォルダの「' + MASTER_NAME + '」を、ダブルクリックして開いてください。', {toast: false}); }
     setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
   }
   let topBusy = false;
@@ -8549,28 +8592,20 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     if(!res){ el.innerHTML = ''; return; }
     const bad = res.missing.length + res.changed.length + res.unknown.length;
     if(!bad){ el.innerHTML = '<div style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#F0FDF4;border:1px solid #BBF7D0;font-size:13px;">✓ 出力フォルダの内容と台帳は、一致しています(' + esc(res.at) + ' 確認:台帳 ' + res.ledger + ' 件)</div>'; return; }
+    let pl = null; try{ pl = planReflect(res); }catch(e){}
     const lim = (arr, f) => arr.slice(0, 30).map(f).join('') + (arr.length > 30 ? '<li>…ほか ' + (arr.length - 30) + ' 件(Excel出力で、すべて確認できます)</li>' : '');
     const sec = (title, guide, arr, f) => arr.length ? '<div style="margin-top:8px;"><b>' + title + '(' + arr.length + ' 件)</b><div class="small" style="margin:2px 0 4px;">' + guide + '</div><ul style="margin:0 0 0 1.2em;padding:0;font-size:12.5px;word-break:break-all;">' + lim(arr, f) + '</ul></div>' : '';
     el.innerHTML = '<div style="margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;font-size:13.5px;line-height:1.7;">' +
-      '<b>⚠ 出力フォルダの内容と、台帳が一致していません(' + esc(res.at) + ' 確認)</b><br>電帳DIY の外で、ファイルの移動・削除・更新が行われた可能性があります。検索や、訂正・削除の履歴の整合性に関わるため、下の案内に沿って、元に戻してください。' +
-      sec('見当たらないファイル', '移動・名前の変更・削除された可能性があります。元の場所・元の名前に戻すか、下の「フォルダの変更を台帳に反映」を使ってください。', res.missing, x => '<li>' + esc(x.path) + (x.alt.length ? '(別の場所に同じ名前のファイルがあります:' + esc(x.alt.slice(0, 3).join('、')) + ')' : '') + '</li>') +
+      '<b>⚠ 出力フォルダの内容と、台帳が一致していません(' + esc(res.at) + ' 確認)</b><br>電帳DIY の外で、ファイルの移動・削除・更新が行われた可能性があります。検索や、訂正・削除の履歴の整合性に関わるため、下の案内に沿って、元に戻すか、「フォルダの変更を台帳に反映」で今のフォルダの状態を台帳に合わせてください。' +
+      sec('見当たらないファイル', '移動・名前の変更・削除された可能性があります。元の場所・元の名前に戻すか、下の「フォルダの変更を台帳に反映」を使ってください。もう存在しないファイルも、反映の画面で台帳から外せます(履歴は残ります)。', res.missing, x => '<li>' + esc(x.path) + (x.alt.length ? '(別の場所に同じ名前のファイルがあります:' + esc(x.alt.slice(0, 3).join('、')) + ')' : '') + '</li>') +
       sec('内容が変わった可能性があるファイル', 'サイズが、書き出したときと違います。ツールの外で編集・上書きされた可能性があるため、元のファイルに戻してください。意図した訂正の場合は、台帳の「操作」から削除(履歴は残ります)し、取り込み直してください。', res.changed, x => '<li>' + esc(x.path) + '(' + esc(x.why) + ')</li>') +
-      sec('台帳にないファイル', 'ツールの外で追加されたファイルです。「過去ファイルをまとめて整理」で取り込むか、不要であれば削除してください。', res.unknown, x => '<li>' + esc(x.path) + '</li>') +
-      (res.missing.length ? '<div style="margin-top:10px;"><button type="button" class="btn" id="btnDropMissing">🗑 見当たらない ' + res.missing.length + ' 件を、台帳から外す</button><div class="small" style="margin-top:4px;">元に戻せない(もう存在しない)ファイルの場合に使います。台帳の「訂正・削除の履歴」と作業ログに、記録が残ります。</div></div>' : '') +
+      (pl ? sec('台帳に加えられるファイル', 'ツールの外で追加されたファイルです。名前から日付・取引先・金額が読み取れるので、下の「フォルダの変更を台帳に反映」で台帳に加えられます。', pl.added, x => '<li>' + esc(x.f.path) + '</li>') +
+        sec('コピーらしいファイル', '台帳にある書類と、サイズと更新日時が同じです(同じ書類のコピーの可能性があります)。台帳には加えません。要らなければ、エクスプローラーで消してください。', pl.copies, x => '<li>' + esc(x.path) + '</li>') +
+        sec('名前から読み取れないファイル', '電帳DIYの名前の形ではないため、反映では加えられません。04「過去ファイルをまとめて整理」で取り込むか、要らなければエクスプローラーで消してください。そのままにすると、この案内は出続けます。', pl.others, x => '<li>' + esc(x.path) + '</li>')
+       : sec('台帳にないファイル', 'ツールの外で追加されたファイルです。「過去ファイルをまとめて整理」で取り込むか、不要であれば削除してください。', res.unknown, x => '<li>' + esc(x.path) + '</li>')) +
       '<div style="margin-top:10px;"><button type="button" class="btn" id="btnWarnReflect">🔁 フォルダの変更を台帳に反映</button><div class="small" style="margin-top:4px;">エクスプローラーで動かしたり消したりしたときは、元に戻す代わりに、今のフォルダの状態を台帳に反映できます(書類のファイルには触りません)。</div></div>' +
       '<div class="small" style="margin-top:8px;">この結果は、作業ログに記録しています。</div></div>';
     const br = $m('btnWarnReflect'); if(br) br.onclick = () => reflectFolder();
-    const bd = $m('btnDropMissing');
-    if(bd) bd.onclick = () => {
-      const paths = new Set(res.missing.map(x => x.path));
-      const led = getLedger(), n = led.filter(r => r && !r.isIndex && paths.has((r.folder ? r.folder + '/' : '') + r.newFilename)).length;
-      if(!confirm('見当たらないファイル ' + n + ' 件の記録を、台帳から外します。\nファイル自体は、操作しません。よろしいですか?(履歴は残ります)')) return;
-      led.filter(r => r && !r.isIndex && paths.has((r.folder ? r.folder + '/' : '') + r.newFilename)).forEach(r => appendAudit('削除', { newFilename: r.newFilename, date: r.date, vendor: r.vendor, amount: r.amount, docType: r.docType, fileAction: 'フォルダに見当たらないため台帳から外した', history: Array.isArray(r.history) ? r.history : [] }));
-      setLedger(led.filter(r => r && !paths.has((r.folder ? r.folder + '/' : '') + r.newFilename)));
-      workLog('台帳から除外', 'フォルダに存在しない ' + n + ' 件を、台帳から外しました');
-      try{ renderLedgerTable(); }catch(e){}
-      integrityCheck(false);
-    };
   }
   function renderWl(){
     const el = $m('wlList'), c = $m('wlCount'); if(!el) return;
@@ -8654,7 +8689,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const card = $m('masterPanel'); if(!card) return;
     if(!on()){ card.style.display = 'none'; return; }
     card.style.display = '';
-    $m('btnMasterSync').addEventListener('click', () => masterSync(true));
+    let syncBusy = false;
+    $m('btnMasterSync').addEventListener('click', async () => { if(syncBusy) return; syncBusy = true; busyBar(true, 'フォルダを確認しています'); try{ await masterSync(true); } finally{ busyBar(false); syncBusy = false; } });
     $m('btnMasterXlsx').addEventListener('click', exportXlsx);
     $m('btnMasterRebuild').addEventListener('click', rebuildMaster);
     $m('btnMasterReflect').addEventListener('click', () => reflectFolder());
