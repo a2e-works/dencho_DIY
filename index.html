@@ -955,7 +955,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-ce</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-cf</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1267,6 +1267,7 @@
           <button id="btnSave">この内容で確定・台帳に記録する</button>
           <button class="ghost" id="btnReset">別の証憑を読み込む</button>
           <button class="ghost" data-open-formats="1">📋 対応書式の一覧を見る</button>
+          <button class="ghost" id="btnCopyText" title="読み取った文字をコピーします(問い合わせ・書式の報告用。伏せてコピーもできます)">📋 読み取った文字をコピー</button>
           <button class="ghost" id="btnReport" title="読めなかった書式を、報告する文面を作ります(送信はしません)">📝 読めない書式を報告する(任意)</button>
           <button class="ghost" id="btnShare" style="display:none">📤 共有する(PCへ送る)</button>
         </div>
@@ -5123,6 +5124,19 @@ function maskForShare(src){
   return t;
 }
 window.maskForShare = maskForShare;
+// 03:読み取った文字をコピー(04 の確認画面と同じく、伏せてコピーを選べる)
+document.addEventListener('click', async ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('#btnCopyText'); if(!b) return;
+  let txt = String((typeof currentText !== 'undefined' && currentText) || '');
+  if(!txt.trim()){ notify('warn', '先に、書類を読み込んでください。'); return; }
+  const how = await modalChoice('読み取った文字をコピーします', ['読み取った文字には、お名前・住所・電話番号・カード番号・お客様番号などが入っていることがあります。', '人やサポートに送るときは「伏せてコピー」を選んでください。伏せ方は完全ではないので、貼り付けたあと、送る前にご自身でも見てください。'],
+    [['mask', '伏せてコピー(おすすめ)', 'primary'], ['raw', 'そのままコピー(自分で使うだけ)', ''], ['cancel', 'やめる', '']]);
+  if(how !== 'mask' && how !== 'raw') return;
+  if(how === 'mask') txt = maskForShare(txt);
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){ try{ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e2){} }
+  const t0 = b.textContent; b.textContent = '✅ コピーしました(貼り付けできます)'; setTimeout(() => { b.textContent = t0; }, 2500);
+});
 // ブラウザ標準の確認(OK/キャンセル)の代わりに、ボタンに何が起きるかを書いた窓を出す。文の1行目を見出しにする
 async function askConfirm(text, okLabel, cancelLabel, danger){
   const lines = String(text).split('\n').map(x => x.trim()).filter(Boolean);
