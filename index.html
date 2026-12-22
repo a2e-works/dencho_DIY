@@ -955,7 +955,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-ch</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-ci</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -3919,11 +3919,12 @@ async function handleFile(file, opts){
     fAmount.value = parsed.amount;
     fInvoiceNo.value = parsed.invoiceNo || '';
     checkInvoiceFormat(fInvoiceNo.value);
+    setTimeout(() => { try{ window.__auto03 = { date: ledgerDateNow(), vendor: fVendor.value, amount: String(fAmount.value || ''), docType: fDocType.value }; }catch(e){} }, 0);   // 読み取った直後の値(登録時に、手で直した項目を作業ログに残すため)
     fAccount.value = (parsed.learnedEntry && parsed.learnedEntry.account) ? parsed.learnedEntry.account : '';
     if(NO_ACCOUNT_TYPES.includes(fDocType.value)) fAccount.value = '';
     renderAccountSuggestions(`${parsed.vendor} ${text}`);
     try{
-      const dups = findLedgerDuplicates({date: parsed.date, vendor: parsed.vendor, amount: parsed.amount, docType: parsed.docKind || 'レシート'}, file.name, currentHash, []);
+      const dups = findLedgerDuplicates({date: parsed.date, vendor: parsed.vendor, amount: parsed.amount, docType: parsed.docKind || 'レシート', orderNo: findOrderNo(text), invoiceNo: parsed.invoiceNo || ''}, file.name, currentHash, []);
       if(dups.length) notify('warn', `${file.name}:既に台帳にある書類の可能性があります。\n${describeDup(dups[0])}`);
     }catch(e){}
 
@@ -4265,6 +4266,7 @@ function guessDocType(text){
   const head = t.slice(0, 500);
   if(/納品書/.test(head)) return '納品書';
   if(/(領収書|領収証|領収額)/.test(head)) return '領収書';
+  if(/適格請求書/.test(head.slice(0, 120)) || (/請求書/.test(head.slice(0, 120)) && !/(明細書兼請求書|利用明細|ご利用代金)/.test(head))) return '請求書';   // 見出しが「(適格)請求書」の書類(Amazonの適格請求書など)
   if(/(ご?利用明細|請求明細|明細書|内訳書)/.test(head) && !/(領収書|領収証)/.test(head)) return '明細書';
   if(/納品書/.test(t) && !/(領収書|領収証)/.test(t)) return '納品書';
   if(/(領収書|領収証)/.test(t)) return '領収書';
@@ -4612,6 +4614,19 @@ function corpNumberCheckOk(no){ const d = String(no || '').replace(/^T/, ''); if
 /* ---------- インボイス登録番号の形式チェック ---------- */
 // T+13桁の形式かどうかのみを確認する(個人事業者の登録番号にチェックディジットの
 // 公開アルゴリズムはないため、ここでは「形式として妥当か」の確認にとどめる)
+// 登録番号の確かめ(03 と一括の確認画面で共通):{ok, cls, text, near}
+function invoiceCheckInfo(v){
+  v = String(v || '').trim(); if(!v) return { ok: true, cls: '', text: '', near: '' };
+  const ok = /^T\d{13}$/.test(v); let near = '';
+  if(ok){ try{ const seen = new Set(getLedger().map(r => r && r.invoiceNo).filter(x => /^T\d{13}$/.test(x || '')));
+    if(!seen.has(v)) for(const x of seen){ let df = 0; for(let i = 0; i < 14; i++) if(x[i] !== v[i]) df++; if(df === 1 && corpNumberCheckOk(x) && !corpNumberCheckOk(v)) near = x; } }catch(e){} }
+  const cdOk = ok && corpNumberCheckOk(v);
+  const text = !ok ? '⚠ 形式が「T」+数字13桁になっていません(例:T1234567890123)'
+    : cdOk ? '✓ T+13桁の正しい形式です(法人番号の検査用の数字とも合っています)'
+    : near ? `⚠ 読み違いかもしれません。台帳に、1文字だけ違う「${near}」があります(検査用の数字が合うのはそちらです)。書類と見比べてください。`
+    : '✓ T+13桁の形式です。※法人の番号なら、検査用の数字が合いません(1文字読み違えている可能性があります)。書類と見比べてください。個人事業者の番号は、この確かめができません。';
+  return { ok, cls: ok && !near ? 'ok' : 'ng', text, near };
+}
 function checkInvoiceFormat(value){
   const v = (value || '').trim();
   const msgEl = document.getElementById('invoiceCheckMsg');
@@ -4947,6 +4962,8 @@ function recordToLedger(){
     companyName: STATEMENT_DOC_TYPES.includes(fDocType.value) ? currentCompany : '',
     account: acctFor(fDocType.value, fAccount.value),
     invoiceNo: fInvoiceNo.value || '',
+    orderNo: (typeof currentText !== 'undefined') ? findOrderNo(currentText) : '',
+    readFix: (() => { try{ const au = window.__auto03 || {}, fv = {date: ledgerDateNow(), vendor: fVendor.value, amount: String(fAmount.value || ''), docType: fDocType.value}; return [['日付','date'],['取引先','vendor'],['金額','amount'],['種類','docType']].filter(([n, k]) => au[k] != null && String(au[k] || '') !== String(fv[k] || '')).map(([n, k]) => n + ' ' + (au[k] || '(空)') + '→' + (fv[k] || '(空)')).join('、'); }catch(e){ return ''; } })(),
     folder: '',
     ruleId: window.__curRuleApplied || '', learnedRuleId: window.__curRuleLearned || '',
     _countRule: (()=>{ try{ const id = window.__curRuleApplied; if(id){ const rs = getDocRules(); const rr = rs.find(x => x.id === id); if(rr){ rr.uses = (rr.uses || 0) + 1; rr.lastUsed = Date.now(); setDocRules(rs); } } }catch(e){} return undefined; })(),
@@ -6353,6 +6370,7 @@ function initialValuesFor(a){
     paymentMethod: normPM('現金', cand.kind || guessDocType(a.text)),
     account: (cand.kind === 'カード利用明細' || cand.kind === '銀行取引明細') ? '' : (suggestAccounts(`${(cand.vendors[0] && cand.vendors[0].value) || ''} ${a.text}`)[0] || ''),
     invoiceNo: parsed.invoiceNo || '',
+    orderNo: findOrderNo(a.text),
     company: (cand.kind === 'カード利用明細' && cand.company) || ''
   };
   if(cand.kind === '銀行取引明細'){   // 取引の一覧を推定し、明細本体の金額は「出金の合計」を初期値にする(目安。確認画面で直せます)
@@ -6410,6 +6428,15 @@ function vendorSimilar(a, b){
   return a === b || (a.length >= 3 && b.includes(a)) || (b.length >= 3 && a.includes(b));
 }
 function dayDiff(d1, d2){ return Math.abs(new Date(d1 + 'T00:00:00') - new Date(d2 + 'T00:00:00')) / 86400000; }
+// 注文番号(Amazon の「注文番号 250-1234567-1234567」「注文 # 249-…」など)。同じ注文の書類かどうかの見分けに使う
+function findOrderNo(text){
+  const t = String(text || '').normalize('NFKC');
+  let m = /注\s*文\s*(?:番\s*号|#|No\.?)\s*[:：]?\s*(\d{3}-\d{7}-\d{7})/.exec(t) || /(?<![\d-])(\d{3}-\d{7}-\d{7})(?![\d-])/.exec(t);
+  if(m) return m[1];
+  m = /(?:ご?注文番号|オーダー番号|受注番号)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9-]{5,24})/.exec(t);
+  return m ? m[1] : '';
+}
+window.findOrderNo = findOrderNo;
 // 台帳(と今回処理済みの分)に、同じ書類らしきものがあるか。
 //  level 3=同一ファイル / 2=日付・取引先・金額がすべて同じ(ほぼ確実) / 1=要確認(同じ書類の訂正かもしれない・別の書類かもしれない)
 //  ※毎月同額の請求は多いので、「金額が同じ」だけでは重複とみなさず、必ず日付も見る
@@ -6419,6 +6446,9 @@ function findLedgerDuplicates(v, fileName, hash, extra){
   for(const r of list){
     let reason = '', level = 0, kind = '';
     if(hash && r.fileHash && r.fileHash === hash){ reason = '同じファイル(内容が完全に一致)'; level = 3; kind = 'same-file'; }
+    else if(v.orderNo && r.orderNo && v.orderNo === r.orderNo){ reason = '同じ注文番号(' + v.orderNo + ')の書類(同じ注文の、別の種類の書類かもしれません)'; level = 2; kind = 'same-order'; }
+    else if(v.orderNo && r.orderNo && v.orderNo !== r.orderNo){ /* 注文番号が違う=別の注文。似ていても重複とはみなさない */ }
+    else if(v.invoiceNo && r.invoiceNo && v.invoiceNo !== r.invoiceNo && !(hash && r.fileHash && r.fileHash === hash)){ /* 登録番号(発行者)が違う=別の書類 */ }
     else {
       const bothHash = !!(hash && r.fileHash);
       const nameSame = !!r.originalFilename && r.originalFilename === fileName;
@@ -6435,7 +6465,7 @@ function findLedgerDuplicates(v, fileName, hash, extra){
   }
   return out.sort((a, b) => b.level - a.level);
 }
-const dupPseudo = (a, v) => ({ originalFilename: a.file.name, newFilename: '(今回の処理で登録予定)', date: v.date, vendor: v.vendor, amount: v.amount, docType: v.docType, fileHash: a.hash || '', processedAt: '今回の処理' });
+const dupPseudo = (a, v) => ({ originalFilename: a.file.name, newFilename: '(今回の処理で登録予定)', date: v.date, vendor: v.vendor, amount: v.amount, docType: v.docType, orderNo: v.orderNo || '', invoiceNo: v.invoiceNo || '', fileHash: a.hash || '', processedAt: '今回の処理' });
 function describeDup(d){
   const e = d.entry;
   return `${d.level >= 2 ? '⚠' : '△'} ${d.reason}:${e.newFilename || e.originalFilename}(${e.date || '日付なし'} / ${Number(e.amount || 0).toLocaleString()}円 / 登録:${e.processedAt || ''})`;
@@ -6587,6 +6617,10 @@ function openReview(a, pos, total){
     const inAccount = h('input', {class:'rv-in', value: v.account, placeholder:'例:通信費(任意)'});
     const inCompany = h('input', {class:'rv-in', value: v.company || '', placeholder:'例:auフィナンシャルサービス株式会社'});
     const inInvoice = h('input', {class:'rv-in', value: v.invoiceNo, placeholder:'T+13桁(任意)'});
+    const invMsg = h('div', {class:'invoice-check'}); invMsg.style.fontSize = '13px';
+    const invUpd = () => { const r = invoiceCheckInfo(inInvoice.value); invMsg.className = 'invoice-check ' + r.cls; invMsg.textContent = r.text;
+      if(r.near){ const b = h('button', {type:'button', class:'rv-btn small', text:'「' + r.near + '」にする'}); b.style.marginLeft = '6px'; b.onclick = () => { inInvoice.value = r.near; invUpd(); }; invMsg.appendChild(b); } };
+    inInvoice.addEventListener('input', invUpd); setTimeout(invUpd, 0);
     const remember = h('input', {type:'checkbox', checked:'checked'});
     const fnPrev = h('div', {class:'rv-fn'});
     const dueEl = h('div', {class:'rv-due'});
@@ -6610,7 +6644,7 @@ function openReview(a, pos, total){
       try{ checkReady(); }catch(e){}
     };
     const upd = () => {
-      try{ curDups = findLedgerDuplicates({date: inDate.value.trim(), vendor: inVendor.value.trim(), amount: inAmount.value.replace(/[^0-9]/g, ''), docType: selType.value}, a.file.name, a.hash, _batchConfirmed); renderDup(); }catch(e){ console.warn(e); }
+      try{ curDups = findLedgerDuplicates({date: inDate.value.trim(), vendor: inVendor.value.trim(), amount: inAmount.value.replace(/[^0-9]/g, ''), docType: selType.value, orderNo: (a.values && a.values.orderNo) || '', invoiceNo: inInvoice.value.trim()}, a.file.name, a.hash, _batchConfirmed); renderDup(); }catch(e){ console.warn(e); }
       try{ const dd = computeDueDate(selPay.value, selType.value, inDate.value.trim()); dueEl.textContent = (dd && selType.value !== 'カード利用明細') ? `カード払いの支払(引落)予定日:${dd}(台帳に別記録。ファイル名には入れません)` : (selType.value === 'カード利用明細' ? (a.cands.cardKey ? `※カード利用明細は引落日が取引年月日です。登録済みカード「${a.cands.cardKey}」の支払日ルール(土日祝は翌営業日)で算出しています` + (a.cands.dueMismatch ? `\n⚠ 明細に印字された引落日は ${a.cands.dueMismatch.printed} で、登録カードの計算結果(${a.cands.dueMismatch.computed})と違います。カードの締め日・支払日の登録が合っているか、確認してください(日付の候補ボタンで印字の日付に切り替えられます)。` : '') : '※カード利用明細は引落日が取引年月日です。このカードが「03 支払いカード」に未登録のため、書類に印字された引落日を使っています(登録すると自動計算できます)') : ''); dueEl.style.color = (selType.value === 'カード利用明細' && a.cands.dueMismatch) ? '#B45309' : ''; if(selType.value === '銀行取引明細') dueEl.textContent = '※銀行取引明細:1つの明細に複数の取引が載っている場合の日付・金額の決め方(期間末日や合計など)は、税理士・税務署にご確認のうえ、運用を統一してください。'; }catch(e){}
       const d = /^\d{4}-\d{2}-\d{2}$/.test(inDate.value.trim()) ? inDate.value.trim() : '日付未入力';
       const am = inAmount.value.replace(/[^0-9]/g, '') || '金額未入力';
@@ -6721,7 +6755,7 @@ function openReview(a, pos, total){
           if(!cleanTx.length){ err.textContent = '取引明細を1件以上入力してください(台帳に記録して検索できるようにするためです)。'; return; }
           if(bad >= 0){ err.textContent = `取引明細の${bad + 1}行目:日付(2026-09-25の形式)と金額(数字)を入力するか、行を削除してください。`; return; }
         }
-        resolve({ action, dupOverride: curDups.length > 0, remember: remember.checked, values: { date, vendor, amount, docType: selType.value, paymentMethod: selPay.value, account: inAccount.value.trim(), invoiceNo: inv, company: inCompany.value.trim(), txns: cleanTx } });
+        resolve({ action, dupOverride: curDups.length > 0, remember: remember.checked, values: { date, vendor, amount, docType: selType.value, paymentMethod: selPay.value, account: inAccount.value.trim(), invoiceNo: inv, orderNo: (a.values && a.values.orderNo) || '', company: inCompany.value.trim(), txns: cleanTx } });
       } else resolve({ action });
       ov.remove(); lockScroll(false);
     };
@@ -6761,7 +6795,7 @@ function openReview(a, pos, total){
       h('div', {class:'rv-head', text: `${pos} / ${total} 件目の確認`}), banner, dupBox, weakMsg,
       field('取引年月日', h('div', {}, inDateWrap, needDate), dateChips), field('取引先', h('div', {}, inVendor, needVendor), venChips), field('金額(税込)', h('div', {}, inAmount, needAmount), amtChips),
       h('div', {class:'rv-row2'}, field('書類種類', selType), field('支払い方法', selPay)), dueEl, txnBox,
-      field('勘定科目(任意)', inAccount, accChips), field('インボイス登録番号(任意)', inInvoice), field('カード発行会社の正式名(台帳用・任意。ファイル名には入れません)', inCompany),
+      field('勘定科目(任意)', inAccount, accChips), field('インボイス登録番号(任意)', inInvoice, invMsg), field('カード発行会社の正式名(台帳用・任意。ファイル名には入れません)', inCompany),
       h('div', {class:'rv-fn-wrap'}, h('div', {class:'rv-fn-label', text:'この名前で保存します'}), fnPrev),
       (isBankDoc ? (remember.checked = false, null) : h('label', {class:'rv-remember'}, remember, h('span', {text:'次回から同じ書類に、この取引先・種類・日付と金額の読み取り位置を適用する(適用時も確認画面を表示します)'}))),
       err, h('div', {class:'rv-actions'}, btnOk, btnDup, btnSkip, btnAbort, readyHint));
@@ -7261,6 +7295,8 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
         fileHash: a.hash || '',
         account: acctFor(a.docType, a.account),
         invoiceNo: a.parsed.invoiceNo || '',
+        orderNo: (a.values && a.values.orderNo) || findOrderNo(a.text),
+        readFix: (() => { try{ const au = a.auto || {}, fv = {date: a.parsed.date, vendor: a.parsed.vendor, amount: String(a.parsed.amount || ''), docType: a.docType}; const L = [['日付','date'],['取引先','vendor'],['金額','amount'],['種類','docType']].filter(([n, k]) => String(au[k] || '') !== String(fv[k] || '')).map(([n, k]) => n + ' ' + (au[k] || '(空)') + '→' + (fv[k] || '(空)')); return L.join('、'); }catch(e){ return ''; } })(),
         companyName: a.company || '',
         folder: segs.join('/'),
         ruleId: a.ruleId || '', learnedRuleId: a.learnedRuleId || '',   // どの書類ルールで読んだか・どのルールを作ったか(あとでさかのぼるため)
@@ -7352,6 +7388,7 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
       const v = a.values || {}, rv = a.ruleVals;
       const ch = { date: (v.date || '') !== rv.date, vendor: (v.vendor || '') !== rv.vendor, amount: String(v.amount || '') !== rv.amount };
       if(!(ch.date || ch.vendor || ch.amount)) continue;
+      if(!done.size) notify('info', '整理は完了しています。続けて、確認画面で直した書類と同じ書式の、過去の書類を確かめます。');
       done.add(a.ruleMatch.rule.id);
       await pastFixFlow({ ruleIds: [a.ruleMatch.rule.id], oldVendor: ch.vendor ? rv.vendor : '', newVendor: v.vendor, docType: v.docType, excludeIds: runIds, changed: ch });
     }
@@ -7637,7 +7674,7 @@ btnSave.addEventListener('click', async ()=>{
       }
     } }
   if(!dupAck){
-    const dups = findLedgerDuplicates({date: ledgerDateNow(), vendor: fVendor.value.trim(), amount: String(fAmount.value).replace(/[^0-9]/g, ''), docType: fDocType.value}, currentFile.name, currentHash, []);
+    const dups = findLedgerDuplicates({date: ledgerDateNow(), vendor: fVendor.value.trim(), amount: String(fAmount.value).replace(/[^0-9]/g, ''), docType: fDocType.value, orderNo: (typeof currentText !== 'undefined') ? findOrderNo(currentText) : '', invoiceNo: fInvoiceNo.value || ''}, currentFile.name, currentHash, []);
     if(dups.length){
       dupAck = true;
       notify('warn', `既に台帳にある書類の可能性があります。\n${describeDup(dups[0])}\n別の書類なら、もう一度ボタンを押すと登録します。`);
@@ -8351,7 +8388,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         const old = lastMap.get(r.id), now = cur.get(r.id);
         const path = (r.folder ? r.folder + '/' : '') + (r.newFilename || '');
         const np = r.no ? 'No.' + r.no + ' ' : '';
-        if(old === undefined) L.push({ts: nowStr(), by: r.editor || '', action: '登録', detail: np + path + '(元:' + (r.originalFilename || '') + ')'});
+        if(old === undefined) L.push({ts: nowStr(), by: r.editor || '', action: '登録', detail: np + path + '(元:' + (r.originalFilename || '') + ')' + (r.readFix ? ' 読み取りから直した項目:' + r.readFix : '')});
         else if(old !== now) L.push({ts: nowStr(), by: r.editor || '', action: '修正', detail: np + path});
       });
       lastMap.forEach((v, id) => { if(!cur.has(id)){ let o = {}; try{ o = JSON.parse(v); }catch(e){} if(!o.isIndex) L.push({ts: nowStr(), by: (typeof currentEditor === 'function' ? currentEditor() : ''), action: '削除', detail: (o.folder ? o.folder + '/' : '') + (o.newFilename || '')}); } });
