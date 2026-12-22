@@ -955,7 +955,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-bo</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-by</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -964,7 +964,7 @@
       <div class="law-box-title">🧾 整理したあとに、できること</div>
       <p class="law-box-text">
         <b>① 日付・金額・取引先で探せる検索画面【電帳ダッシュボード】</b>を、フォルダに自動で作成<br>
-        <b>② 提出用の一覧CSV</b>を、ワンクリックで出力(提出形式は税務職員の指示に従ってください)<br>
+        <b>② 提出用の一覧CSV</b>を、「05 台帳」の「📊 一覧をCSVでダウンロード」から出力(提出形式は税務職員の指示に従ってください)<br>
         <b>③ 訂正・削除の履歴</b>と、<b>事務処理規程のひな形</b>も出力
       </p>
     </div>
@@ -1563,13 +1563,13 @@
     <div class="learn-summary" id="learnFold">
       <ul class="small" style="margin:0 0 10px; padding-left:1.3em; line-height:1.8;">
         <li>記憶した内容は、このブラウザの中にだけ保存されます。外部には送信されません。</li>
-        <li>取引先名などが含まれるため、一覧は表示しません。件数だけ確認できます。</li>
+        <li>取引先名などが含まれるため、ふだんは件数だけを表示します。中身は「一覧を表示する」を押したときだけ表示し、1件ずつ消せます。</li>
         <li>宛名・個人名らしい文字は、保存するかどうかを、その都度お尋ねします。「保存しない」を選ぶと、その文字は学習されません。</li>
         <li>当てはめた結果は、毎回確認画面で確認できます。直して保存すると、学習内容が上書きされます。</li>
         <li>消去しても、台帳や保存済みファイルには影響しません。</li>
       </ul>
       <p class="learn-desc" style="margin:0 0 10px;">学習済み:取引先の表記 <b id="learnCountVendor">0</b> 件 / 書類ルール <b id="learnCountRule">0</b> 件</p>
-      <button type="button" class="dz-btn ghost" id="learnClearBtn" style="padding:4px 14px;font-size:12.5px;">学習内容をすべて消去</button>
+      <button type="button" class="dz-btn ghost" id="learnShowBtn" style="padding:4px 14px;font-size:12.5px;margin-right:6px;">一覧を表示する</button><button type="button" class="dz-btn ghost" id="learnClearBtn" style="padding:4px 14px;font-size:12.5px;">学習内容をすべて消去</button>
       <div id="learnExportBox" style="display:none;margin-top:12px;padding:10px 12px;border:1px solid var(--paper-line);border-radius:8px;background:#F8FAF9;">
         <p class="small" style="margin:0 0 6px;"><b>読み取れない書式の、対応を依頼する(任意)</b><br>うまく読み取れない書式があるときは、学習した内容を、ファイル(JSON)として書き出し、サポートに送って対応を依頼できます。<b>自動では送信されません。</b>ご自身で、メールかココナラのメッセージにファイルを添付した場合のみ、届きます。
 対応できた書式は、製品版の更新パッチと、この体験版の公開ページに組み込みます(改善することをお約束するものではありません)。<b>依頼した方のパソコンでは、学習した内容がすでに当てはまっているので、更新を待たずに、これまでどおり使えます。</b>内容は、書式の追加にのみ使用します。
@@ -1577,8 +1577,11 @@
         <p class="small" style="margin:0 0 8px;">書き出し前に、中身を確認できます。台帳・金額・書類の画像・ファイルの保存先は、含まれません。<br><b style="color:#B45309;">⚠ 送る前に、個人名・住所・電話番号などが含まれていないか、中身を必ずご確認ください。</b>取引先名やカード名に、個人のお名前が入っていることがあります。いただいたファイルは、書式の対応にだけ使い、対応が済んだら削除します。</p>
         <button type="button" class="dz-btn ghost" id="learnExportBtn" style="padding:4px 14px;font-size:12.5px;">対応依頼用ファイルを書き出す</button>
       </div>
-      <div style="display:none" aria-hidden="true">
+      <div id="learnListWrap" style="display:none;margin-top:10px;border:1px solid #F59E0B;border-radius:8px;padding:10px;background:#FFFBEB;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><b style="font-size:13px;">⚠ 学習した内容の一覧(取引先名などが表示されています)</b><button type="button" class="dz-btn ghost" id="learnHideBtn" style="padding:3px 12px;font-size:12px;">一覧を隠す</button></div>
+        <div style="font-weight:700;font-size:12.5px;margin:4px 0;">取引先の表記</div>
         <div id="learnList" class="learn-list"><div class="learn-empty" id="learnEmpty"></div></div>
+        <div style="font-weight:700;font-size:12.5px;margin:12px 0 4px;">書類ルール</div>
         <div id="docRuleList" class="learn-list"></div>
       </div>
     </div>
@@ -3412,9 +3415,12 @@ function renderLearnList(){
     del.textContent = '✕';
     del.addEventListener('click', ()=>{
       const m = getLearnMap();
+      const was = m[rawKey] || {};
       delete m[rawKey];
       setLearnMap(m);
       renderLearnList();
+      try{ window.workLog && window.workLog('学習の削除', '取引先の表記「' + rawKey + ' → ' + (was.vendor || '') + '」を削除しました(台帳・ファイルは変えていません)'); }catch(e){}
+      try{ const cv = document.getElementById('learnCountVendor'); if(cv) cv.textContent = Object.keys(getLearnMap()).length; }catch(e){}
     });
     optionsRow.appendChild(del);
 
@@ -3894,14 +3900,14 @@ async function handleFile(file, opts){
     btnSave.textContent = 'この内容で確定・台帳に記録する';
     {
       const rmatch = (parsed.docKind === '銀行取引明細') ? null : findRuleFor(text, file.name);   // 通帳・入出金明細には登録済みのルールを当てない(引落先のカード名などが本文にあるだけで当たってしまうため。一括整理と同じ扱い)
-      window.__curRuleApplied = (rmatch && rmatch.ready) ? rmatch.rule.id : ''; window.__curRuleLearned = '';
+      window.__curRuleApplied = (rmatch && rmatch.ready) ? rmatch.rule.id : ''; window.__curRuleLearned = ''; window.__curRuleName = (rmatch && rmatch.ready) ? rmatch.rule.name : '';
       window.__curRuleVals = (rmatch && rmatch.ready) ? { date: rmatch.date || '', vendor: rmatch.rule.vendor || '', amount: String(rmatch.amount || ''), docType: rmatch.rule.docType || '' } : null;
       if(rmatch && rmatch.ready){
         parsed.date = rmatch.date; parsed.amount = rmatch.amount; parsed.vendor = rmatch.rule.vendor; parsed.dateNote = '';
         if(rmatch.invoiceNo) parsed.invoiceNo = rmatch.invoiceNo;
         parsed.learnedEntry = Object.assign({}, parsed.learnedEntry || {}, { vendor: rmatch.rule.vendor, docType: rmatch.rule.docType, paymentMethod: rmatch.rule.paymentMethod || '現金', account: rmatch.rule.account || '' });
         notify('info', `${file.name}:登録済みの「${rmatch.rule.name}」を適用しました。内容をご確認ください。`, {toast:false});
-        try{ const rs = getDocRules(); const rr = rs.find(x => x.id === rmatch.rule.id); if(rr){ rr.uses = (rr.uses || 0) + 1; rr.lastUsed = Date.now(); setDocRules(rs); } }catch(e){}
+        // 適用の回数は、登録したときに数える(読んだだけでは数えない)
       }
     }
     fDate.value = parsed.date;
@@ -4000,7 +4006,7 @@ async function handleFile(file, opts){
     requestAnimationFrame(()=> stampEl.classList.add('pop'));
 
     if(!noCount){ refundPendingRead(); setUsedCount(getUsedCount() + 1); window.__pendingCount = true; refreshQuota(); }
-    setStatus('読み取りが完了しました。内容を確認してください。', false);
+    setStatus(window.__curRuleApplied ? `読み取りが完了しました。✅ 登録済みの書類ルール「${window.__curRuleName}」を当てはめました。取引先・日付・金額が、書類と合っているか確かめてください。` : '読み取りが完了しました。内容を確認してください。', false);
   }catch(err){
     console.error(err);
     setStatus('読み取りに失敗しました。別のファイルでお試しください。', false);
@@ -4213,7 +4219,7 @@ function detectDocKind(t, fileName){
   const nm = (fileName||'');
   // カード会社の「ご利用代金請求明細書」は、引落口座(ゆうちょ銀行など)の名前が冒頭に出ても、銀行の明細とはみなさない
   const cardHeadFirst = (() => { const hh = String(t || '').normalize('NFKC').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40).join(' '); const hc = hh.replace(/\s+/g, '');
-    return CARD_ISSUERS.some(([re]) => re.test(hh) || re.test(hc)) && /(ご?利用代金|ご利用カード|カード株式会社|ご請求金額|ご利用明細)/.test(hc) && !/(入出金明細|取引履歴|お預け入れ|お引き出し|入金金額|出金金額)/.test(hc); })();
+    return CARD_ISSUERS.some(([re]) => re.test(hh) || re.test(hc)) && /(ご?利用代金|ご利用カード|カード株式会社|ご請求金額|ご利用明細|お支払い?合計額|ご利用分|お支払い?金額総合計)/.test(hc) && !/(入出金明細|取引履歴|お預け入れ|お引き出し|入金金額|出金金額)/.test(hc); })();
   { // 「入金金額」「出金金額」「残高」の見出しがある表(ドコモSMTBネット銀行など)。銀行名が末尾にしか出ないことがあるため、全文から銀行名を探す
     const tc2 = String(t || '').normalize('NFKC').replace(/\s+/g, '');
     if(/入金金額/.test(tc2) && /出金金額/.test(tc2) && /残高/.test(tc2) && !/領収書|レシート/.test(tc2)){ const b2 = detectBank(tc2, nm) || ''; return { kind:'銀行取引明細', issuer: b2 }; } }
@@ -4927,6 +4933,7 @@ function recordToLedger(){
     invoiceNo: fInvoiceNo.value || '',
     folder: '',
     ruleId: window.__curRuleApplied || '', learnedRuleId: window.__curRuleLearned || '',
+    _countRule: (()=>{ try{ const id = window.__curRuleApplied; if(id){ const rs = getDocRules(); const rr = rs.find(x => x.id === id); if(rr){ rr.uses = (rr.uses || 0) + 1; rr.lastUsed = Date.now(); setDocRules(rs); } } }catch(e){} return undefined; })(),
     editor: currentEditor(),
     history: []
   };
@@ -5065,6 +5072,35 @@ async function updateLedgerEntry(id, newValues, opts){
    ・探す範囲:取引年月日が今年を含めて8年分(それより前は件数だけ知らせる)。日付が空の行は範囲内として扱う
    ・会計ソフト側には何もしない。直した内容は「会計ソフト確認リスト.csv」に残す */
 const PAST_FIX_YEARS = 8;
+// 人に送る文字から、個人の情報らしい部分を伏せる(インボイスの登録番号 T+13桁 は残す)
+function maskForShare(src){
+  let t = String(src || '').normalize('NFKC');
+  { // 最後に「全部をつなげた1行」が付く書類は、その1行を外す(行ごとの文字と同じ内容で、伏せにくいため)
+    const ls = t.split('\n'); const last = ls.length > 5 ? ls[ls.length - 1] : '';
+    const rest = ls.slice(0, -1).join('').replace(/\s+/g, '');
+    if(last.length > 200 && last.replace(/\s+/g, '').length >= rest.length * 0.6) t = ls.slice(0, -1).join('\n'); }
+  const keep = []; t = t.replace(/T\s?\d{13}/g, m => { keep.push(m.replace(/\s/g, '')); return '\u0001' + (keep.length - 1) + '\u0002'; });   // 登録番号は残す
+  t = t.replace(/\b0\d{1,4}[-−‐ー]\d{1,4}[-−‐ー]\d{3,4}\b/g, '0XX-XXXX-XXXX');                 // 電話番号
+  t = t.replace(/〒?\s?\d{3}[-−‐]\d{4}(?!\d)/g, '〒XXX-XXXX');                                    // 郵便番号
+  t = t.replace(/\b[A-Z]{1,3}\d{6,}\b/g, m => m.slice(0, 1) + '*'.repeat(m.length - 1));         // お客様コードなど
+  t = t.replace(/\d[\d*＊-]{7,}\d/g, m => { if(/^(?:19|20)\d{2}-\d{1,2}-\d{1,2}$/.test(m)) return m; const d = m.replace(/[^\d]/g, ''); return d.length >= 8 ? '*'.repeat(Math.max(0, d.length - 4)) + d.slice(-4) : m; });   // 長い番号は下4桁だけ
+  t = t.replace(/(?:[^\s　、。,:：\d年月日]{1,4}[ \t　]*\n[ \t　\n]*){1,4}(?=(?:様|御中|殿)(?!式))/g, '＃＃\n');        // 1文字ずつ別の行になった宛名
+  t = t.replace(/[^\s　、。,:：\d]{1,12}(?=\s*(?:様|御中|殿)(?!式))/g, '＃＃');                       // 宛名
+  t = t.replace(/(東京都|北海道|(?:京都|大阪)府|[^\s、。,]{2,3}県)[^\s、。]{2,30}?\d+[-−‐丁目番地号の]+\d*[^\s]*/g, '$1(住所を伏せました)');   // 住所
+  t = t.replace(/[^\s、。,\d]{1,10}[市区町村][^\s、。]{0,20}?[,、\s]*(?:\d+丁目)?\d+[-−‐]\d+(?:[-−‐]\d+)?(?:-?\d*F)?(?:[,、]\s*[^\s,、。\n]{1,20}[ \t　]*\d{1,5})?/g, '(住所を伏せました)');
+  { const ls = t.split('\n'); for(let i = 0; i < ls.length - 1; i++){ if(/\(住所を伏せました\)/.test(ls[i + 1]) && ls[i].trim() && ls[i].trim().length <= 12 && !/\d/.test(ls[i]) && !/(住所|発行|会社|株式|合同|ストア|店|JP)/.test(ls[i])) ls[i] = '＃＃'; } t = ls.join('\n'); }   // 住所のすぐ上の短い行は、氏名のことが多い
+  t = t.replace(/\u0001(\d+)\u0002/g, (m, k) => keep[+k]);
+  return t;
+}
+window.maskForShare = maskForShare;
+// ブラウザ標準の確認(OK/キャンセル)の代わりに、ボタンに何が起きるかを書いた窓を出す。文の1行目を見出しにする
+async function askConfirm(text, okLabel, cancelLabel, danger){
+  const lines = String(text).split('\n').map(x => x.trim()).filter(Boolean);
+  const title = lines.shift() || '確認';
+  const r = await modalChoice(title, lines, [['ok', okLabel || 'OK', danger ? 'danger' : 'primary'], ['cancel', cancelLabel || 'やめる', '']]);
+  return r === 'ok';
+}
+window.askConfirm = askConfirm;
 function modalChoice(title, paras, buttons, extra){
   return new Promise(resolve => {
     const ov = h('div', {class:'rv-overlay'});
@@ -5077,7 +5113,11 @@ function modalChoice(title, paras, buttons, extra){
     card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov); lockScroll(true);
   });
 }
-function faqLink(id){ const a = h('a', {href:'#' + id, text:'詳しく(よくある質問)'}); a.style.fontSize = '13px'; a.addEventListener('click', ev => { ev.preventDefault(); const o = document.querySelector('.rv-overlay'); window.__faqPending = id; setTimeout(() => { location.hash = '#' + id; try{ document.getElementById(id).scrollIntoView({behavior:'smooth', block:'center'}); document.getElementById(id).open = true; }catch(e){} }, 0); }); return a; }
+function faqLink(id){ const a = h('a', {href:'#' + id, text:'詳しく(よくある質問)'}); a.style.fontSize = '13px'; a.addEventListener('click', ev => { ev.preventDefault(); const o = document.querySelector('.rv-overlay'); window.__faqPending = id;
+    // 窓の後ろでは読めないので、窓をいったん隠して、よくある質問を読めるようにする。読んだら「質問の窓に戻る」で元の窓に戻る
+    if(o){ o.style.display = 'none'; const back = h('button', {type:'button', class:'rv-btn primary', text:'← 質問の窓に戻る'}); back.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:10002;box-shadow:0 4px 14px rgba(0,0,0,.25);';
+      back.addEventListener('click', () => { o.style.display = ''; back.remove(); }); document.body.appendChild(back); }
+    setTimeout(() => { location.hash = '#' + id; try{ document.getElementById(id).scrollIntoView({behavior:'smooth', block:'center'}); document.getElementById(id).open = true; }catch(e){} }, 0); }); return a; }
 function pastFixTargets(ctx){
   const ex = new Set(ctx.excludeIds || []), ids = new Set((ctx.ruleIds || []).filter(Boolean));
   const ov = vendorNorm(ctx.oldVendor || '');
@@ -5111,7 +5151,8 @@ async function pastFixFlow(ctx){
   const extra = h('div', {}, faqLink('faq-pastfix'));
   const a1 = await modalChoice('🔎 同じ書式の過去の書類があります',
     [`同じ書式の過去の書類が ${inR.length}件あります。あわせて直しますか?`, old.length ? `(7年より前の書類 ${old.length}件は対象外です)` : ''],
-    [['yes', 'はい', 'primary'], ['no', 'いいえ(「要見直し」の印だけ付けます)', '']], extra);
+    [['yes', 'はい(あわせて見直す)', 'primary'], ['only', 'この書類だけ直す(ほかはそのまま)', ''], ['no', '「要見直し」の印だけ付ける', '']], extra);
+  if(a1 === 'only'){ try{ window.workLog && window.workLog('同じ書式の書類', 'この書類だけを直しました(同じ書式の過去の書類 ' + inR.length + '件は、そのままにしました)'); }catch(e){} return; }
   if(a1 !== 'yes'){ setReviewFlags(inR.map(r => r.id), reason); return; }
   // 一覧:取引先の間違いは、チェックした行をまとめて直す。日付・金額は書類ごとに違うので、1件ずつ見て直してもらう
   const canBulk = !!(ctx.changed.vendor && ctx.newVendor);
@@ -5119,7 +5160,7 @@ async function pastFixFlow(ctx){
   inR.forEach(r => {
     const cb = h('input', {type:'checkbox'}); if(canBulk) cb.checked = true; checks.set(r.id, cb);
     const view = (SAVE_ENABLED && r.newFilename) ? h('button', {type:'button', class:'history-toggle', text:'📄見る', onclick: async () => { const w = window.open('', '_blank'); const f = await openLedgerFile(r); if(!f){ try{ w && w.close(); }catch(e){} return; } const u = URL.createObjectURL(f); if(w) w.location.href = u; else window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); }}) : null;
-    tb.appendChild(h('tr', null, h('td', null, canBulk ? cb : null), h('td', {text: ledgerNoStr(r)}), h('td', {text: dispDate(r.date)}), h('td', {text: r.vendor}), h('td', {text: (r.amount || '') + '円'}), h('td', {text: r.newFilename || ''}), h('td', null, view)));
+    tb.appendChild(h('tr', null, h('td', null, canBulk ? cb : null), h('td', {text: ledgerNoStr(r)}), h('td', {text: dispDate(r.date)}), h('td', {text: r.vendor}), h('td', {text: r.amount ? r.amount + '円' : '—'}), h('td', {text: r.newFilename || ''}), h('td', null, view)));
   });
   const tbl = h('table', {class:'ledger-table'}, h('thead', null, h('tr', null, ['', 'No.', '取引年月日', '取引先', '金額', 'ファイル', ''].map(t => h('th', {text: t})))), tb);
   const wrap = h('div', {}, tbl); wrap.style.cssText = 'max-height:50vh;overflow:auto;margin-top:6px;';
@@ -5251,6 +5292,13 @@ function renderLedgerTable(){
     clr.addEventListener('click', ()=>{ window.__ledgerRuleFilter = null; renderLedgerTable(); });
     ledgerCount.appendChild(clr);
   }
+  // 絞り込み中は、表の上に色付きの帯を出す(絞り込んでいることが分かるように)
+  try{ const tbl = ledgerTbody.closest('table'), host = tbl && (tbl.closest('.ledger-scroll') || tbl.parentElement);
+    let bar = document.getElementById('ledgerFilterBar');
+    if(rf && host){ if(!bar){ bar = document.createElement('div'); bar.id = 'ledgerFilterBar'; bar.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:#E0F2FE;border:1px solid #38BDF8;font-size:13.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;'; host.parentElement.insertBefore(bar, host); }
+      bar.textContent = '🔎 ' + (rf.label ? rf.label : '書類ルール「' + rf.name + '」で登録した書類') + ' ' + ledger.length + '件だけを表示しています(全 ' + ledgerAll.length + '件)';
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'rv-btn small primary'; b2.textContent = 'すべて表示に戻す'; b2.addEventListener('click', ()=>{ window.__ledgerRuleFilter = null; renderLedgerTable(); }); bar.appendChild(b2); }
+    else if(bar) bar.remove(); }catch(e){}
   ledgerTbody.innerHTML = '';
   ledgerEmpty.style.display = ledger.length ? 'none' : 'block';
   // 新しいものを上に表示(表示件数は設定に従い、「さらに表示」で増やせます)
@@ -5263,7 +5311,7 @@ function renderLedgerTable(){
     tr.dataset.id = r.id || '';
     const noTd = document.createElement('td'); noTd.textContent = ledgerNoStr(r); noTd.className = 'lg-no'; tr.appendChild(noTd);
     const opTd = document.createElement('td'); opTd.className = 'lg-op'; tr.appendChild(opTd);   // 操作(見る・編集・削除)は No. のすぐ右。横に動かしても、No. と一緒に左に残る
-    [r.processedAt, r.originalFilename, r.newFilename, dispDate(r.date), r.vendor, `${r.amount}円`, r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, dispDate(r.dueDate), dispDate(r.docDate)]
+    [r.processedAt, r.originalFilename, r.newFilename, dispDate(r.date), r.vendor, (r.amount !== '' && r.amount != null) ? `${r.amount}円` : '—', r.isIndex ? `${r.docType}(取引・${r.direction || '出金'})` : r.docType, r.paymentMethod, r.account, r.invoiceNo, dispDate(r.dueDate), dispDate(r.docDate)]
       .forEach(v=>{
         const td = document.createElement('td');
         td.textContent = v || '';
@@ -5311,7 +5359,7 @@ function renderLedgerTable(){
     delBtn.style.color = '#B45309';
     delBtn.textContent = '🗑削除';
     delBtn.addEventListener('click', async ()=>{
-      if(!confirm(`この記録を削除します(取引先:${r.vendor} / 金額:${r.amount}円)。\n削除したという記録自体は、修正・削除の履歴に残ります。\n書類のファイルは、保存先フォルダに残します(ファイルも不要なら、あとでエクスプローラーで消してください)。よろしいですか?`)) return;
+      if(!(await askConfirm(`この記録を削除します(取引先:${r.vendor} / 金額:${r.amount ? r.amount + '円' : 'なし'})。\n削除したという記録自体は、修正・削除の履歴に残ります。\n書類のファイルは、保存先フォルダに残します(ファイルも不要なら、あとでエクスプローラーで消してください)。よろしいですか?`, '記録を削除する(ファイルは残す)'))) return;
       if(SAVE_ENABLED && savedDirHandle && !r.isIndex && r.newFilename){ deleteLedgerEntry(r.id, 'ファイルは残した'); notify('ok', '記録を削除しました(修正・削除の履歴に残しました)。ファイルは保存先フォルダに残しています。'); return; }
       if(SAVE_ENABLED && savedDirHandle && !r.isIndex && r.newFilename){
         const fp = (r.folder ? r.folder + '/' : '') + r.newFilename;
@@ -5470,7 +5518,7 @@ function nameMapCsv(list){
   const rows = list.map(r=>[r.processedAt, fd(r.srcFolder) || '(選んだフォルダ直下)', r.originalFilename, r.newFilename, fd(r.folder), r.date, r.vendor, r.amount, r.docType, r.editor || '']);
   return [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
 }
-document.getElementById('btnExportCSV').addEventListener('click', ()=>{
+document.getElementById('btnExportCSV').addEventListener('click', async ()=>{
   // デモ版:実際の台帳は出力しません。出力されるCSVの形(見本)だけをお見せします。
   const head = ['No.','取引年月日','取引先','金額','書類種類','支払い方法','勘定科目','インボイス番号','会社名(正式)','支払予定日','締め日(参考)','新しいファイル名','保存先フォルダ','元のファイル名','元のフォルダ','処理日時','担当者'];
   const rows = [
@@ -5485,7 +5533,7 @@ document.getElementById('btnExportCSV').addEventListener('click', ()=>{
   document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
 });
 
-document.getElementById('btnDedupLedger').addEventListener('click', ()=>{
+document.getElementById('btnDedupLedger').addEventListener('click', async ()=>{
   const ledger = getLedger();
   const seen = new Set();
   const deduped = [];
@@ -5502,16 +5550,16 @@ document.getElementById('btnDedupLedger').addEventListener('click', ()=>{
     alert('重複データは見つかりませんでした。');
     return;
   }
-  if(!confirm(`完全に同じ内容(ファイル名・日付・取引先・金額・書類種類・支払い方法が一致)の重複が ${removedCount} 件見つかりました。古い方を残して重複分を削除します。よろしいですか?`)) return;
+  if(!(await askConfirm(`完全に同じ内容(ファイル名・日付・取引先・金額・書類種類・支払い方法が一致)の重複が ${removedCount} 件見つかりました。古い方を残して重複分を削除します。よろしいですか?`, '重複分を削除する'))) return;
   { const keep = new Set(deduped.map(r => r.id)); ledger.filter(r => !keep.has(r.id)).forEach(r => appendAudit('削除', { newFilename: r.newFilename, date: r.date, vendor: r.vendor, amount: r.amount, docType: r.docType, fileAction: '重複を整理(同じ内容の記録を1件にまとめた・ファイルは残した)', history: Array.isArray(r.history) ? r.history : [] })); }
   setLedger(deduped);
   renderLedgerTable();
   alert(`${removedCount} 件の重複を削除しました(修正・削除の履歴に残しました)。`);
 });
 
-document.getElementById('btnClearLedger').addEventListener('click', ()=>{
-  if(!confirm('台帳の記録をすべて削除します。よろしいですか?(この操作は取り消せません)')) return;
-  if(!confirm('本当に、台帳の記録 ' + getLedger().length + ' 件をすべて消しますか?\n\n元に戻せません。書類のファイルは保存先フォルダに残ります。消した記録は、1件ずつ「修正・削除の履歴」に残します。')) return;
+document.getElementById('btnClearLedger').addEventListener('click', async ()=>{
+  if(!(await askConfirm('台帳の記録をすべて削除します。よろしいですか?\n(この操作は取り消せません。書類のファイルは残ります)', '次へ', 'やめる'))) return;
+  if(!(await askConfirm('本当に、台帳の記録 ' + getLedger().length + ' 件をすべて消しますか?\n\n元に戻せません。書類のファイルは保存先フォルダに残ります。消した記録は、1件ずつ「修正・削除の履歴」に残します。', '台帳の記録をすべて消す', 'やめる', true))) return;
   getLedger().forEach(r => appendAudit('削除', { newFilename: r.newFilename, date: r.date, vendor: r.vendor, amount: r.amount, docType: r.docType, fileAction: '台帳をクリア(ファイルは残した)', history: Array.isArray(r.history) ? r.history : [] }));
   setLedger([]);
   renderLedgerTable();
@@ -5540,7 +5588,7 @@ function historyRows(){
   }));
   getLedgerAudit().forEach(x => { const d = (x.detail && typeof x.detail === 'object') ? x.detail : {};
     (Array.isArray(d.history) ? d.history : []).forEach(hh => Object.keys(hh.changes || {}).forEach(k => out.push({ts: hh.ts, action: '修正', no: d.no || '', file: d.newFilename || '', item: k === 'newFilename' ? 'ファイル名(保存先)' : ((LEDGER_EDIT_FIELDS.find(([key]) => key === k) || [, k])[1]), from: hh.changes[k].from, to: hh.changes[k].to, by: hh.by || ''})));
-    out.push({ts: x.ts, action: x.action || '削除', no: d.no || '', file: d.newFilename || '', item: '', from: typeof x.detail === 'string' ? x.detail : ['取引先:' + (d.vendor || ''), '金額:' + (d.amount || '') + '円', '書類:' + (d.docType || '')].concat(d.fileAction ? ['ファイル:' + d.fileAction] : []).join(' / '), to: '', by: x.by || ''}); });
+    out.push({ts: x.ts, action: x.action || '削除', no: d.no || '', file: d.newFilename || '', item: '', from: typeof x.detail === 'string' ? x.detail : ['取引先:' + (d.vendor || ''), '金額:' + (d.amount ? d.amount + '円' : 'なし'), '書類:' + (d.docType || '')].concat(d.fileAction ? ['ファイル:' + d.fileAction] : []).join(' / '), to: '', by: x.by || ''}); });
   // 新しい順。同じ時刻なら、削除を修正より新しいものとして扱う(時刻は分までのため)
   out.forEach((h, i) => h.seq = i);
   out.sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || ((!b.action.startsWith('修正')) - (!a.action.startsWith('修正'))) || (a.seq - b.seq));
@@ -5935,11 +5983,18 @@ function extractCandidates(text, fileName){
     while((mn = rn.exec(tt))){ const v = parseInt(mn[1].replace(/,/g, ''), 10); if(v < 10 || (v >= 1900 && v <= 2100 && !mn[1].includes(','))) continue; cnt.set(v, (cnt.get(v) || 0) + 1); }
     [...cnt.entries()].filter(([v, n]) => n >= 3).sort((a, b) => b[1] - a[1] || b[0] - a[0]).slice(0, 3).forEach(([v, n]) => amounts.push({ value: String(v), before: '', score: 2 + n, label: `書類内に${n}回出てくる金額` }));
   }
+  { // 請求額を大きな文字で書いた書類(KDDIの料金内訳書など)は、「2 , 2 5 8 円」のように1文字ずつ空いて読み取られる。こうした金額は、合計として強く扱う
+    const ts = t.normalize('NFKC'); const rsp = /(?<![\d,])(\d(?:[ \t\u3000]+[,]?[ \t\u3000]*\d|[ \t\u3000]*,[ \t\u3000]*\d){2,9})[ \t\u3000\n]*円/g; let ms;
+    while((ms = rsp.exec(ts))){ if(!/\s/.test(ms[1])) continue; const v = parseInt(ms[1].replace(/[^\d]/g, ''), 10); if(v >= 10) amounts.push({ value: String(v), before: '合計', score: 14, label: '大きな文字で書かれた金額(合計)' }); }
+  }
   if(isCardStmt){
     const cs = c.normalize('NFKC').replace(/\s+/g, '');
     // (1) 見出し「ご利用総額/請求総額」の後ろで、同じ金額が2つ続く行(表の合計行)
     const rp = /(?:今回の?お支払い?金額総?合計|お支払い?金額総?合計)(?:\d+口)?[^\d]{0,4}(\d{1,3}(?:,\d{3})+|\d{3,7})円?/.exec(cs);
     if(rp) amounts.push({ value: String(parseInt(rp[1].replace(/,/g, ''), 10)), before: '請求金額', score: 15, label: '「お支払金額合計」の欄の金額' });
+    // 明細の1枚目の「お支払い合計額 73,314円」(表の合計行が次のページにある月でも、引落額が分かる)
+    const rq = /お支払い?合計額[^\d]{0,4}(\d{1,3}(?:,\d{3})+|\d{3,7})円/.exec(cs);
+    if(rq) amounts.push({ value: String(parseInt(rq[1].replace(/,/g, ''), 10)), before: 'お支払い額', score: 16, label: '「お支払い合計額」の欄の金額' });
     const rs = /(?:ご利用総額|請求総額)[^\d]{0,6}?[\s\S]{0,120}?(\d{1,3}(?:,\d{3})+)円?\1円?/.exec(cs);
     if(rs) amounts.push({ value: String(parseInt(rs[1].replace(/,/g, ''), 10)), before: '請求総額', score: 15, label: '「請求総額」の欄の金額' });
     // (2) 前に手入力して学習した「金額の直前の文字」の位置
@@ -5991,8 +6046,11 @@ function extractCandidates(text, fileName){
     addV(cn, 'カード名のみ', 20);
   }
   if(isCardStmt){   // 書類に「カード名称」「ご利用カード」などの欄があれば、その名前を取引先にする(JCB・VISAなど、ブランド名しかない書類でも、実際のカード名が分かる)
-    const cnm = /(?:カード名称|カード名|ご利用カード)[:：]?([^\s:：|｜]{2,20})/.exec(t.normalize('NFKC').replace(/[ \t　]+/g, ''));
-    if(cnm && !/^(金融機関|支店|口座|科目|今回|ご利用|お支払|番号|名義|会員|種別)/.test(cnm[1]) && !/^\d/.test(cnm[1])) addV(cnm[1], 'カード名称(書類の記載)', 25);
+    // 「カード名称∕お問合せ番号∕加入‧切替日 Amazonマスター 8001…」のように見出しが続く書類では、見出しを飛ばして、カードの名前だけを取る
+    const cnm = /(?:カード名称|カード名|ご利用カード)(?:[∕／\/](?:お問合せ番号|お問い合わせ番号|会員番号|カード番号)[∕／\/]?(?:加入[‧・･.]?切替日)?)?[:：]?([^\s:：|｜∕／\/\d]{2,20})/.exec(t.normalize('NFKC').replace(/[\s　]+/g, ''));
+    if(cnm && !/^(金融機関|支店|口座|科目|今回|ご利用|お支払|番号|名義|会員|種別|お問合せ|加入)/.test(cnm[1]) && !/^\d/.test(cnm[1])){
+      const nm2 = cnm[1].replace(/[∕／\/‧・]+$/, ''); const iss = cardKey || kindInfo.issuer;
+      addV(iss && !nm2.includes(iss) ? iss + '(' + nm2 + ')' : nm2, 'カード名称(書類の記載)', 25); }
   }
   if(kindInfo.kind === '銀行取引明細' && kindInfo.issuer) addV(kindInfo.issuer, '銀行名', 22);
   else if(kindInfo.issuer) addV(kindInfo.issuer, 'カード名(カード明細の取引先)', isCardStmt ? 19 : 8);
@@ -6069,7 +6127,10 @@ function buildRule(v, text, fileName){
   }
   let amountAnchor = null;
   const ac = cand.amounts.find(a => a.value === String(v.amount));
-  if(ac){ const b = cleanBefore(ac.before); amountAnchor = { before: b, weak: b.length < 2 }; }
+  if(ac){ const b = cleanBefore(ac.before); amountAnchor = { before: b, weak: b.length < 2 };
+    // 手がかりが何度も出るときは、登録した金額が「何番目」かを覚えておく
+    try{ if(b){ let from = 0, idx, k = 0; const re = /^[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})/; const cc = compactText(text).toLowerCase();
+      while((idx = cc.indexOf(b.toLowerCase(), from)) >= 0){ const m = cc.slice(idx + b.length).match(re); if(m){ if(String(parseInt(m[1].replace(/,/g, ''), 10)) === String(v.amount)){ if(k > 0) amountAnchor.nth = k; break; } k++; } from = idx + 1; } } }catch(e){} }
 
   if(!key && !fnKey) return null;
   if(isPhoneLine(v.vendor)) return null;   // 取引先が電話番号のままなら、ルールを作らない(別のお店の書類に当たってしまうため)
@@ -6088,7 +6149,8 @@ function upsertDocRule(rule){
   // 同じ判別(登録番号・取引先)で同じ種類のルールがあれば、新しく足さずに更新する(判別がファイル名だけのルールは、ファイル名の形で見分ける)
   const same = r => rule.key ? (r.key === rule.key && r.docType === rule.docType) : (!r.key && r.fnKey === rule.fnKey && r.docType === rule.docType);
   const i = rules.findIndex(same);
-  if(i >= 0){ rule.uses = rules[i].uses || 0; rule.id = rules[i].id; rule.createdAt = rules[i].createdAt || rule.createdAt; if(!rule.fnKey && rules[i].fnKey) rule.fnKey = rules[i].fnKey; rules[i] = rule; } else rules.push(rule);
+  if(i >= 0){ if(!rule.amountAnchor && rules[i].amountAnchor) rule.amountAnchor = rules[i].amountAnchor; if(!rule.dateAnchor && rules[i].dateAnchor) rule.dateAnchor = rules[i].dateAnchor;   // 書類に出てこない値で登録したとき(打ち間違いなど)は、前の手がかりを消さない
+    rule.uses = rules[i].uses || 0; rule.id = rules[i].id; rule.createdAt = rules[i].createdAt || rule.createdAt; if(!rule.fnKey && rules[i].fnKey) rule.fnKey = rules[i].fnKey; rules[i] = rule; } else rules.push(rule);
   setDocRules(rules);
   if(typeof renderDocRules === 'function') renderDocRules();
   return rule.id;
@@ -6117,12 +6179,16 @@ function resolveAmountAnchor(anc, c){
   if(!anc) return '';
   const re = /^[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})/;
   if(anc.before){
-    let from = 0, idx;
+    // 同じ手がかり(「合計」など)が何度も出る書類では、登録したときと同じ「何番目」の金額を使う(税抜の小計と税込の合計を取り違えないように)
+    let from = 0, idx; const hits = [];
     while((idx = c.indexOf(anc.before.toLowerCase(), from)) >= 0){
       const m = c.slice(idx + anc.before.length).match(re);
-      if(m){ const n = parseInt(m[1].replace(/,/g, ''), 10); if(n > 0) return String(n); }
+      if(m){ const n = parseInt(m[1].replace(/,/g, ''), 10); if(n > 0) hits.push(String(n)); }
       from = idx + 1;
     }
+    if(!hits.length) return '';
+    if(anc.nth != null && hits.length > 1) return hits[Math.min(anc.nth, hits.length - 1)];
+    return hits[0];
   }
   return '';
 }
@@ -6134,6 +6200,8 @@ function findRuleFor(text, fileName){
   let best = null;
   for(const r of getDocRules()){
     let matched = false, len = 0;
+    // 銀行の明細のルールは、銀行の明細らしい書類(入出金・残高など)にだけ当てる(カード明細の「金融機関 ゆうちょ銀行」の行に当たらないように)
+    if(r.docType === '銀行取引明細' && !/(入出金|残高|お預り|お預け入れ|お引出|お引き出し|入金金額|出金金額|取引履歴|通帳)/.test(cl)) continue;
     if(r.key && c.includes(r.key)){ matched = true; len = 1000 + r.key.length; }
     else if(!r.key && r.fnKey && r.fnKey === fp){ matched = true; len = r.fnKey.length; }
     if(!matched) continue;
@@ -6345,7 +6413,12 @@ function openReview(a, pos, total){
     const left = h('div', {class:'rv-left'},
       h('div', {class:'rv-file', text: segPath(a.relSegs, a.file.name)}), prevBox,
       h('details', {class:'rv-text'}, h('summary', {text:'読み取った文字を見る(取引先・日付・金額が見つからないとき)'}), h('button', {type:'button', class:'rv-btn small', text:'📋 読み取った文字をすべてコピー', onclick: async (ev)=>{
-        const b = ev.currentTarget, txt = String(a.text || '');
+        const b = ev.currentTarget; let txt = String(a.text || '');
+        // 人に送るときのために、氏名・住所・電話番号・番号類を伏せてコピーできるようにする(伏せ方は完全ではないので、送る前に見てもらう)
+        const how = await modalChoice('読み取った文字をコピーします', ['読み取った文字には、お名前・住所・電話番号・カード番号・お客様番号などが入っていることがあります。', '人やサポートに送るときは「伏せてコピー」を選んでください。伏せ方は完全ではないので、貼り付けたあと、送る前にご自身でも見てください。'],
+          [['mask', '伏せてコピー(おすすめ)', 'primary'], ['raw', 'そのままコピー(自分で使うだけ)', ''], ['cancel', 'やめる', '']]);
+        if(how !== 'mask' && how !== 'raw') return;
+        if(how === 'mask') txt = maskForShare(txt);
         try{ await navigator.clipboard.writeText(txt); }
         catch(e){ try{ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e2){} }
         b.textContent = '✅ コピーしました(貼り付けできます)'; setTimeout(()=>{ b.textContent = '📋 読み取った文字をすべてコピー'; }, 2500);
@@ -6778,8 +6851,8 @@ function renderDocRules(){
       h('div', {class:'learn-main'}, h('span', {class:'from', text: r.name})),
       h('div', {class:'learn-options', text: info}),
       nUsed ? h('button', {type:'button', class:'rv-btn small', text:`このルールで登録した書類 ${nUsed}件`, onclick: ()=>showRuleInLedger(r) }) : null,
-      h('button', {type:'button', class:'rv-btn small', text:'削除', onclick: ()=>{
-        if(nUsed && !window.confirm(`「${r.name}」のルールで登録した書類が、台帳に${nUsed}件あります。\n\nルールを削除しても、登録済みの書類(ファイル名・台帳)は変わりません。内容が間違っていた場合は、台帳で1件ずつ直してください。\n\nルールを削除しますか。`)) return;
+      h('button', {type:'button', class:'rv-btn small', text:'削除', onclick: async ()=>{
+        if(nUsed && !await askConfirm(`「${r.name}」のルールで登録した書類が、台帳に${nUsed}件あります。\n\nルールを削除しても、登録済みの書類(ファイル名・台帳)は変わりません。内容が間違っていた場合は、台帳で1件ずつ直してください。\n\nルールを削除しますか。`, 'ルールを削除する')) return;
         setDocRules(getDocRules().filter(x => x.id !== r.id)); renderDocRules();
         try{ window.workLog && window.workLog('学習の削除', '書類ルール「' + r.name + '」を削除しました(このルールで登録した書類 ' + nUsed + '件。台帳・ファイルは変えていません)'); }catch(e){}
         if(nUsed) showRuleInLedger(r);
@@ -6893,6 +6966,17 @@ function showBulkPlan(analyses, {canWrite, topDirs}){
     cancel.addEventListener('click', ()=>{ box.style.display = 'none'; resolve(null); });
   });
 }
+
+// 整理プランを実行しないまま、04 から別の画面へ移ろうとしたら知らせる(確認した書類は、まだ保存されていないため)
+window.addEventListener('hashchange', async ev => {
+  const box = document.getElementById('bulkPlan');
+  if(!box || box.style.display === 'none' || !box.children.length) return;
+  if(!/#p04\b/.test(ev.oldURL || '') || /^#p04\b/.test(location.hash)) return;
+  const r = await modalChoice('整理プランが、まだ実行されていません',
+    ['04 で確かめた書類は、整理プランの「この内容で実行する」を押すまで、ファイルも台帳も保存されていません。', '「04 に戻る」を押すと、整理プランの画面に戻ります。このまま移っても、整理プランは 04 に残ります。'],
+    [['back', '04 に戻って整理プランを見る', 'primary'], ['go', 'このまま移る', '']]);
+  if(r === 'back'){ location.hash = '#p04'; setTimeout(() => { try{ box.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 200); }
+});
 
 // 学習内容(書類ルール・取引先の学習・カード)の控えと戻し(一括整理を中止・キャンセルしたとき用)
 const LEARN_SNAP_KEYS = ['denshou_demo_vendor_learn', DOC_RULES_KEY, 'denshou_demo_card_registry', 'denshou_demo_card_recent', 'denshou_demo_stmt_anchor'];
@@ -7087,7 +7171,8 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
       autoCount++;
       if(a.alreadyOk) keepCount++; else renameCount++;
       if(!sample){ setUsedCount(getUsedCount() + 1); refreshQuota(); }
-      if(!entry.invoiceNo && /インボイス|登録番号/.test(a.text)){
+      // カード明細・銀行明細の「登録番号 〇〇財務局長 第…号」は貸金業などの登録番号で、インボイスではないので知らせない
+      if(!entry.invoiceNo && !/^(カード利用明細|銀行取引明細)$/.test(entry.docType || '') && (/インボイス|適格請求書/.test(a.text) || /登録番号(?![\s\S]{0,12}財務局)/.test(a.text))){
         notify('warn', `${srcPath}:インボイス登録番号の記載がありそうですが、番号(T+13桁)を読み取れませんでした。`, {toast:false});
       }
       notify('ok', `${srcPath} → ${dest}${a.alreadyOk ? '(名前は変更なし)' : ''}`, {toast:false});
@@ -7813,8 +7898,27 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const cv=$('learnCountVendor'), cr=$('learnCountRule'), btn=$('learnClearBtn');
     if(!cv || !btn) return;
     const upd=()=>{ try{ cv.textContent=Object.keys(getLearnMap()).length; cr.textContent=getDocRules().length; }catch(e){} };
-    btn.addEventListener('click', ()=>{
-      if(!confirm('学習した取引先の表記と書類ルールをすべて消去します。よろしいですか?\n(台帳・保存済みファイルは消えません)')) return;
+    { const sb=document.getElementById('learnShowBtn'), hb=document.getElementById('learnHideBtn'), wrap=document.getElementById('learnListWrap');
+      const hide=()=>{ if(wrap) wrap.style.display='none'; if(sb) sb.style.display=''; };
+      if(sb && wrap) sb.addEventListener('click', async ()=>{
+        const r = await modalChoice('学習した内容の一覧を表示します',
+          ['一覧には、取引先名や、宛名・個人名らしい文字、書類の一部の文字が表示されることがあります。',
+           '画面の共有・撮影・録画をしていないこと、まわりに人がいないことを確かめてから表示してください。',
+           '設定の画面を離れると、一覧は自動で隠れます。'],
+          [['show','確かめたので表示する','primary'],['cancel','やめる','']]);
+        if(r !== 'show') return;
+        try{ renderLearnList(); }catch(e){} try{ renderDocRules(); }catch(e){}
+        wrap.style.display=''; sb.style.display='none';
+        try{ window.workLog && window.workLog('学習の一覧', '設定⑦で、学習した内容の一覧を表示しました'); }catch(e){}
+      });
+      if(hb) hb.addEventListener('click', hide);
+      window.addEventListener('hashchange', hide);
+      // 左の一覧で別の場所へ移る(設定が画面から外れる)と、一覧を隠す
+      try{ const sec=document.getElementById('settingsSection')||wrap; const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(!e.isIntersecting) hide(); }); }); io.observe(sec); }catch(e){}
+      document.addEventListener('visibilitychange', ()=>{ if(document.hidden) hide(); });
+    }
+    btn.addEventListener('click', async ()=>{
+      if(!(await askConfirm('学習した取引先の表記と書類ルールをすべて消去します。よろしいですか?\n(台帳・保存済みファイルは消えません)', 'すべて消去する', 'やめる', true))) return;
       const nv = Object.keys(getLearnMap()).length, nr = getDocRules().length;
       try{ localStorage.removeItem('denshou_demo_vendor_learn'); localStorage.removeItem('denshou_demo_doc_rules'); localStorage.setItem('denshou_demo_learn_cleared', new Date().toISOString()); }catch(e){}
       try{ window.workLog && window.workLog('学習の消去', '取引先の学習 ' + nv + '件・書類ルール ' + nr + '件を、すべて消去しました(台帳・ファイルは変えていません)'); }catch(e){}
@@ -8074,12 +8178,12 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   window.workLog = workLog;
   // 同じ内容が続く記録は、1行にまとめる(「照合」「読み込み」を何度押しても、ログが増えすぎないように。日時だけ更新し、回数を添える)
   function pushLogCollapse(L, action, detail){
-    const base = x => String(x.detail || '').replace(/(?:\s*※\d+回確認)$/, '');
+    const base = x => String(x.detail || '').replace(/(?:\s*※\d+回確認|\(同じ結果が\d+回続きました\))$/, '');
     let k = -1;
     for(let i = L.length - 1; i >= 0 && i >= L.length - 4; i--){ if(L[i].action === action && base(L[i]) === detail){ k = i; break; } }
     if(k >= 0){   // 直近に同じ記録があれば、その1行を最新の位置へ移し、回数だけ増やす
-      const old = L.splice(k, 1)[0], m = /※(\d+)回確認$/.exec(String(old.detail || '')), n = (m ? +m[1] : 1) + 1;
-      L.push({ts: nowStr(), by: old.by || '', action, detail: detail + ' ※' + n + '回確認'});
+      const old = L.splice(k, 1)[0], m = /(?:※(\d+)回確認|\(同じ結果が(\d+)回続きました\))$/.exec(String(old.detail || '')), n = (m ? +(m[1] || m[2]) : 1) + 1;
+      L.push({ts: nowStr(), by: old.by || '', action, detail: detail + '(同じ結果が' + n + '回続きました)'});
     } else L.push({ts: nowStr(), by: (typeof currentEditor === 'function' ? currentEditor() : ''), action, detail});
     return L;
   }
@@ -8218,7 +8322,9 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   /* ---------- 出力フォルダを読み込む(次回以降の引き継ぎ) ---------- */
   async function masterSync(interactive){
     if(!on() || !savedDirHandle){ renderState(); return; }
+    if(masterBusy) return;   // 読み込みの途中に、もう一度呼ばれても、窓が2つ出ないようにする
     if(!(await permOk(!!interactive))){ renderState('許可待ち'); bannerPending(); topBar(); return; }
+    if(masterBusy) return;
     masterBusy = true; let info = null;
     try{
       try{ const nl = await learnRestore(); if(nl) workLog('学習内容の引き継ぎ', '保存先フォルダの「' + LEARN_FILE + '」から、この端末に無かった学習内容を戻しました'); }catch(e){ console.warn(e); }
@@ -8227,6 +8333,22 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       { const pv = local.filter(r => r && r.preview);
         if(pv.length){ local = local.filter(r => !(r && r.preview)); origSetLedger(local); lastMap = snap(local);
           workLog('プレビュー記録の除外', 'ファイルを書き出していない記録(デモ版・プレビュー) ' + pv.length + ' 件は、台帳に引き継ぎませんでした'); } }
+      if(m === null && local.length){
+        // まだダッシュボードがない(新しい)保存先を選んだとき、このブラウザに前の台帳が残っていたら、持っていくかを聞く(黙って引き継がない)
+        try{ busyBar(false); }catch(e){}
+        const pick = await modalChoice('この保存先には、まだ台帳がありません',
+          ['このブラウザには、前に使っていた台帳が ' + local.length + ' 件残っています。',
+           '「新しく始める」:この保存先では、台帳を0件から始めます。前の台帳は、前の保存先のダッシュボードに残っています(このブラウザにも控えを残します)。',
+           '「持っていく」:前の台帳 ' + local.length + ' 件を、この保存先に引き継ぎます。前の保存先の書類はこのフォルダにないので、照合で「見当たらない」と出ます。',
+           'ふつうは「新しく始める」を選んでください。'],
+          [['new', '新しく始める(0件から)', 'primary'], ['bring', '前の台帳 ' + local.length + ' 件を持っていく', '']]);
+        if(pick !== 'bring'){
+          try{ localStorage.setItem('denshou_demo_ledger_backup_' + Date.now(), JSON.stringify({ledger: local, audit: getLedgerAudit(), worklog: getWorkLog()})); }catch(e){}
+          origSetLedger([]); lastMap = snap([]); try{ setLedgerAudit([]); }catch(e){} try{ setWorkLog([]); }catch(e){}
+          local = []; try{ renderLedgerTable(); }catch(e){}
+          workLog('新しく始める', 'この保存先では、台帳を0件から始めました(前の台帳 ' + (pick === 'new' ? '' : '') + 'は、前の保存先のダッシュボードとブラウザの控えに残しています)');
+        }
+      }
       if(m === null){
         synced = true;
         if(local.length){ workLog('ダッシュボード新規作成', '出力フォルダに「' + MASTER_NAME + '」を作成し、台帳 ' + local.length + ' 件を登録しました'); }
@@ -8270,7 +8392,8 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     for await (const [name, h] of dir.entries()){
       if(name.startsWith('.') || /^(desktop\.ini|Thumbs\.db)$/i.test(name)) continue;
       if(h.kind === 'directory'){ if(depth < 10) await scanAll(h, rel.concat(name), out, depth + 1); }
-      else { const f = await h.getFile(); out.push({path: rel.concat(name).join('/'), name, size: f.size, mtime: f.lastModified, rel}); }
+      else { if(!/\.(pdf|jpe?g|png|gif|webp|heic|heif|tiff?|bmp)$/i.test(name) && !isOwnFile(rel.concat(name).join('/'))) continue;   // 書類ではないファイル(.txt・.lnk・.xlsx など)は、照合に数えない
+        const f = await h.getFile(); out.push({path: rel.concat(name).join('/'), name, size: f.size, mtime: f.lastModified, rel}); }
     }
     return out;
   }
@@ -8278,7 +8401,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   const ownOut = p => p === MASTER_NAME || p === '会計ソフト確認リスト.csv' || p === LEARN_FILE || p.startsWith(REQUEST_DIR + '/') || /^名前変更一覧_.*\.csv$/.test(p) || /^電帳_フォルダ内容_.*\.xlsx$/.test(p) || /\.crswap$/i.test(p) || /\.tmp$/i.test(p);
   let lastCheck = null;
   const fmtSec = t => { const d = new Date(t); return formatDateTime(d) + ':' + String(d.getSeconds()).padStart(2, '0'); };
-  async function integrityCheck(interactive){
+  async function integrityCheck(interactive, recheck){
     if(!on() || !savedDirHandle) return null;
     if(!(await permOk(!!interactive))){ renderState('許可待ち'); return null; }
     let files;
@@ -8303,6 +8426,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const res = {at: nowStr(), total: evid.length, ledger: led.length, missing, changed, unknown, kept: keptFound, files: evid};
     lastCheck = res;
     const bad = missing.length + changed.length + unknown.length;
+    if(bad && !interactive && !recheck){ await new Promise(r => setTimeout(r, 1500)); return integrityCheck(false, true); }   // 登録の直後などは書き出しの途中のことがあるので、確かめ直してから表示する
     const L = getWorkLog();
     pushLogCollapse(L, '整合性チェック', bad ? ('不一致あり:見当たらない ' + missing.length + ' / 内容相違 ' + changed.length + ' / 台帳にない ' + unknown.length) : ('一致(台帳 ' + led.length + ' 件・フォルダ ' + evid.length + ' ファイル)')); setWorkLog(L);
     renderWl(); renderWarn(res); masterSoon();
@@ -8348,7 +8472,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const present = new Set(led.filter(r => r.fsize != null && r.fmtime && !res.missing.some(m => m.path === (r.folder ? r.folder + '/' : '') + r.newFilename)).map(r => r.fsize + ':' + r.fmtime));
     const added = [], keptFiles = [], others = [], copies = [];
     unknown.filter(f => !used.has(f.path) && !ambiguous.some(a => a.cands.some(c => c.path === f.path))).forEach(f => {
-      if(kept.has(f.name)){ keptFiles.push(f); return; }
+      if(kept.has(f.name)){ const pk = parseOwnName(f.name); if(pk) added.push({f, pr: pk, kept: true}); else keptFiles.push(f); return; }   // 台帳で外して残したファイルは、チェックしたときだけ台帳に戻す(台帳をクリアしたあとも戻せる)
       if(present.has(f.size + ':' + f.mtime)){ copies.push(f); return; }
       const pr = parseOwnName(f.name);
       if(pr) added.push({f, pr}); else others.push(f);
@@ -8367,7 +8491,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     try{ res = await integrityCheck(true); if(res) plan = planReflect(res); }
     finally{ busyBar(false); reflectBusy = false; }
     if(!res) return false;
-    const n = plan.moved.length + plan.ambiguous.length + plan.deleted.length + plan.changed.length + plan.added.length;
+    const n = plan.moved.length + plan.ambiguous.length + plan.deleted.length + plan.changed.length + plan.added.filter(x => !x.kept).length + (plan.added.some(x => x.kept) ? 1 : 0);
     if(!n){
       if(!opts.quiet && (plan.keptFiles.length || plan.others.length || plan.copies.length)){
         const wrap = h('div'); wrap.style.cssText = 'font-size:13px;word-break:break-all;';
@@ -8391,7 +8515,10 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
       const box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
       box.style.cssText = 'background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.7;';
       const items = [];
-      const sec = (title, guide, arr, render) => { if(!arr.length) return ''; return '<div style="margin-top:12px;"><b>' + title + '(' + arr.length + ' 件)</b><div class="small" style="margin:2px 0 4px;color:#475569;">' + guide + '</div>' + arr.map(render).join('') + '</div>'; };
+      const sec = (title, guide, arr, render) => { if(!arr.length) return ''; const body = arr.map(render).join('');
+        const tools = (arr.length >= 3 && body.includes('type="checkbox"')) ? '<div style="margin:2px 0 4px;font-size:12px;"><a href="#" data-rfall="1">すべてチェック</a> / <a href="#" data-rfall="0">すべて外す</a></div>' : '';
+        return '<div class="rf-sec" style="margin-top:12px;"><b>' + title + '(' + arr.length + ' 件)</b><div class="small" style="margin:2px 0 4px;color:#475569;">' + guide + '</div>' + tools + body + '</div>'; };
+      if(!window.__rfAllBound){ window.__rfAllBound = true; document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-rfall]'); if(!b) return; ev.preventDefault(); const sc = b.closest('.rf-sec'); if(sc) sc.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = b.dataset.rfall === '1'; c.dispatchEvent(new Event('change', {bubbles:true})); }); }); }
       const cb = (key, on, label) => { items.push({key, on}); return '<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #EEF2F0;word-break:break-all;font-size:13px;"><input type="checkbox" data-k="' + esc(key) + '"' + (on ? ' checked' : '') + ' style="margin-top:4px;"><span>' + label + '</span></label>'; };
       let html = '<div style="padding:18px 22px 8px;"><div style="font-weight:700;font-size:16px;">🔁 フォルダの変更を台帳に反映</div>'
         + '<div class="small" style="color:#475569;">保存先フォルダ「' + esc(savedDirHandle.name) + '」の今の状態に、台帳を合わせます。書類のファイルには触りません。反映したことは「修正・削除の履歴」に残ります(記録されるのは、反映した日時です)。</div></div>'
@@ -8405,8 +8532,10 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         (x, i) => cb('del' + i, !plan.massDelete, esc(x.from) + '<span style="color:#64748B;">(取引先:' + esc(x.r.vendor || '') + ' / ' + esc(x.r.amount || '') + '円)</span>'));
       html += sec('中身が書き換わったファイル', 'サイズが登録したときと違います。チェックすると、今の中身を正として控え直します(外で編集した記録が、履歴に残ります)。', plan.changed,
         (x, i) => cb('ch' + i, true, esc(x.path) + '<span style="color:#64748B;">(' + esc(x.why) + ')</span>'));
-      html += sec('名前から読み取れる、台帳にないファイル', '「日付_取引先_金額円_書類の種類」の形の名前です。チェックすると、名前の内容で台帳に加えます(読み取りはしていません。内容は、加えたあと台帳で確かめてください)。', plan.added,
-        (x, i) => cb('add' + i, false, esc(x.f.path) + '<span style="color:#64748B;">(' + esc(x.pr.date) + ' / ' + esc(x.pr.vendor) + ' / ' + (x.pr.amount ? esc(x.pr.amount) + '円' : '金額なし') + ' / ' + esc(x.pr.docType) + ')</span>'));
+      const addRow = o => cb('add' + o.i, false, esc(o.x.f.path) + '<span style="color:#64748B;">(' + esc(o.x.pr.date) + ' / ' + esc(o.x.pr.vendor) + ' / ' + (o.x.pr.amount ? esc(o.x.pr.amount) + '円' : '金額なし') + ' / ' + esc(o.x.pr.docType) + ')</span>');
+      const addAll = plan.added.map((x, i) => ({x, i}));
+      html += sec('名前から読み取れる、台帳にないファイル', '「日付_取引先_金額円_書類の種類」の形の名前です。チェックすると、名前の内容で台帳に加えます(読み取りはしていません。内容は、加えたあと台帳で確かめてください)。', addAll.filter(o => !o.x.kept), addRow);
+      html += sec('台帳で削除して、残してあるファイル(台帳に戻すこともできます)', '台帳から外したときに、ファイルを残した書類です。台帳に戻したいものだけチェックしてください(番号は新しく付きます。戻したことは履歴に残ります)。要らなければ、エクスプローラーで消して構いません。', addAll.filter(o => o.x.kept), addRow);
       if(plan.copies.length) html += sec('台帳にある書類のコピーらしいファイル', '台帳にある書類と、サイズ・更新日時が同じです。台帳には加えません(同じ書類が2件になるため)。要らなければ、エクスプローラーで消して構いません。', plan.copies, f => '<div style="font-size:12.5px;word-break:break-all;padding:2px 0;">' + esc(f.path) + '</div>');
       if(plan.others.length) html += sec('名前から読み取れない、台帳にないファイル', 'ここでは台帳に加えません。書類なら「04 過去ファイルをまとめて整理」で、読み取って取り込んでください。', plan.others, f => '<div style="font-size:12.5px;word-break:break-all;padding:2px 0;">' + esc(f.path) + '</div>');
       if(plan.keptFiles.length) html += sec('台帳で削除して、残してあるファイル', '台帳からは外してあります。要らなければ、エクスプローラーで消して構いません。', plan.keptFiles, f => '<div style="font-size:12.5px;word-break:break-all;padding:2px 0;">' + esc(f.path) + '</div>');
@@ -8435,7 +8564,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
         plan.added.forEach((x, i) => { if(!on('add' + i)) return; const now = new Date();
           const e = {id: newLedgerId(), processedAt: formatDateTime(now), recordedAtTs: now.getTime(), originalFilename: x.f.name, newFilename: x.f.name, folder: x.f.rel.join('/'),
             date: x.pr.date, vendor: x.pr.vendor, amount: x.pr.amount, docType: x.pr.docType, paymentMethod: '', account: '', invoiceNo: '', editor: by, fsize: x.f.size, fmtime: x.f.mtime, history: [], reflected: true};
-          led.push(e); appendAudit('追加(' + REFLECT_NOTE + ')', {newFilename: e.newFilename, date: e.date, vendor: e.vendor, amount: e.amount, docType: e.docType, folder: e.folder}); cnt.add++; });
+          led.push(e); try{ assignLedgerNos(led); }catch(er){} appendAudit((x.kept ? '台帳に戻す(' : '追加(') + REFLECT_NOTE + ')', {no: e.no || '', newFilename: e.newFilename, date: e.date, vendor: e.vendor, amount: e.amount, docType: e.docType, folder: e.folder}); cnt.add++; });
         setLedger(led);
         plan.deleted.forEach((x, i) => { if(on('del' + i)){ deleteLedgerEntry(x.r.id, 'フォルダから削除されていた(' + REFLECT_NOTE + ')'); cnt.del++; } });
         const sum = '移動・名前 ' + cnt.mv + ' / 削除 ' + cnt.del + ' / 書き換え ' + cnt.ch + ' / 追加 ' + cnt.add;
@@ -8488,7 +8617,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     {
       const res = await integrityCheck(false);
       if(res && (res.missing.length + res.changed.length + res.unknown.length)){
-        if(confirm('保存先フォルダの内容が、台帳と一致していません(' + (res.missing.length + res.changed.length + res.unknown.length) + ' 件)。\n先に、フォルダの変更を台帳に反映しますか?\n\n[OK] 反映してから開く\n[キャンセル] このまま開く')){
+        if(await askConfirm('保存先フォルダの内容が、台帳と一致していません(' + (res.missing.length + res.changed.length + res.unknown.length) + ' 件)。\n先に、フォルダの変更を台帳に反映しますか?', '反映してから開く', 'このまま開く')){
           await reflectFolder({quiet: true});
           try{ f = await (await savedDirHandle.getFileHandle(MASTER_NAME)).getFile(); }catch(e){}
         }
@@ -8679,7 +8808,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   async function rebuildMaster(){
     if(!on() || !savedDirHandle){ notify('warn', '保存先フォルダが未設定です。「01 保存先を設定する」で出力フォルダを決めてください。'); return; }
     if(!(await permOk(true))){ notify('warn', '出力フォルダへのアクセスが許可されませんでした。'); return; }
-    if(!getLedger().length && !confirm('台帳に記録がありません。空のダッシュボードを作りますか?')) return;
+    if(!getLedger().length && !(await askConfirm('台帳に記録がありません。空のダッシュボードを作りますか?', '空のダッシュボードを作る'))) return;
     const ok = await writeMaster(true);
     if(ok){ workLog('ダッシュボードの作り直し', '台帳 ' + getLedger().length + ' 件から「' + MASTER_NAME + '」を作り直しました'); notify('ok', '「' + MASTER_NAME + '」を、いまの台帳から作り直しました(書類のファイルには触れていません)。'); }
     else notify('warn', 'ダッシュボードを作り直せませんでした。少し待ってから、もう一度お試しください。');
