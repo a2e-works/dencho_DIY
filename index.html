@@ -955,7 +955,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-by</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-ce</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -2298,6 +2298,8 @@ render();
 <script>/*libcheck*/
 (function(){
   if(typeof pdfjsLib !== 'undefined' && typeof Tesseract !== 'undefined') return;
+  var ua0 = navigator.userAgent || '';   // スマホ・タブレットでは、zip の案内ではなく「パソコン専用」の案内を出す(下の mobilecheck)
+  if(/Android|iPhone|iPad|iPod/i.test(ua0) || (/Macintosh/i.test(ua0) && navigator.maxTouchPoints > 1)) return;
   function show(){
     var d = document.createElement('div'); d.id = 'libMissingBanner';
     d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483646;background:#B91C1C;color:#fff;padding:14px 18px;font:15px/1.7 sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.35);';
@@ -2495,20 +2497,20 @@ setTimeout(()=>{ try{
     names.forEach(n => { const b = brandOf(n); if(!g.has(b)) g.set(b, []); g.get(b).push(n); });
     return [...g.entries()].sort((x, y) => BRAND_ORDER.indexOf(x[0]) - BRAND_ORDER.indexOf(y[0])).map(([b, ns]) => (ns.length === 1 && ns[0] === b) ? '<b>' + b + '</b>' : '<b>' + b + '</b>: ' + ns.map(x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join(' / ')).join('<br>');
   };
-  const CARDS_OK = ['リクルートカード(JCB)', '楽天カード', 'PayPayカード(旧Yahoo!JAPANカード)', 'セゾンカード', '三井住友カード', 'TS CUBICカード'];
+  const CARDS_OK = ['リクルートカード(JCB)', '楽天カード', 'PayPayカード(旧Yahoo!JAPANカード)', 'セゾンカード', '三井住友カード', 'TS CUBICカード', 'dカード', 'au PAYカード', 'Amazonカード', 'apollostationカード(出光)'];
   const CONFIRMED = [
-    ['レシート・領収書(紙を撮影・スキャン)', 'ダイソー / ビックカメラ / ケーズデンキ(ネット購入) / 日本郵便 など'],
+    ['レシート・領収書(紙を撮影・スキャン)', 'ダイソー / ビックカメラ / ケーズデンキ(ネット購入) / 日本郵便 / ENEOS / イエローハット など'],
     ['カード利用明細(PDF)', groupCards(CARDS_OK) + '<br>※金額は、読み取れない場合があります(手入力)'],
-    ['銀行の入出金明細(PDF)', 'ゆうちょ銀行(ゆうちょダイレクトの印刷PDF) / 楽天銀行  ※金額は、自動では入れません。銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。'],
+    ['銀行の入出金明細(PDF)', 'ゆうちょ銀行(ゆうちょダイレクトの印刷PDF) / 楽天銀行 / 三井住友銀行(SMBCダイレクトの明細照会)  ※金額は、自動では入れません。銀行の明細(通帳)は、税務調査に備えて保存・整理するための書類です。確定申告書に添付するものではありません。'],
   ];
-  const ASSUMED_CARDS = ['イオンカード','MUFGカード','dカード','au PAYカード','エポスカード','ビューカード','オリコカード','ライフカード','ジャックスカード','Amazonカード'];
-  const ASSUMED_BANKS = ['三井住友銀行','PayPay銀行','ドコモSMTBネット銀行','三菱UFJ銀行'];
+  const ASSUMED_CARDS = ['イオンカード','MUFGカード','エポスカード','ビューカード','オリコカード','ライフカード','ジャックスカード'];
+  const ASSUMED_BANKS = ['PayPay銀行','ドコモSMTBネット銀行','三菱UFJ銀行'];
   // この端末の台帳に登録済みのカード・銀行(この端末だけの表示。「確認済み」とは別)
   const mineHtml = () => {
     try{
       const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const L = getLedger(), cards = new Set(), banks = new Set();
-      L.forEach(r => { if(!r || !r.vendor) return; if(r.docType === 'カード利用明細') cards.add(r.vendor); else if(r.docType === '銀行取引明細') banks.add(r.vendor); });
+      L.forEach(r => { if(!r || !r.vendor) return; if(r.docType === 'カード利用明細') cards.add(fwKana(r.vendor)); else if(r.docType === '銀行取引明細') banks.add(fwKana(r.vendor)); });
       if(!cards.size && !banks.size) return '';
       return '<h4 style="margin:14px 0 2px;color:#334155;">🗂 あなたが登録したカード・銀行(この端末の台帳より)</h4>'
         + '<p style="margin:0;color:#475569;">' + (cards.size ? 'カード明細:<br>' + groupCards([...cards]) : '') + (cards.size && banks.size ? '<br>' : '') + (banks.size ? '銀行の明細: ' + [...banks].map(esc).join(' / ') : '')
@@ -3146,7 +3148,7 @@ function openCardPresetModal(opts){
   document.getElementById('cardPresetDesc').textContent = (opts && !opts.issuer)
     ? 'レシートのお支払いに使ったカードを選びます。選ぶと登録され、この書類の支払い方法に入ります。'
     : opts
-    ? 'この明細のカードはまだ登録されていません。お使いのカードを選ぶと、締め日・支払日を登録し、引落日を自動で入れます。登録しない場合は「キャンセル」(明細に印字された引落日を使います)。'
+    ? '読み取りが終わりました。確認の前に1つだけ:読み取った明細のカードが、まだ登録されていません。お使いのカードを選ぶと、締め日・支払日を登録し、引落日を自動で入れます。登録しない場合は「キャンセル」(明細に印字された引落日を使います)。'
     : 'お使いのカードを選ぶと、締め日・支払日を自動入力します(一般的な標準設定です。実際の締め日・支払日はカード会社の会員サイト等でご確認ください)。';
   cardPresetList.innerHTML = '';
   const search = document.createElement('input');
@@ -4210,6 +4212,7 @@ function cardCompanyFor(cardName){
   return { full: '', short: '' };
 }
 // カード明細の取引先 = カード名(発行会社の略称)。どちらの名前でも検索できる
+function fwKana(s){ return String(s == null ? '' : s).replace(/[\uFF61-\uFF9F]+/g, m => m.normalize('NFKC')); }   // 半角カナだけを全角にする(英数字はそのまま)
 function cardVendorLabel(cardName){
   const c = cardCompanyFor(cardName);
   return (c.short && !cardName.includes(c.short)) ? `${cardName}(${c.short})` : cardName;
@@ -4595,6 +4598,10 @@ function findInvoiceNos(text){
   const t = String(text || '').normalize('NFKC'), out = [];
   let m; INVOICE_RE.lastIndex = 0;
   while((m = INVOICE_RE.exec(t))){ const no = 'T' + m[1].replace(/\s/g, ''); const pre = t.slice(Math.max(0, m.index - 30), m.index); const near = /適格請求書|出店者|出品者/.test(pre) ? 2 : (/登録番号|インボイス|事業者番号/.test(pre) ? 1 : 0); const ex = out.find(x => x.no === no); if(!ex) out.push({no, near}); else ex.near = Math.max(ex.near, near); }
+  if(!out.length){   // 「T」が「「」「丁」「7」などと読み違えられた番号:「登録番号」の直後の13桁で、法人番号の検査用の数字が合うものだけを拾う
+    const re2 = /登\s*録\s*番\s*号[\s:：・]*[^\d\s]{0,2}[\s]?(\d{13})(?!\d)/g; let m2;
+    while((m2 = re2.exec(t))){ const no = 'T' + m2[1]; if(corpNumberCheckOk(no) && !out.some(x => x.no === no)) out.push({no, near: 1, fixedT: true}); }
+  }
   return out;
 }
 function findInvoiceNo(text){ const a = findInvoiceNos(text); if(!a.length) return ''; return a.slice().sort((x, y) => y.near - x.near)[0].no; }   // 「適格請求書発行事業者」の近く>「登録番号」の近く>最初の番号
@@ -4608,10 +4615,17 @@ function checkInvoiceFormat(value){
   const msgEl = document.getElementById('invoiceCheckMsg');
   if(!v){ msgEl.textContent=''; msgEl.className='invoice-check'; return; }
   const ok = /^T\d{13}$/.test(v);
-  msgEl.textContent = ok
-    ? ('✓ T+13桁の正しい形式です' + (corpNumberCheckOk(v) ? '(法人番号の検査用の数字とも合っています)' : ''))
-    : '⚠ 形式が「T」+数字13桁になっていません(例:T1234567890123)';
-  msgEl.className = 'invoice-check ' + (ok ? 'ok' : 'ng');
+  let near = '';
+  if(ok){ try{ const seen = new Set(getLedger().map(r => r && r.invoiceNo).filter(x => /^T\d{13}$/.test(x || '')));   // 台帳にある番号と1文字だけ違うなら、読み違いの可能性が高い
+    for(const x of seen){ if(x === v) { near = ''; break; } let df = 0; for(let i = 0; i < 14; i++) if(x[i] !== v[i]) df++; if(df === 1 && corpNumberCheckOk(x) && !corpNumberCheckOk(v)) near = x; } }catch(e){} }
+  const cdOk = ok && corpNumberCheckOk(v);
+  msgEl.textContent = !ok ? '⚠ 形式が「T」+数字13桁になっていません(例:T1234567890123)'
+    : cdOk ? '✓ T+13桁の正しい形式です(法人番号の検査用の数字とも合っています)'
+    : near ? `⚠ 読み違いかもしれません。台帳に、1文字だけ違う「${near}」があります(検査用の数字が合うのはそちらです)。書類と見比べてください。`
+    : '✓ T+13桁の形式です。※法人の番号なら、検査用の数字が合いません(1文字読み違えている可能性があります)。書類と見比べてください。個人事業者の番号は、この確かめができません。';
+  msgEl.className = 'invoice-check ' + (ok && !near ? 'ok' : 'ng');
+  if(near){ const b = document.createElement('button'); b.type = 'button'; b.className = 'rv-btn small'; b.textContent = '「' + near + '」にする'; b.style.marginLeft = '6px';
+    b.onclick = () => { fInvoiceNo.value = near; checkInvoiceFormat(near); try{ fInvoiceNo.dispatchEvent(new Event('change')); }catch(e){} }; msgEl.appendChild(b); }
 }
 fInvoiceNo.addEventListener('input', ()=> checkInvoiceFormat(fInvoiceNo.value));
 
@@ -5079,7 +5093,7 @@ function maskForShare(src){
     const ls = t.split('\n'); const last = ls.length > 5 ? ls[ls.length - 1] : '';
     const rest = ls.slice(0, -1).join('').replace(/\s+/g, '');
     if(last.length > 200 && last.replace(/\s+/g, '').length >= rest.length * 0.6) t = ls.slice(0, -1).join('\n'); }
-  const keep = []; t = t.replace(/T\s?\d{13}/g, m => { keep.push(m.replace(/\s/g, '')); return '\u0001' + (keep.length - 1) + '\u0002'; });   // 登録番号は残す
+  const keep = []; t = t.replace(/T\s?\d{13}|登\s*録\s*番\s*号[\s:：・]*[^\d\s]{0,2}[\s]?\d{13}(?!\d)/g, m => { keep.push(m.replace(/\s/g, '')); return '\u0001' + (keep.length - 1) + '\u0002'; });   // 登録番号は残す(「T」を読み違えた番号も)
   t = t.replace(/\b0\d{1,4}[-−‐ー]\d{1,4}[-−‐ー]\d{3,4}\b/g, '0XX-XXXX-XXXX');                 // 電話番号
   t = t.replace(/〒?\s?\d{3}[-−‐]\d{4}(?!\d)/g, '〒XXX-XXXX');                                    // 郵便番号
   t = t.replace(/\b[A-Z]{1,3}\d{6,}\b/g, m => m.slice(0, 1) + '*'.repeat(m.length - 1));         // お客様コードなど
@@ -5087,6 +5101,22 @@ function maskForShare(src){
   t = t.replace(/(?:[^\s　、。,:：\d年月日]{1,4}[ \t　]*\n[ \t　\n]*){1,4}(?=(?:様|御中|殿)(?!式))/g, '＃＃\n');        // 1文字ずつ別の行になった宛名
   t = t.replace(/[^\s　、。,:：\d]{1,12}(?=\s*(?:様|御中|殿)(?!式))/g, '＃＃');                       // 宛名
   t = t.replace(/(東京都|北海道|(?:京都|大阪)府|[^\s、。,]{2,3}県)[^\s、。]{2,30}?\d+[-−‐丁目番地号の]+\d*[^\s]*/g, '$1(住所を伏せました)');   // 住所
+  { // 都道府県・市区町村・町名・番地が、1行ずつ別れて読み取られた住所(「千葉県」「○○市」「○○」「3丁目30-2-301」)
+    const ls = t.split('\n'); const PREF = /^(北海道|東京都|(?:京都|大阪)府|[一-龥]{2,3}県)$/;
+    for(let i = 0; i < ls.length; i++){
+      if(!PREF.test(ls[i].replace(/[\s　]+/g, ''))) continue;
+      ls[i] = '(住所を伏せました)';
+      for(let j = i + 1, n = 0; j < ls.length && n < 8; j++){
+        const x = ls[j].replace(/[\s　]+/g, '');
+        if(!x){ continue; }
+        if(/(様|御中|殿)$/.test(x) || x.length > 20) break;
+        if(/[市区町村郡]$|丁目|番地|\d+[-−‐]\d+|^[一-龥ぁ-んァ-ヶ]{1,8}$/.test(x)){ ls[j] = ''; n++; } else break;
+      }
+    }
+    t = ls.join('\n');
+  }
+  t = t.replace(/[^\s　、。,:：\d]{1,12}支店/g, '〇〇支店');                                       // 口座の支店名
+  t = t.replace(/(普通|当座|貯蓄)([\s　]*)(\d{3,})/g, (m, a, b, d) => a + b + '*'.repeat(d.length));   // 口座番号
   t = t.replace(/[^\s、。,\d]{1,10}[市区町村][^\s、。]{0,20}?[,、\s]*(?:\d+丁目)?\d+[-−‐]\d+(?:[-−‐]\d+)?(?:-?\d*F)?(?:[,、]\s*[^\s,、。\n]{1,20}[ \t　]*\d{1,5})?/g, '(住所を伏せました)');
   { const ls = t.split('\n'); for(let i = 0; i < ls.length - 1; i++){ if(/\(住所を伏せました\)/.test(ls[i + 1]) && ls[i].trim() && ls[i].trim().length <= 12 && !/\d/.test(ls[i]) && !/(住所|発行|会社|株式|合同|ストア|店|JP)/.test(ls[i])) ls[i] = '＃＃'; } t = ls.join('\n'); }   // 住所のすぐ上の短い行は、氏名のことが多い
   t = t.replace(/\u0001(\d+)\u0002/g, (m, k) => keep[+k]);
@@ -5284,7 +5314,7 @@ function renderLedgerTable(){
   try{ const L0 = getLedger(), n0 = window.__ledgerNoAssigned || 0; if(n0 && window.workLog){ window.__ledgerNoAssigned = 0; setLedger(L0); window.workLog('項番の付与', n0 + '件の記録に、項番(No.)を付けました(「D+6桁の通し番号」の形。登録した順)'); } }catch(e){ console.warn('ledger no', e); }
   const ledgerAll = getLedger();
   const rf = window.__ledgerRuleFilter;
-  const ledger = rf ? ledgerAll.filter(x => !x.isIndex && (rf.ids ? rf.ids.includes(x.id) : (x.ruleId === rf.id || x.learnedRuleId === rf.id))) : ledgerAll;
+  const ledger = rf ? ledgerAll.filter(x => !x.isIndex && (rf.ids ? rf.ids.includes(x.id) : (rf.rids || [rf.id]).some(id => x.ruleId === id || x.learnedRuleId === id))) : ledgerAll;
   ledgerCount.textContent = `現在 ${ledgerAll.length} 件 記録されています`;
   if(rf){
     ledgerCount.textContent += rf.label ? `(${rf.label} ${ledger.length}件だけを表示中)` : `(書類ルール「${rf.name}」で登録した ${ledger.length}件だけを表示中)`;
@@ -5684,7 +5714,7 @@ const $id = id => document.getElementById(id);
 function computeFilenameParts(date, vendor, amount, docType, ext){
   const sv = {
     date: fnDate(sanitize(date)),
-    vendor: sanitize(vendor).replace(/[\u0000-\u001f]/g, '').slice(0, 50).trim() || '未設定',   // 取引先は50文字まで(Windowsのパス長の上限対策)
+    vendor: sanitize(fwKana(vendor)).replace(/[\u0000-\u001f]/g, '').slice(0, 50).trim() || '未設定',   // 取引先は50文字まで(Windowsのパス長の上限対策)
     amount: String(amount || '').replace(/[^0-9]/g, '') ? `${sanitize(amount)}円` : '',   // 金額が空欄(銀行明細など)のときは、金額の部分を省く
     docType: sanitize(docType),
     editor: sanitize(currentEditor())
@@ -5997,6 +6027,12 @@ function extractCandidates(text, fileName){
     if(rq) amounts.push({ value: String(parseInt(rq[1].replace(/,/g, ''), 10)), before: 'お支払い額', score: 16, label: '「お支払い合計額」の欄の金額' });
     const rs = /(?:ご利用総額|請求総額)[^\d]{0,6}?[\s\S]{0,120}?(\d{1,3}(?:,\d{3})+)円?\1円?/.exec(cs);
     if(rs) amounts.push({ value: String(parseInt(rs[1].replace(/,/g, ''), 10)), before: '請求総額', score: 15, label: '「請求総額」の欄の金額' });
+    // 「** ご請求金額合計 ** 26242」のように、見出しと金額の間に記号が入る書類(TS CUBIC など)
+    const rr = /ご?請求金額合計[*＊\s:：]{1,6}(\d{1,3}(?:,\d{3})+|\d{3,7})(?!\d)/.exec(cs);
+    if(rr) amounts.push({ value: String(parseInt(rr[1].replace(/,/g, ''), 10)), before: '請求金額', score: 17, label: '「ご請求金額合計」の欄の金額' });
+    // 1枚目の右上「お支払日 2026年4月2日 26,242円」のように、お支払日のすぐ後に金額がある書類
+    const rd2 = /(20\d{2})年(\d{1,2})月(\d{1,2})日(\d{1,3}(?:,\d{3})+|\d{3,7})円/.exec(cs);
+    if(rd2) amounts.push({ value: String(parseInt(rd2[4].replace(/,/g, ''), 10)), before: 'お支払い額', score: 15, label: '「お支払日」の横の金額' });
     // (2) 前に手入力して学習した「金額の直前の文字」の位置
     try{
       const anc = JSON.parse(localStorage.getItem('denshou_demo_stmt_anchor') || '[]');
@@ -6023,7 +6059,7 @@ function extractCandidates(text, fileName){
 
   // 取引先
   const addV = (v, label, score) => {
-    v = (v || '').replace(/^[〒T]?\s*\d{3}\s*[-ー−‐]\s*\d{4}\s*/, '').replace(/^[〒\s]+/, '').trim().slice(0, 40);
+    v = fwKana(v || '').replace(/^[〒T]?\s*\d{3}\s*[-ー−‐]\s*\d{4}\s*/, '').replace(/^[〒\s]+/, '').trim().slice(0, 40);
     if(v.length < 2 || vendors.some(x => x.value === v)) return;
     if(isPhoneLine(v)) return;   // 電話番号は取引先の候補にしない
     if(score <= 3 && /[A-Z]{4,}/.test(v) && /[ぁ-んァ-ヶ]/.test(v) && !/[一-龥]/.test(v)) score = 0;   // 文字化け疑い(かな+大文字英字の混在)は最下位に
@@ -6092,6 +6128,37 @@ function extractCandidates(text, fileName){
 
 // ---- ルールの学習・適用 ----
 function cleanBefore(b){ return (b || '').replace(/^.*[0-9,:\/]/, ''); }
+// 学習する「手がかりの文字」を整える:宛名(〜様)は使わない/見出しの語があれば、そこから後ろだけにする/読み取りが崩れた文字は使わない
+const DATE_LABELS = /(請求書発行日|発行日|請求日|ご請求日|領収日|利用日|ご利用日|取引日|お取引日|購入日|注文日|日付|お支払日|支払日|お支払い日|引落日|お引落日|振込日)[)）】\]]?(?:\([^)]{0,6}\))?$/;
+const AMT_LABELS = /(ご請求金額|請求金額|お支払い?金額(?:合計|総合計)?|お支払い?合計額|お支払い?額|支払金額|振込金額|ご利用金額|利用金額|合計金額|ご利用合計|利用合計|合計|総額|小計|税込|領収金額|金額)[)）】\]]?(?:\([^)]{0,6}\))?$/;
+const ANCHOR_LABELS = { test: t => DATE_LABELS.test(t) || AMT_LABELS.test(t) };
+function isNoisyText(b){
+  const t = String(b || '');
+  if(t.length < 2) return true;
+  if(/[@=\\^~|<>{}]/.test(t)) return true;                                   // 記号が混ざる(読み取りの崩れ)
+  if(/(.)\1\1/.test(t)) return true;                                         // 同じ文字が3つ続く
+  if(/[A-Za-z]/.test(t) && /[ぁ-んァ-ヶ一-龥]/.test(t) && t.replace(/[^A-Za-z]/g, '').length >= 2 && !ANCHOR_LABELS.test(t)) return true;   // 英字とかな漢字が短く混ざる
+  if(/^[ぁ-ん]{1,3}$/.test(t)) return true;                                   // ひらがな1〜3文字だけ
+  return false;
+}
+function tidyAnchor(b, c, isAmount){
+  let t = String(b || '');
+  const hm = t.match(/^.*(?:様|御中|殿)/); if(hm) t = t.slice(hm[0].length);   // 宛名より後ろだけを使う(氏名を学習しない)
+  const lm = t.match(isAmount ? AMT_LABELS : DATE_LABELS); if(lm) t = lm[0];   // 見出しの語(日付なら「発行日」など、金額なら「合計」など)があれば、その語だけにする
+  else if(isNoisyText(t)) return '';
+  if(c && t && (c.includes(t.toLowerCase() + '様') || c.includes(t.toLowerCase() + '御中') || c.includes(t.toLowerCase() + '殿'))) return '';   // 宛名そのもの
+  if(isAmount && /^[一-龥]{2,4}$/.test(t) && !/[計額金料代円税込]/.test(t)) return '';   // 金額の手がかりが、人の名前のような漢字だけなら使わない
+  return t;
+}
+// 書類ルールの「判別」に使えない語(どの書類にも出てくる言葉だけ・崩れた英字)
+const GENERIC_KEY_WORDS = /(合計|支払い?|お支払い?|総額|購入|完了した|完了|請求|明細|領収|金額|ご利用|利用|内容|確認|一覧|注文|詳細|お知らせ|書|額|の|した)/g;
+function isUsableKey(k, kind){
+  const t = String(k || '');
+  if(kind === 'invoice') return true;
+  if(t.replace(GENERIC_KEY_WORDS, '').replace(/[\s()（）・\-_.]/g, '').length < 2) return false;
+  if(kind === 'text' && /^[a-z0-9.\-_ ]+$/.test(t)) return false;   // 取引先名ではない英字だけの並び(読み取りの崩れ・出品者名など)は判別に使わない
+  return true;
+}
 function buildRule(v, text, fileName){
   const c = compactText(text).toLowerCase();
   const cand = extractCandidates(text, fileName);
@@ -6100,12 +6167,12 @@ function buildRule(v, text, fileName){
   if(v.invoiceNo && c.includes(v.invoiceNo.toLowerCase()) && invNos.length <= 1){ key = v.invoiceNo.toLowerCase(); keyKind = 'invoice'; }   // 登録番号が2つ以上ある書類は、取引先名で判別する
   if(!key){
     const vn = compactText(v.vendor).toLowerCase();
-    if(vn.length >= 3 && c.includes(vn) && !isPhoneLine(v.vendor)){ key = vn; keyKind = 'vendor'; }
+    if(vn.length >= 3 && c.includes(vn) && !isPhoneLine(v.vendor) && isUsableKey(vn, 'vendor')){ key = vn; keyKind = 'vendor'; }
   }
   if(!key){
     for(const vc of cand.vendors){
       const vn = compactText(vc.value).toLowerCase();
-      if(vn.length >= 4 && c.includes(vn) && !isPhoneLine(vc.value)){ key = vn; keyKind = 'text'; break; }
+      if(vn.length >= 4 && c.includes(vn) && !isPhoneLine(vc.value) && isUsableKey(vn, 'text') && !/(様|御中|殿)$/.test(vc.value)){ key = vn; keyKind = 'text'; break; }
     }
   }
   const fp = fnPattern(fileName);
@@ -6117,7 +6184,7 @@ function buildRule(v, text, fileName){
     if(dc.kind === 'fn') dateAnchor = { kind: 'fn', sub: dc.sub, before: '', weak: false };
     else if(dc.kind === 'ruleDue') dateAnchor = { kind: 'ruleDue', before: '', weak: false };
     else {
-      const b = cleanBefore(dc.before); dateAnchor = { kind: dc.kind, before: b, weak: b.length < 2 };
+      const b0 = cleanBefore(dc.before), b = tidyAnchor(b0, c, false); dateAnchor = { kind: dc.kind, before: b, weak: b.length < 2 };
       // 手がかりの文字が無くても、「書類の中で最初の日付」がその日付なら、次回も最初の日付を使えばよい(レシートは日付が電話番号のすぐ後にあることが多い)
       if(dateAnchor.weak){
         const first = resolveDateAnchor({ kind: dc.kind, before: '' }, c, fileName, normText(text).replace(/\s+/g, '').toLowerCase());
@@ -6127,7 +6194,9 @@ function buildRule(v, text, fileName){
   }
   let amountAnchor = null;
   const ac = cand.amounts.find(a => a.value === String(v.amount));
-  if(ac){ const b = cleanBefore(ac.before); amountAnchor = { before: b, weak: b.length < 2 };
+  if(ac){ const b = tidyAnchor(cleanBefore(ac.before), c, true); amountAnchor = b ? { before: b, weak: false } : null;
+    if(!amountAnchor){ /* 使える手がかりがない:金額は都度選ぶ(取引先・種類・支払い方法は覚える) */ }
+    else
     // 手がかりが何度も出るときは、登録した金額が「何番目」かを覚えておく
     try{ if(b){ let from = 0, idx, k = 0; const re = /^[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})/; const cc = compactText(text).toLowerCase();
       while((idx = cc.indexOf(b.toLowerCase(), from)) >= 0){ const m = cc.slice(idx + b.length).match(re); if(m){ if(String(parseInt(m[1].replace(/,/g, ''), 10)) === String(v.amount)){ if(k > 0) amountAnchor.nth = k; break; } k++; } from = idx + 1; } } }catch(e){} }
@@ -6148,12 +6217,48 @@ function upsertDocRule(rule){
   const rules = getDocRules();
   // 同じ判別(登録番号・取引先)で同じ種類のルールがあれば、新しく足さずに更新する(判別がファイル名だけのルールは、ファイル名の形で見分ける)
   const same = r => rule.key ? (r.key === rule.key && r.docType === rule.docType) : (!r.key && r.fnKey === rule.fnKey && r.docType === rule.docType);
-  const i = rules.findIndex(same);
+  let i = rules.findIndex(same);
+  // 判別は違っても、同じ取引先・同じ種類のルールがあれば、1本にまとめる(判別の文字は「ほかの判別」として残す)
+  if(i < 0){ const j = rules.findIndex(r => r.vendor === rule.vendor && r.docType === rule.docType); if(j >= 0){ mergeRuleKeys(rule, rules[j]); i = j; } }
+  else mergeRuleKeys(rule, rules[i]);
   if(i >= 0){ if(!rule.amountAnchor && rules[i].amountAnchor) rule.amountAnchor = rules[i].amountAnchor; if(!rule.dateAnchor && rules[i].dateAnchor) rule.dateAnchor = rules[i].dateAnchor;   // 書類に出てこない値で登録したとき(打ち間違いなど)は、前の手がかりを消さない
     rule.uses = rules[i].uses || 0; rule.id = rules[i].id; rule.createdAt = rules[i].createdAt || rule.createdAt; if(!rule.fnKey && rules[i].fnKey) rule.fnKey = rules[i].fnKey; rules[i] = rule; } else rules.push(rule);
   setDocRules(rules);
   if(typeof renderDocRules === 'function') renderDocRules();
   return rule.id;
+}
+function mergeRuleKeys(nw, old){
+  const ks = new Set([].concat(old.key ? [old.key] : [], old.altKeys || [], nw.altKeys || []));
+  const fs = new Set([].concat(old.fnKey ? [old.fnKey] : [], old.altFnKeys || [], nw.altFnKeys || []));
+  if(nw.key) ks.delete(nw.key); if(nw.fnKey) fs.delete(nw.fnKey);
+  nw.altKeys = [...ks].slice(-8); nw.altFnKeys = [...fs].slice(-8);
+  nw.mergedIds = [...new Set([].concat(old.mergedIds || [], nw.mergedIds || []))];
+  if(!nw.paymentMethod && old.paymentMethod) nw.paymentMethod = old.paymentMethod;
+}
+// 前の版で、同じ取引先・同じ種類のルールが何本もできていたら、1本にまとめる。崩れた手がかり・宛名の手がかりは外す(起動時に1回)
+function tidyDocRules(){
+  try{
+    const rules = getDocRules(); if(!rules.length) return 0;
+    let changed = 0; const out = [];
+    for(const r0 of rules){
+      const r = Object.assign({}, r0);
+      if(/[\uFF61-\uFF9F]/.test((r.vendor || '') + (r.name || ''))){ r.vendor = fwKana(r.vendor); r.name = fwKana(r.name); changed++; }
+      ['dateAnchor', 'amountAnchor'].forEach(k => { const a = r[k]; if(a && a.before){ const t = tidyAnchor(a.before, '', k === 'amountAnchor'); if(t !== a.before){ changed++; if(t){ r[k] = Object.assign({}, a, { before: t }); delete r[k].nth; } else r[k] = (k === 'amountAnchor') ? null : Object.assign({}, a, { before: '', weak: true }); } } });
+      if(r.key && !isUsableKey(r.key, r.keyKind || 'text')){ changed++; r.key = ''; }
+      const j = out.findIndex(x => x.vendor === r.vendor && x.docType === r.docType);
+      if(j >= 0){   // 新しいほう(後に作られたほう)を残し、前のほうの判別・番号を引き継ぐ
+        const old = out[j]; mergeRuleKeys(r, old); r.mergedIds = [...new Set(r.mergedIds.concat([old.id]))];
+        r.uses = (r.uses || 0) + (old.uses || 0); r.createdAt = Math.min(r.createdAt || Date.now(), old.createdAt || Date.now());
+        if(!r.key && old.key){ r.key = old.key; r.keyKind = old.keyKind; r.altKeys = (r.altKeys || []).filter(x => x !== old.key); }
+        if(!r.dateAnchor && old.dateAnchor) r.dateAnchor = old.dateAnchor; if(!r.amountAnchor && old.amountAnchor) r.amountAnchor = old.amountAnchor;
+        out[j] = r; changed++;
+      } else out.push(r);
+    }
+    const final = out.filter(r => r.key || r.fnKey || (r.altKeys && r.altKeys.length) || (r.altFnKeys && r.altFnKeys.length));
+    if(final.length !== out.length) changed++;
+    if(changed){ setDocRules(final); try{ window.workLog && window.workLog('学習の整理', '書類ルールを整理しました(同じ取引先・同じ種類のルールを1本にまとめ、読み取りが崩れた手がかり・宛名の手がかりを外しました。' + rules.length + '本→' + final.length + '本)'); }catch(e){} }
+    return changed;
+  }catch(e){ console.warn(e); return 0; }
 }
 function resolveDateAnchor(anc, c, fileName, c2){
   if(!anc) return '';
@@ -6203,7 +6308,9 @@ function findRuleFor(text, fileName){
     // 銀行の明細のルールは、銀行の明細らしい書類(入出金・残高など)にだけ当てる(カード明細の「金融機関 ゆうちょ銀行」の行に当たらないように)
     if(r.docType === '銀行取引明細' && !/(入出金|残高|お預り|お預け入れ|お引出|お引き出し|入金金額|出金金額|取引履歴|通帳)/.test(cl)) continue;
     if(r.key && c.includes(r.key)){ matched = true; len = 1000 + r.key.length; }
+    else if(r.altKeys && r.altKeys.some(k => k && c.includes(k))){ const k = r.altKeys.find(k => k && c.includes(k)); matched = true; len = 1000 + k.length; }
     else if(!r.key && r.fnKey && r.fnKey === fp){ matched = true; len = r.fnKey.length; }
+    else if(fp && ((r.fnKey && r.fnKey === fp) || (r.altFnKeys && r.altFnKeys.includes(fp)))){ matched = true; len = fp.length; }
     if(!matched) continue;
     const date = (r.dateAnchor && r.dateAnchor.kind === 'ruleDue')
       ? ((extractCandidates(text, fileName).dates.find(d => d.kind === 'ruleDue') || {}).value || '')
@@ -6831,9 +6938,10 @@ function finalizeAnalyses(analyses){
 }
 // 設定画面:登録済みルール一覧
 // 書類ルールで登録した(または、その書類からルールを作った)台帳の行
-function ruleLedgerRows(id){ try{ return getLedger().filter(x => !x.isIndex && id && (x.ruleId === id || x.learnedRuleId === id)); }catch(e){ return []; } }
+function ruleIdsOf(r){ return r && typeof r === 'object' ? [r.id].concat(r.mergedIds || []).filter(Boolean) : (r ? [r] : []); }   // まとめたルールは、前のルールの番号も持っている
+function ruleLedgerRows(r){ const ids = ruleIdsOf(r); try{ return getLedger().filter(x => !x.isIndex && ids.length && (ids.includes(x.ruleId) || ids.includes(x.learnedRuleId))); }catch(e){ return []; } }
 function showRuleInLedger(r){
-  window.__ledgerRuleFilter = { id: r.id, name: r.name };
+  window.__ledgerRuleFilter = { id: r.id, rids: ruleIdsOf(r), name: r.name };
   try{ renderLedgerTable(); }catch(e){}
   location.hash = '#p05';
 }
@@ -6846,7 +6954,7 @@ function renderDocRules(){
     const info = [`取引先:${r.vendor}`, `種類:${r.docType}`, r.paymentMethod ? `支払:${r.paymentMethod}` : '', r.key ? `判別:${r.key}` : `判別:ファイル名 ${r.fnKey}`,
       `日付:${r.dateAnchor ? (r.dateAnchor.kind === 'fn' ? 'ファイル名' : r.dateAnchor.kind === 'ymEnd' ? `「${r.dateAnchor.before || '先頭'}」の年月(月末)` : `「${r.dateAnchor.before || '先頭'}」の日付`) : '都度選択'}`,
       `金額:${r.amountAnchor ? `「${r.amountAnchor.before || '先頭'}」の金額` : '都度選択'}`, `適用 ${r.uses || 0}回`].filter(Boolean).join(' / ');
-    const nUsed = ruleLedgerRows(r.id).length;
+    const nUsed = ruleLedgerRows(r).length;
     box.appendChild(h('div', {class:'learn-item'},
       h('div', {class:'learn-main'}, h('span', {class:'from', text: r.name})),
       h('div', {class:'learn-options', text: info}),
@@ -6861,6 +6969,7 @@ function renderDocRules(){
 }
 
 renderDocRules();
+setTimeout(() => { if(tidyDocRules()) renderDocRules(); }, 1500);
 
 function destSegsFor(a, mode){
   if(!a.confident) return [BULK_REVIEW_FOLDER];
@@ -7029,7 +7138,21 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
     notify('warn', `体験版の利用上限(${MAX_FREE}件)に達しているため、読み取りは行えません。「サンプル書類で体験する」は回数に数えないので、何度でもお試しいただけます。正式版では件数に制限はありません。`);
   }
   let errorCount = 0, skipCount = 0;
+  const rdStart = Date.now(); let rdDone = 0;
+  const rdBox = document.createElement('div'); rdBox.id = 'bulkReadBox';
+  rdBox.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:10002;background:#fff;border:2px solid #1D4ED8;border-radius:14px;padding:20px 28px;box-shadow:0 10px 40px rgba(0,0,0,.25);min-width:320px;max-width:90vw;text-align:center;font-size:15px;line-height:1.8;color:#1E293B;';
+  const rdUpd = (name) => {
+    const n = rows.length, el = (Date.now() - rdStart) / 1000;
+    const left = rdDone >= 2 ? Math.max(0, Math.round(el / rdDone * (n - rdDone) / 60)) : null;
+    rdBox.innerHTML = '<div style="font-size:17px;font-weight:700;color:#1D4ED8;">⏳ 読み取り中です ' + Math.min(rdDone + 1, n) + ' / ' + n + ' 件</div>'
+      + '<div style="height:8px;background:#E2E8F0;border-radius:4px;margin:10px 0;overflow:hidden;"><div style="height:100%;width:' + Math.round(rdDone / n * 100) + '%;background:#1D4ED8;"></div></div>'
+      + '<div>' + (left == null ? '残り時間を計算しています' : (left < 1 ? 'まもなく終わります' : '残り 約' + left + '分')) + '</div>'
+      + '<div style="font-size:12.5px;color:#64748B;">画像(JPG・PNG)は、1枚に10秒ほどかかります。PDF は速く終わります。<br>読み取りが終わると、確認の画面に進みます(まだ何も変更していません)。</div>';
+  };
+  rdUpd(); document.body.appendChild(rdBox);
+  try{
   for(const r of rows){
+    rdUpd();
     if(!sample && !UNLIMITED && getUsedCount() >= MAX_FREE){
       r.statusSpan.textContent = '体験版の上限のためスキップ'; r.row.classList.add('warn'); skipCount++; continue;
     }
@@ -7044,7 +7167,9 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
       errorCount++;
       notify('warn', `${segPath(r.it.relSegs, r.it.file.name)}:読み取り中にエラーが発生しました。ファイルが壊れていないかご確認ください。`);
     }
+    rdDone++;
   }
+  } finally { try{ rdBox.remove(); }catch(e){} }
   const analyses = rows.filter(r=>r.a).map(r=>r.a);
   if(!analyses.length){
     notify('warn', '読み取れるファイルがありませんでした。');
@@ -7171,8 +7296,9 @@ async function runBulk(items, {sourceRoot = null, sample = false, camera = false
       autoCount++;
       if(a.alreadyOk) keepCount++; else renameCount++;
       if(!sample){ setUsedCount(getUsedCount() + 1); refreshQuota(); }
+      // 「登録番号」の欄があるのに番号が取れないときだけ知らせる(Amazon の、登録していない出品者の書類にも「適格請求書」の文字はあるため、その文字だけでは知らせない)
       // カード明細・銀行明細の「登録番号 〇〇財務局長 第…号」は貸金業などの登録番号で、インボイスではないので知らせない
-      if(!entry.invoiceNo && !/^(カード利用明細|銀行取引明細)$/.test(entry.docType || '') && (/インボイス|適格請求書/.test(a.text) || /登録番号(?![\s\S]{0,12}財務局)/.test(a.text))){
+      if(!entry.invoiceNo && !/^(カード利用明細|銀行取引明細)$/.test(entry.docType || '') && /登録番号(?![\s\S]{0,12}財務局)/.test(a.text)){
         notify('warn', `${srcPath}:インボイス登録番号の記載がありそうですが、番号(T+13桁)を読み取れませんでした。`, {toast:false});
       }
       notify('ok', `${srcPath} → ${dest}${a.alreadyOk ? '(名前は変更なし)' : ''}`, {toast:false});
