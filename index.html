@@ -955,7 +955,7 @@
 
   <header>
     <div class="eyebrow">DEMO · 体験版 · 処理はすべてブラウザ内で完結</div>
-    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-cf</small></h1>
+    <h1>電帳DIY <small style="font-size:11px;font-weight:400;color:#888">build 20261222-ch</small></h1>
     <p class="lead">
       バラバラなファイル名を、「日付_取引先_金額円_書類種類」に、そろえます。
       「この取引の書類を見せてください」と言われたときに、すぐ出せる状態にします。
@@ -1160,7 +1160,7 @@
           <ul style="margin:2px 0 0 1.3em;padding:0;">
             <li>明るい場所で、書類を平らにして、真上から撮ります(影や斜めを避けます)。</li>
             <li>書類全体が入るように、文字がぼやけない距離で撮ります。</li>
-            <li>長いレシートや複数枚は、「Googleドライブ ＋ → スキャン」でPDFにして、「ファイルを選択」から選ぶと、読み取りやすくなります。</li>
+            <li>1枚のレシートは、カメラで<b>まっすぐ・明るく</b>撮った写真が、いちばんよく読めます。長いレシートや複数枚は、「Googleドライブ ＋ → スキャン」でPDFにまとめる方法もあります(写真より文字が崩れることがあるので、確認画面でよく見比べてください)。</li>
           </ul>
           <div style="margin-top:6px;"><b>ご注意</b></div>
           <ul style="margin:2px 0 0 1.3em;padding:0;">
@@ -1170,7 +1170,7 @@
             <li>スマートフォンのブラウザは、多くの場合、フォルダへの書き出しに対応していません。結果は、画面上の確認と、台帳(CSV出力)でお試しください。フォルダへの整理は、パソコンでお使いください。</li>
           </ul>
         </details>
-        <div class="small" id="driveHint" style="margin-top:8px;color:#475569;line-height:1.7">長いレシートや複数枚は、<b>Googleドライブ「＋ → スキャン」</b>で撮ってPDFにし、「ファイルを選択」から選ぶと読み取りやすくなります。</div>
+        <div class="small" id="driveHint" style="margin-top:8px;color:#475569;line-height:1.7">1枚のレシートは、カメラで<b>まっすぐ・明るく</b>撮った写真が、いちばんよく読めます。長いレシートや複数枚は、<b>Googleドライブ「＋ → スキャン」</b>でPDFにまとめて、「ファイルを選択」から選ぶこともできます(写真より文字が崩れることがあります)。</div>
         </details>
         <input type="file" id="fileInput" accept="image/*,application/pdf">
         <input type="file" id="cameraInput" accept="image/*" capture="environment">
@@ -1335,7 +1335,8 @@
         <button type="button" class="dz-btn ghost" id="btnMasterRebuild">🛠 ダッシュボードを作り直す</button>
       </div>
       <div id="masterWarn"></div>
-      <details style="margin-top:10px;"><summary style="cursor:pointer;font-size:13px;">作業ログ(<span id="wlCount">0</span> 件・新しい順に最新50件を表示)</summary><div id="wlList" style="margin-top:6px;"></div></details>
+      <details style="margin-top:10px;"><summary style="cursor:pointer;font-size:13px;">作業ログ(<span id="wlCount">0</span> 件・新しい順に<span id="wlShowLabel">最新50件</span>を表示)</summary><div style="margin-top:6px;"><button type="button" class="dz-btn ghost" id="wlShowAll" style="padding:3px 12px;font-size:12.5px;">すべて表示する</button></div><div id="wlList" style="margin-top:6px;"></div></details>
+      <div style="margin-top:10px;"><button type="button" class="dz-btn ghost" id="btnSupportBundle">📦 問い合わせ用の資料をまとめる</button><span class="small" style="margin-left:8px;color:#475569;">「うまく動かない」「読めない」ときに、作業ログなどを1つのzipにまとめます(アプリからは送信しません)</span></div>
     </div>
     <div class="ledger-card">
       <p class="rule-desc">
@@ -5100,7 +5101,7 @@ function maskForShare(src){
   t = t.replace(/\b[A-Z]{1,3}\d{6,}\b/g, m => m.slice(0, 1) + '*'.repeat(m.length - 1));         // お客様コードなど
   t = t.replace(/\d[\d*＊-]{7,}\d/g, m => { if(/^(?:19|20)\d{2}-\d{1,2}-\d{1,2}$/.test(m)) return m; const d = m.replace(/[^\d]/g, ''); return d.length >= 8 ? '*'.repeat(Math.max(0, d.length - 4)) + d.slice(-4) : m; });   // 長い番号は下4桁だけ
   t = t.replace(/(?:[^\s　、。,:：\d年月日]{1,4}[ \t　]*\n[ \t　\n]*){1,4}(?=(?:様|御中|殿)(?!式))/g, '＃＃\n');        // 1文字ずつ別の行になった宛名
-  t = t.replace(/[^\s　、。,:：\d]{1,12}(?=\s*(?:様|御中|殿)(?!式))/g, '＃＃');                       // 宛名
+  t = t.replace(/[^\s　、。,:：\d]{1,12}(?:[ \t　]+[^\s　、。,:：\d]{1,12})?(?=[ \t　]*(?:様|御中|殿)(?!式))/g, '＃＃');   // 宛名(姓と名の間に空白があっても、まとめて伏せる)
   t = t.replace(/(東京都|北海道|(?:京都|大阪)府|[^\s、。,]{2,3}県)[^\s、。]{2,30}?\d+[-−‐丁目番地号の]+\d*[^\s]*/g, '$1(住所を伏せました)');   // 住所
   { // 都道府県・市区町村・町名・番地が、1行ずつ別れて読み取られた住所(「千葉県」「○○市」「○○」「3丁目30-2-301」)
     const ls = t.split('\n'); const PREF = /^(北海道|東京都|(?:京都|大阪)府|[一-龥]{2,3}県)$/;
@@ -8879,7 +8880,7 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
   function renderWl(){
     const el = $m('wlList'), c = $m('wlCount'); if(!el) return;
     const a = getWorkLog(); if(c) c.textContent = a.length;
-    el.innerHTML = a.slice(-50).reverse().map(x => '<div style="padding:3px 0;border-bottom:1px solid #EEF2F0;font-size:12.5px;word-break:break-all;"><span style="color:#64748B;">' + esc(x.ts) + (x.by ? ' [' + esc(x.by) + ']' : '') + '</span> <b>' + esc(x.action) + '</b> ' + esc(x.detail) + '</div>').join('') || '<div class="small">まだ記録はありません。</div>';
+    el.innerHTML = (window.__wlAll ? a.slice() : a.slice(-50)).reverse().map(x => '<div style="padding:3px 0;border-bottom:1px solid #EEF2F0;font-size:12.5px;word-break:break-all;"><span style="color:#64748B;">' + esc(x.ts) + (x.by ? ' [' + esc(x.by) + ']' : '') + '</span> <b>' + esc(x.action) + '</b> ' + esc(x.detail) + '</div>').join('') || '<div class="small">まだ記録はありません。</div>';
   }
 
   /* ---------- Excel(.xlsx)の出力:最小構成のxlsxを、自前で作る(外部ライブラリなし) ---------- */
@@ -8968,6 +8969,89 @@ const DEMO_SAMPLES = {"サンプル1_レシート.pdf": "JVBERi0xLjMKJZOMi54gUmV
     const sd = $m('btnSetDir'); if(sd) sd.addEventListener('click', () => { let n = 0; const w = setInterval(() => { n++; if(n > 60){ clearInterval(w); return; } if(savedDirHandle && savedDirHandle !== window.__lastDirMaster){ window.__lastDirMaster = savedDirHandle; clearInterval(w); masterSync(false); } }, 500); });
     window.__lastDirMaster = savedDirHandle;
   }
+
+  /* ---------- 問い合わせ用の資料をまとめる(作業ログ全件・基本情報・相談内容・選んだ書類の読み取り結果。台帳は、頼まれたときだけ) ---------- */
+  document.addEventListener('click', ev => {
+    const t = ev.target; if(!t || !t.closest) return;
+    if(t.closest('#wlShowAll')){ window.__wlAll = !window.__wlAll; const b = $m('wlShowAll'); if(b) b.textContent = window.__wlAll ? '最新50件だけにする' : 'すべて表示する'; const l = $m('wlShowLabel'); if(l) l.textContent = window.__wlAll ? 'すべて' : '最新50件'; renderWl(); }
+    if(t.closest('#btnSupportBundle')) openSupportBundle();
+  });
+  async function openSupportBundle(){
+    const docs = [];   // {file, keepOrig}
+    const ov = h('div', {class:'rv-overlay'}); const card = h('div', {class:'rv-card'}); card.style.cssText = 'max-width:760px;display:block;padding:20px 24px;max-height:92vh;overflow:auto;';
+    const P = (html, st) => { const e = document.createElement('p'); e.style.cssText = 'margin:8px 0;line-height:1.8;font-size:14px;' + (st || ''); e.innerHTML = html; return e; };
+    card.appendChild(h('div', {class:'rv-head', text:'📦 問い合わせ用の資料をまとめる'}));
+    card.appendChild(P('サポートに状況を伝えるための資料を、<b>1つのzip</b>にまとめます。<b>電帳DIYからは、何も送信しません。</b>できたzipを、ご自身でメールやメッセージに添付してください。'));
+    card.appendChild(P('<b>必ず入るもの</b>:基本情報(バージョン・ブラウザ・件数)/作業ログの全件(電話番号・宛名などは伏せます)/下に書いた相談内容'));
+    const memo = document.createElement('textarea'); memo.rows = 4; memo.placeholder = '何をしたら、どうなったか(例:04で一括整理をしたら、3件目で止まった)'; memo.style.cssText = 'width:100%;box-sizing:border-box;font-size:14px;padding:8px;border:1px solid #CBD5E1;border-radius:8px;';
+    card.appendChild(memo);
+    card.appendChild(P('<b>書類(任意)</b>:読めなかった書類を選ぶと、<b>読み取った文字を、伏せて</b>入れます。元のファイルは、チェックを入れたものだけ入れます(お名前・住所などが写っています)。', 'margin-top:14px;'));
+    const fin = document.createElement('input'); fin.type = 'file'; fin.multiple = true; fin.accept = '.pdf,image/*'; fin.style.display = 'none';
+    const pick = h('button', {type:'button', class:'rv-btn small', text:'書類を選ぶ'}); pick.onclick = () => fin.click();
+    const dl = h('div'); dl.style.cssText = 'margin:6px 0;font-size:13.5px;';
+    const drawDocs = () => { dl.textContent = ''; if(!docs.length){ dl.appendChild(h('span', {text:'(書類は選んでいません)'})); return; }
+      docs.forEach((d, i) => { const row = document.createElement('label'); row.style.cssText = 'display:block;padding:3px 0;';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = d.keepOrig; cb.onchange = () => { d.keepOrig = cb.checked; };
+        row.appendChild(document.createTextNode('書類' + (i + 1) + ':' + d.file.name + ' ')); row.appendChild(cb); row.appendChild(document.createTextNode(' 元のファイルも入れる')); dl.appendChild(row); }); };
+    fin.onchange = () => { [...fin.files].slice(0, 5).forEach(f => docs.push({file: f, keepOrig: false})); fin.value = ''; drawDocs(); };
+    card.appendChild(pick); card.appendChild(fin); card.appendChild(dl); drawDocs();
+    const ledRow = document.createElement('label'); ledRow.style.cssText = 'display:block;margin-top:14px;padding:8px 10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:13.5px;line-height:1.7;';
+    const ledCb = document.createElement('input'); ledCb.type = 'checkbox';
+    ledRow.appendChild(ledCb); ledRow.appendChild(document.createTextNode(' 台帳と、訂正・削除の履歴も入れる(サポートから頼まれたときだけ。取引先・金額・ファイル名が入ります)'));
+    ledCb.onchange = async () => { if(!ledCb.checked) return; ledCb.checked = false;
+      const okL = await askConfirm('台帳も入れますか?\n台帳には、すべての取引先・金額・日付・ファイル名が入っています。サポートから頼まれたときだけ入れてください。\n受け取った資料は、調べ終わったら削除します。', '台帳も入れる', 'やめる');
+      if(okL) ledCb.checked = true; };
+    card.appendChild(ledRow);
+    const st = h('div'); st.style.cssText = 'margin-top:10px;font-size:13px;color:#1D4ED8;min-height:1.5em;';
+    card.appendChild(st);
+    const row = h('div', {class:'rv-actions'}); row.style.marginTop = '12px';
+    const go = h('button', {type:'button', class:'rv-btn primary', text:'zipを作る'}), cancel = h('button', {type:'button', class:'rv-btn', text:'やめる'});
+    cancel.onclick = () => { ov.remove(); lockScroll(false); };
+    row.appendChild(go); row.appendChild(cancel); card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov); lockScroll(true);
+    go.onclick = async () => {
+      go.disabled = true; cancel.disabled = true;
+      try{
+        const enc = new TextEncoder(), files = [], add = (name, text) => files.push({name, data: enc.encode('\uFEFF' + text)});
+        const build = (document.documentElement.innerHTML.match(/build\s20\d{6}-[a-z]+/) || [''])[0];
+        let L = []; try{ L = getLedger(); }catch(e){}
+        const wl = getWorkLog();
+        add('00_基本情報.txt', ['【電帳DIY 問い合わせ用の資料】', '作成日時: ' + nowStr(), 'バージョン: ' + build, '種類: ' + (typeof SAVE_ENABLED !== 'undefined' && SAVE_ENABLED ? '正式版' : '体験版'),
+          'ブラウザ: ' + navigator.userAgent, '画面: ' + screen.width + 'x' + screen.height, '保存先: ' + (savedDirHandle ? '設定済み' : '未設定'),
+          '台帳: ' + L.length + '件', '書類ルール: ' + (typeof getDocRules === 'function' ? getDocRules().length : '?') + '本', '作業ログ: ' + wl.length + '件',
+          '台帳を含む: ' + (ledCb.checked ? 'はい' : 'いいえ'), '書類: ' + docs.length + '件'].join('\r\n'));
+        add('01_相談内容.txt', memo.value || '(未記入)');
+        add('02_作業ログ_全件.txt', maskForShare(wl.map(x => x.ts + (x.by ? ' [' + x.by + ']' : '') + ' ' + x.action + ' ' + (x.detail || '')).join('\n')).replace(/\n/g, '\r\n'));
+        for(let i = 0; i < docs.length; i++){
+          const d = docs[i]; st.textContent = '⏳ 書類' + (i + 1) + ' / ' + docs.length + ' を読み取っています…(画像は10秒ほどかかります)';
+          const ext = (d.file.name.split('.').pop() || '').toLowerCase(); let txt = '';
+          try{ txt = (d.file.type === 'application/pdf' || ext === 'pdf') ? await extractFromPdf(d.file) : await extractFromImage(d.file); }catch(e){ txt = '(読み取りに失敗しました:' + (e && e.name) + ')'; }
+          finally{ try{ setStatus('', false); }catch(e){} }
+          add('10_書類' + (i + 1) + '_読み取った文字(伏せ済み).txt', '種類: ' + (d.file.type || ext) + ' / 大きさ: ' + d.file.size + ' バイト\r\n----\r\n' + maskForShare(txt).replace(/\n/g, '\r\n'));
+          if(d.keepOrig) files.push({name: '11_書類' + (i + 1) + '_元のファイル.' + (ext || 'bin'), data: new Uint8Array(await d.file.arrayBuffer())});
+        }
+        if(ledCb.checked){
+          add('20_台帳.json', JSON.stringify(L, null, 1));
+          add('21_訂正削除の履歴.json', JSON.stringify(typeof getLedgerAudit === 'function' ? getLedgerAudit() : [], null, 1));
+        }
+        const blob = new Blob([zipStore(files)], {type: 'application/zip'});
+        const name = '電帳DIY_問い合わせ資料_' + nowStr().replace(/[^\d]/g, '').slice(0, 12) + '.zip';
+        let where = '';
+        try{
+          if(on() && savedDirHandle){
+            let pm = await savedDirHandle.queryPermission({mode:'readwrite'}); if(pm !== 'granted') pm = await savedDirHandle.requestPermission({mode:'readwrite'});
+            if(pm === 'granted'){ const dir = await getNestedDir(savedDirHandle, [REQUEST_DIR]); const fn = await uniqueFileName(dir, name); const fh = await dir.getFileHandle(fn, {create:true});
+              const w = await fh.createWritable_disabled_in_demo(); await w.write(''); await w.close();
+              where = '保存先フォルダの「' + REQUEST_DIR + '」フォルダに、「' + fn + '」を保存しました。'; }
+          }
+        }catch(e){ console.warn(e); where = ''; }
+        if(!where){ const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); where = 'ダウンロードフォルダに、「' + name + '」を保存しました。'; }
+        try{ workLog('問い合わせ資料', '問い合わせ用の資料をまとめました(書類 ' + docs.length + '件・台帳 ' + (ledCb.checked ? 'あり' : 'なし') + ')'); }catch(e){}
+        ov.remove(); lockScroll(false);
+        await modalChoice('📦 問い合わせ用の資料を保存しました', [where, '⚠ 送る前に、zipを開いて中身をご確認ください(エクスプローラーでダブルクリックすると開けます)。伏せ方は完全ではありません。個人名などが残っていたら、そのファイルを外してください。', 'このzipを、ご自身でメールやメッセージに添付して送ってください。電帳DIYからは、何も送信しません。'], [['ok', '閉じる', 'primary']]);
+      }catch(e){ console.error(e); st.textContent = '✕ まとめられませんでした(' + (e && e.name) + ')'; go.disabled = false; cancel.disabled = false; }
+    };
+  }
+  window.openSupportBundle = openSupportBundle;
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
